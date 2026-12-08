@@ -154,3 +154,63 @@ export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: Opco
   for (const x of escolhidas) porOrigem[x.origem]++;
   return { questoes: escolhidas.map((x) => x.q), cotas: planejadas, porOrigem, faltaram: op.total - escolhidas.length };
 }
+
+// ---------- Várias provas-alvo ----------
+
+/** Preferência de uma banca para um conjunto de provas-alvo: vale a melhor entre elas. */
+export function pesoDaBancaParaProvas(perfis: PerfilProva[], banca: string): { origem: "propria" | "irmas" | "outras"; peso: number } {
+  if (perfis.length === 0) return { origem: "outras", peso: 1 };   // não tenho preferência
+  let melhor = { origem: "outras" as "propria" | "irmas" | "outras", peso: 0 };
+  for (const p of perfis) {
+    const b = pesoDaBanca(p, banca);
+    if (b.peso > melhor.peso) melhor = b;
+  }
+  return melhor;
+}
+
+/**
+ * Treino por tema (ou por área, ou tudo): sorteia `n` questões das candidatas,
+ * puxando primeiro as bancas escolhidas, depois as irmãs mais parecidas, e por último as outras.
+ * Sem provas-alvo, todas as bancas valem o mesmo. Questões já feitas pesam menos.
+ */
+export function escolherQuestoes(perfis: PerfilProva[], candidatas: Candidata[], n: number, aleatorio: () => number = Math.random) {
+  const pool = candidatas.map((q) => {
+    const b = pesoDaBancaParaProvas(perfis, q.banca);
+    const tema = perfis.length ? Math.max(...perfis.map((p) => pesoDoTema(p, q))) : 1;
+    return { q, origem: b.origem, peso: b.peso * tema * (q.jaFeita ? 0.25 : 1) };
+  });
+  const saida: typeof pool = [];
+  for (let k = 0; k < n && pool.length; k++) {
+    const soma = pool.reduce((s, x) => s + x.peso, 0);
+    let r = aleatorio() * soma, i = 0;
+    while (i < pool.length - 1 && (r -= pool[i].peso) > 0) i++;
+    saida.push(pool.splice(i, 1)[0]);
+  }
+  const porOrigem = { propria: 0, irmas: 0, outras: 0 };
+  for (const x of saida) porOrigem[x.origem]++;
+  return { questoes: saida.map((x) => x.q), porOrigem };
+}
+
+/** Simulado para várias provas-alvo: mistura os perfis (média dos pesos) e une as bancas e irmãs. */
+export function perfilCombinado(perfis: PerfilProva[]): PerfilProva | null {
+  if (perfis.length === 0) return null;
+  if (perfis.length === 1) return perfis[0];
+  const pesos: Record<string, number> = {};
+  for (const p of perfis) for (const [e, w] of Object.entries(pesosPorEspecialidade(p))) pesos[e] = (pesos[e] ?? 0) + w / perfis.length;
+  const irmas = new Map<string, PerfilProva["bancasIrmas"][number]>();
+  for (const p of perfis) for (const b of p.bancasIrmas) {
+    const atual = irmas.get(b.sigla);
+    if (!atual || (b.similaridade ?? 0) > (atual.similaridade ?? 0)) irmas.set(b.sigla, b);
+  }
+  return {
+    id: perfis.map((p) => p.id).join("+"),
+    nome: perfis.map((p) => p.nome).join(" + "),
+    instituicao: "Combinação de provas-alvo",
+    siglasNoBanco: perfis.flatMap((p) => p.siglasNoBanco),
+    fontes: perfis.flatMap((p) => p.fontes),
+    areas: Object.entries(pesos).map(([e, w]) => ({ area: e, peso: w * 100, especialidades: [e], temas: [], assuntosTop: [] })),
+    destaques: perfis.flatMap((p) => p.destaques.filter((d) => d.palavras.some((x) => x !== ""))),
+    bancasIrmas: [...irmas.values()].filter((b) => !perfis.some((p) => p.siglasNoBanco.includes(b.sigla))),
+    notas: [],
+  };
+}

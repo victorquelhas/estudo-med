@@ -277,22 +277,26 @@ export async function listarProvas(db: Db): Promise<ProvaAlvo[]> {
   return linhas.map((l) => ({ ...l, perfil: JSON.parse(l.perfil) as PerfilProva }));
 }
 
-export async function obterProvaAlvo(db: Db): Promise<ProvaAlvo | null> {
-  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'prova_alvo'");
-  if (!c) return null;
-  return (await listarProvas(db)).find((p) => p.id === Number(c.valor)) ?? null;
+/** As provas-alvo escolhidas. Lista vazia = "não tenho preferência". */
+export async function obterProvasAlvo(db: Db): Promise<ProvaAlvo[]> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'provas_alvo'");
+  if (!c) return [];
+  const ids = JSON.parse(c.valor) as number[];
+  return (await listarProvas(db)).filter((p) => ids.includes(p.id));
 }
 
-/** Define a prova-alvo que direciona os simulados; null volta ao modo geral. */
-export async function definirProvaAlvo(db: Db, id: number | null): Promise<void> {
-  if (id === null) {
-    await db.execute("DELETE FROM config WHERE chave = 'prova_alvo'");
-    return;
-  }
-  const [existe] = await db.select<{ id: number }>("SELECT id FROM provas_alvo WHERE id = ?", [id]);
-  if (!existe) throw new Error("Prova não encontrada.");
+/** Grava as provas-alvo escolhidas; lista vazia volta ao modo sem preferência. */
+export async function definirProvasAlvo(db: Db, ids: number[]): Promise<void> {
+  const existentes = new Set((await listarProvas(db)).map((p) => p.id));
+  if (ids.some((id) => !existentes.has(id))) throw new Error("Prova não encontrada.");
   await db.execute(
-    "INSERT INTO config (chave, valor) VALUES ('prova_alvo', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
-    [String(id)],
+    "INSERT INTO config (chave, valor) VALUES ('provas_alvo', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
+    [JSON.stringify([...new Set(ids)])],
   );
+}
+
+/** Liga ou desliga uma prova na seleção. */
+export async function alternarProvaAlvo(db: Db, id: number): Promise<void> {
+  const atuais = (await obterProvasAlvo(db)).map((p) => p.id);
+  await definirProvasAlvo(db, atuais.includes(id) ? atuais.filter((x) => x !== id) : [...atuais, id]);
 }

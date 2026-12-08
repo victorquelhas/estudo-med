@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as repo from "../db/repo";
 import type { ProvaAlvo } from "../db/repo";
 import { useAcao, useBanco } from "../contexto";
@@ -11,15 +11,15 @@ export function PaginaProvas() {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [provas, setProvas] = useState<ProvaAlvo[]>([]);
-  const [alvo, setAlvo] = useState<number | null>(null);
+  const [alvos, setAlvos] = useState<number[]>([]);
   const [aberta, setAberta] = useState<number | null>(null);
 
   const carregar = useCallback(async () => {
     const ps = await repo.listarProvas(db);
     setProvas(ps);
-    const a = await repo.obterProvaAlvo(db);
-    setAlvo(a?.id ?? null);
-    setAberta((x) => x ?? a?.id ?? ps[0]?.id ?? null);
+    const a = await repo.obterProvasAlvo(db);
+    setAlvos(a.map((p) => p.id));
+    setAberta((x) => x ?? a[0]?.id ?? ps[0]?.id ?? null);
   }, [db]);
   useEffect(() => { void carregar(); }, [carregar]);
 
@@ -34,6 +34,20 @@ export function PaginaProvas() {
         </p>
       </header>
       <Erro mensagem={erro} />
+      <div className="mb-6 rounded-xl border border-linha bg-superficie p-4">
+        <p className="lbl mb-2">Minhas provas-alvo</p>
+        <div className="flex flex-wrap gap-2">
+          <Chip ativo={alvos.length === 0} onClick={() => rodar(async () => { await repo.definirProvasAlvo(db, []); await carregar(); })}>Não tenho preferência</Chip>
+          {provas.map((p) => (
+            <Chip key={p.id} ativo={alvos.includes(p.id)} onClick={() => rodar(async () => { await repo.alternarProvaAlvo(db, p.id); await carregar(); })}>{p.nome}</Chip>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-apagado">
+          {alvos.length === 0
+            ? "Questões de todas as bancas, sem peso. Escolha uma ou mais provas para o app puxar mais questões delas."
+            : "Nas questões por tema e nos simulados, o app puxa primeiro estas bancas, depois as bancas irmãs mais parecidas, e só então as outras."}
+        </p>
+      </div>
       <div className="flex gap-6">
         <ul className="w-56 shrink-0 space-y-1">
           {provas.map((p) => (
@@ -41,14 +55,14 @@ export function PaginaProvas() {
               <button onClick={() => setAberta(p.id)}
                 className={`flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left ${aberta === p.id ? "bg-superficie font-semibold shadow-sm ring-1 ring-linha" : "text-tinta-2 hover:bg-realce"}`}>
                 {p.nome}
-                {alvo === p.id && <span className="ml-auto rounded-full bg-acento px-2 py-0.5 text-[10px] font-semibold text-white">Alvo</span>}
+                {alvos.includes(p.id) && <span className="ml-auto rounded-full bg-acento px-2 py-0.5 text-[10px] font-semibold text-white">Alvo</span>}
               </button>
             </li>
           ))}
         </ul>
         {prova && (
-          <Detalhe prova={prova} ehAlvo={alvo === prova.id}
-            aoAlvo={() => rodar(async () => { await repo.definirProvaAlvo(db, alvo === prova.id ? null : prova.id); await carregar(); })} />
+          <Detalhe prova={prova} ehAlvo={alvos.includes(prova.id)}
+            aoAlvo={() => rodar(async () => { await repo.alternarProvaAlvo(db, prova.id); await carregar(); })} />
         )}
       </div>
     </div>
@@ -65,14 +79,14 @@ function Detalhe({ prova, ehAlvo, aoAlvo }: { prova: ProvaAlvo; ehAlvo: boolean;
     <section className="min-w-0 flex-1 space-y-5">
       <div className="flex items-start justify-between gap-4 rounded-xl border border-linha bg-superficie p-5">
         <div>
-          <p className="lbl">{ehAlvo ? "Prova-alvo atual" : "Preset"}</p>
+          <p className="lbl">{ehAlvo ? "Uma das suas provas-alvo" : "Preset"}</p>
           <h2 className="text-2xl font-semibold tracking-tight">{p.nome}</h2>
           <p className="text-sm text-apagado">{p.instituicao}</p>
           <ul className="mt-2 space-y-0.5 text-xs text-apagado">
             {p.fontes.map((f) => <li key={f.titulo}>{f.titulo} · {f.periodo}</li>)}
           </ul>
         </div>
-        <Botao className="shrink-0 whitespace-nowrap" variante={ehAlvo ? "secundario" : "acento"} onClick={aoAlvo}>{ehAlvo ? "Deixar de ser o alvo" : "Usar como prova-alvo"}</Botao>
+        <Botao className="shrink-0 whitespace-nowrap" variante={ehAlvo ? "secundario" : "acento"} onClick={aoAlvo}>{ehAlvo ? "Tirar das provas-alvo" : "Adicionar às provas-alvo"}</Botao>
       </div>
 
       <div className="rounded-xl border border-linha bg-superficie p-5">
@@ -130,5 +144,14 @@ function Detalhe({ prova, ehAlvo, aoAlvo }: { prova: ProvaAlvo; ehAlvo: boolean;
 
       {p.notas.length > 0 && <ul className="list-disc space-y-1 pl-5 text-xs text-apagado">{p.notas.map((n) => <li key={n}>{n}</li>)}</ul>}
     </section>
+  );
+}
+
+function Chip({ ativo, children, onClick }: { ativo: boolean; children: ReactNode; onClick: () => void }) {
+  return (
+    <button onClick={onClick} aria-pressed={ativo}
+      className={`h-8 rounded-full px-3.5 text-sm ${ativo ? "bg-tinta text-superficie" : "border border-borda-campo text-tinta-2 hover:bg-realce"}`}>
+      {ativo && <span className="mr-1.5">✓</span>}{children}
+    </button>
   );
 }

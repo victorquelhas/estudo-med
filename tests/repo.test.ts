@@ -152,15 +152,18 @@ describe("provas-alvo", () => {
     const [{ n }] = await db.select<{ n: number }>("SELECT COUNT(*) AS n FROM analises_incidencia");
     expect(n).toBe(6);
   });
-  it("define e limpa a prova-alvo", async () => {
+  it("escolhe várias provas-alvo e volta ao sem preferência", async () => {
     const db = bancoDeTeste();
     await repo.semearProvas(db);
-    expect(await repo.obterProvaAlvo(db)).toBeNull();
-    const [, uspsp] = await repo.listarProvas(db);
-    await repo.definirProvaAlvo(db, uspsp.id);
-    expect((await repo.obterProvaAlvo(db))?.chave).toBe("usp-sp");
-    await repo.definirProvaAlvo(db, null);
-    expect(await repo.obterProvaAlvo(db)).toBeNull();
-    await expect(repo.definirProvaAlvo(db, 999)).rejects.toThrow("Prova não encontrada.");
+    expect(await repo.obterProvasAlvo(db)).toEqual([]);
+    const [, uspsp, usprp] = await repo.listarProvas(db);
+    await repo.alternarProvaAlvo(db, uspsp.id);
+    await repo.alternarProvaAlvo(db, usprp.id);
+    expect((await repo.obterProvasAlvo(db)).map((p) => p.chave)).toEqual(["usp-sp", "usp-rp"]);
+    await repo.alternarProvaAlvo(db, uspsp.id);
+    expect((await repo.obterProvasAlvo(db)).map((p) => p.chave)).toEqual(["usp-rp"]);
+    await repo.definirProvasAlvo(db, []);
+    expect(await repo.obterProvasAlvo(db)).toEqual([]);
+    await expect(repo.definirProvasAlvo(db, [999])).rejects.toThrow("Prova não encontrada.");
   });
 });

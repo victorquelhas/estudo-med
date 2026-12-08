@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import presets from "../src/db/presets-provas.json";
 import type { PerfilProva } from "../src/simulado/perfil";
-import { cotas, montarSimulado, pesoDaBanca, pesoDoTema, pesosPorEspecialidade, type Candidata } from "../src/simulado/planejar";
+import { cotas, escolherQuestoes, perfilCombinado, montarSimulado, pesoDaBanca, pesoDoTema, pesosPorEspecialidade, type Candidata } from "../src/simulado/planejar";
 import seed from "../src/db/topicos-seed.json";
 
 const P = (id: string) => (presets.presets as unknown as PerfilProva[]).find((p) => p.id === id)!;
@@ -99,5 +99,31 @@ describe("divisão dentro da grande área", () => {
   it("USP-SP: Gastro e Hepato citados na área de Cirurgia entram no peso", () => {
     const w = pesosPorEspecialidade(P("usp-sp"));
     expect(w["Gastroenterologia"]).toBeGreaterThan(w["Hematologia"]);
+  });
+});
+
+describe("várias provas-alvo", () => {
+  const tema: Candidata[] = [];
+  let id = 1000;
+  for (const b of ["USP SP", "UNICAMP", "HIAE", "UFRJ", "SES DF"]) for (let i = 0; i < 30; i++)
+    tema.push({ id: ++id, banca: b, especialidade: "Cardiologia", caminho: "Cardiologia › Taquiarritmias" });
+
+  it("treino por tema puxa as bancas escolhidas, depois as irmãs", () => {
+    const r = escolherQuestoes([P("usp-sp"), P("unicamp")], tema, 40, lcg(3));
+    expect(r.porOrigem.propria).toBeGreaterThan(r.porOrigem.irmas);
+    expect(r.porOrigem.irmas).toBeGreaterThan(r.porOrigem.outras);
+  });
+  it("sem preferência, todas as bancas entram por igual", () => {
+    const r = escolherQuestoes([], tema, 100, lcg(5));
+    const porBanca = new Map<string, number>();
+    for (const q of r.questoes) porBanca.set(q.banca, (porBanca.get(q.banca) ?? 0) + 1);
+    for (const n of porBanca.values()) expect(n).toBeGreaterThan(10);
+  });
+  it("perfil combinado soma 1 e une bancas e irmãs", () => {
+    const c = perfilCombinado([P("usp-sp"), P("unifesp")])!;
+    expect(Object.values(pesosPorEspecialidade(c)).reduce((s, v) => s + v, 0)).toBeCloseTo(1, 6);
+    expect(c.siglasNoBanco).toEqual(expect.arrayContaining(["USP SP", "UNIFESP"]));
+    expect(c.bancasIrmas.map((b) => b.sigla)).not.toContain("UNIFESP");
+    expect(perfilCombinado([])).toBeNull();
   });
 });
