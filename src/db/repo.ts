@@ -300,3 +300,25 @@ export async function alternarProvaAlvo(db: Db, id: number): Promise<void> {
   const atuais = (await obterProvasAlvo(db)).map((p) => p.id);
   await definirProvasAlvo(db, atuais.includes(id) ? atuais.filter((x) => x !== id) : [...atuais, id]);
 }
+
+// ---------- Ajustes ----------
+
+export interface Ajustes {
+  /** Nas questões por tema/área, puxar primeiro as bancas-alvo e irmãs (padrão) ou só seguir o tema. */
+  priorizarBancasNoTema: boolean;
+}
+const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true };
+
+export async function obterAjustes(db: Db): Promise<Ajustes> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");
+  return { ...AJUSTES_PADRAO, ...(c ? (JSON.parse(c.valor) as Partial<Ajustes>) : {}) };
+}
+
+export async function salvarAjustes(db: Db, mudancas: Partial<Ajustes>): Promise<Ajustes> {
+  const novos = { ...(await obterAjustes(db)), ...mudancas };
+  await db.execute(
+    "INSERT INTO config (chave, valor) VALUES ('ajustes', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
+    [JSON.stringify(novos)],
+  );
+  return novos;
+}

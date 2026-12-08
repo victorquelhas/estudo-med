@@ -127,3 +127,16 @@ describe("várias provas-alvo", () => {
     expect(perfilCombinado([])).toBeNull();
   });
 });
+
+describe("origem das questões", () => {
+  it("mesmo com muitas questões de outras bancas, a maioria vem da prova-alvo e das irmãs", () => {
+    const banco: Candidata[] = [];
+    let id = 5000;
+    for (let i = 0; i < 40; i++) banco.push({ id: ++id, banca: "USP RP", especialidade: "Pediatria", caminho: "Pediatria" });
+    for (let i = 0; i < 200; i++) banco.push({ id: ++id, banca: "UNESP", especialidade: "Pediatria", caminho: "Pediatria" });
+    for (let i = 0; i < 5000; i++) banco.push({ id: ++id, banca: "", especialidade: "Pediatria", caminho: "Pediatria" });
+    const r = escolherQuestoes([P("usp-rp")], banco, 40, lcg(11));
+    expect(r.porOrigem.propria).toBeGreaterThanOrEqual(18);
+    expect(r.porOrigem.outras).toBeLessThanOrEqual(6);
+  });
+});

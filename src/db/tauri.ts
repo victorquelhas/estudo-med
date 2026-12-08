@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import Database from "@tauri-apps/plugin-sql";
 import type { Db } from "./tipos";
 
@@ -10,4 +11,21 @@ export function abrirBanco(): Promise<Db> {
     select: (sql, params) => d.select(sql, params as unknown[]),
   }));
   return conexao;
+}
+
+
+let conexaoBanco: Promise<Db> | null = null;
+
+export const bancoInstalado = () => invoke<boolean>("banco_instalado");
+
+/** Copia o arquivo escolhido para a pasta do app. Só antes de abrir o banco (primeira instalação). */
+export const instalarBanco = (origem: string) => invoke<number>("instalar_banco", { origem });
+
+/** Abre o banco de questões (questoes.db, ao lado do estudo.db). */
+export function abrirBancoQuestoes(): Promise<Db> {
+  conexaoBanco ??= Database.load("sqlite:questoes.db").then((d) => ({
+    execute: (sql, params) => d.execute(sql, params as unknown[]),
+    select: (sql, params) => d.select(sql, params as unknown[]),
+  }));
+  return conexaoBanco;
 }

@@ -6,8 +6,10 @@ import type { Db } from "./db/tipos";
 import { PaginaSemestres } from "./pages/Semestres";
 import { PaginaTopicos } from "./pages/Topicos";
 import { PaginaProvas } from "./pages/Provas";
+import { PaginaQuestoes } from "./pages/Questoes";
+import { PaginaAjustes } from "./pages/Ajustes";
 
-type Pagina = "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "materiais";
+type Pagina = "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "materiais" | "ajustes";
 
 const ICONES: Record<Pagina, ReactNode> = {
   semestres: <path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4" />,
@@ -15,6 +17,7 @@ const ICONES: Record<Pagina, ReactNode> = {
   provas: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.5" /></>,
   questoes: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" /></>,
   flashcards: <><rect x="3" y="8" width="14" height="12" rx="2" /><path d="M7 5h12a2 2 0 0 1 2 2v10" /></>,
+  ajustes: <><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></>,
   materiais: <><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z" /><path d="M5 18a2 2 0 0 1 2-2h11" /></>,
 };
 
@@ -22,9 +25,10 @@ const MENU: { id: Pagina; rotulo: string; etapa?: number }[] = [
   { id: "semestres", rotulo: "Matérias" },
   { id: "topicos", rotulo: "Tópicos" },
   { id: "provas", rotulo: "Provas-alvo" },
-  { id: "questoes", rotulo: "Questões", etapa: 2 },
+  { id: "questoes", rotulo: "Questões" },
   { id: "flashcards", rotulo: "Flashcards", etapa: 3 },
   { id: "materiais", rotulo: "Biblioteca", etapa: 4 },
+  { id: "ajustes", rotulo: "Ajustes" },
 ];
 
 /** Rodapé da barra lateral: o semestre mais recente e quantas matérias e tópicos ele tem. */
@@ -57,6 +61,13 @@ export default function App() {
   const [db, setDb] = useState<Db | null>(null);
   const [falha, setFalha] = useState<string | null>(null);
   const [pagina, setPagina] = useState<Pagina>("semestres");
+  const [temasIniciais, setTemasIniciais] = useState<{ especialidade: string; topico: string }[]>([]);
+
+  useEffect(() => {
+    const ir = (e: Event) => { setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
+    window.addEventListener("praticar", ir);
+    return () => window.removeEventListener("praticar", ir);
+  }, []);
 
   useEffect(() => {
     abrirBanco()
@@ -104,6 +115,8 @@ export default function App() {
           {pagina === "semestres" && <PaginaSemestres />}
           {pagina === "topicos" && <PaginaTopicos />}
           {pagina === "provas" && <PaginaProvas />}
+          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify(temasIniciais)} temasIniciais={temasIniciais} />}
+          {pagina === "ajustes" && <PaginaAjustes />}
           {item.etapa && (
             <div className="mx-auto mt-24 max-w-md text-center text-apagado">
               <p className="text-lg font-medium text-tinta-2">{item.rotulo}</p>

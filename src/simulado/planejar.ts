@@ -118,6 +118,35 @@ export function pesoDaBanca(perfil: PerfilProva, banca: string): { origem: "prop
   return { origem: "outras", peso: 0.05 };
 }
 
+
+/** Chance de cada sorteio vir de cada origem; se a origem acabou, passa para a próxima. */
+export const CHANCE_ORIGEM = { propria: 0.65, irmas: 0.3, outras: 0.05 } as const;
+type Origem = keyof typeof CHANCE_ORIGEM;
+
+/**
+ * Sorteia `n` itens sem repetição: primeiro escolhe a origem (própria banca, irmã ou outra)
+ * pela CHANCE_ORIGEM, depois um item dessa origem com peso (tema, parecença, ineditismo).
+ */
+export function sortearPorOrigem<T extends { origem: Origem; peso: number }>(pool: T[], n: number, rnd: () => number): T[] {
+  const grupos: Record<Origem, T[]> = { propria: [], irmas: [], outras: [] };
+  for (const x of pool) grupos[x.origem].push(x);
+  const ordem: Origem[] = ["propria", "irmas", "outras"];
+  const saida: T[] = [];
+  while (saida.length < n) {
+    const vivas = ordem.filter((o) => grupos[o].length);
+    if (!vivas.length) break;
+    const somaO = vivas.reduce((s, o) => s + CHANCE_ORIGEM[o], 0);
+    let r = rnd() * somaO, o = vivas[0];
+    for (const v of vivas) { if ((r -= CHANCE_ORIGEM[v]) <= 0) { o = v; break; } }
+    const g = grupos[o];
+    const soma = g.reduce((s, x) => s + x.peso, 0);
+    let t = rnd() * soma, i = 0;
+    while (i < g.length - 1 && (t -= g[i].peso) > 0) i++;
+    saida.push(g.splice(i, 1)[0]);
+  }
+  return saida;
+}
+
 /** Monta um simulado: cotas por especialidade, sorteio com peso por tema, banca e ineditismo. */
 export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: OpcoesSimulado): ResultadoSimulado {
   const rnd = op.aleatorio ?? Math.random;
@@ -133,15 +162,8 @@ export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: Opco
   const escolhidas: typeof disponiveis = [];
   const usadas = new Set<number>();
   const sortear = (pool: typeof disponiveis, n: number) => {
-    const resto = pool.filter((x) => !usadas.has(x.q.id));
-    for (let k = 0; k < n && resto.length; k++) {
-      const soma = resto.reduce((s, x) => s + x.peso, 0);
-      let r = rnd() * soma, i = 0;
-      while (i < resto.length - 1 && (r -= resto[i].peso) > 0) i++;
-      const [x] = resto.splice(i, 1);
-      usadas.add(x.q.id);
-      escolhidas.push(x);
-    }
+    const escolha = sortearPorOrigem(pool.filter((x) => !usadas.has(x.q.id)), n, rnd);
+    for (const x of escolha) { usadas.add(x.q.id); escolhidas.push(x); }
   };
 
   // 1) Cada especialidade com a sua cota.
@@ -159,7 +181,7 @@ export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: Opco
 
 /** Preferência de uma banca para um conjunto de provas-alvo: vale a melhor entre elas. */
 export function pesoDaBancaParaProvas(perfis: PerfilProva[], banca: string): { origem: "propria" | "irmas" | "outras"; peso: number } {
-  if (perfis.length === 0) return { origem: "outras", peso: 1 };   // não tenho preferência
+  if (perfis.length === 0) return { origem: "outras", peso: 1 };   // não tenho preferência: um grupo só, todos iguais
   let melhor = { origem: "outras" as "propria" | "irmas" | "outras", peso: 0 };
   for (const p of perfis) {
     const b = pesoDaBanca(p, banca);
@@ -179,13 +201,7 @@ export function escolherQuestoes(perfis: PerfilProva[], candidatas: Candidata[],
     const tema = perfis.length ? Math.max(...perfis.map((p) => pesoDoTema(p, q))) : 1;
     return { q, origem: b.origem, peso: b.peso * tema * (q.jaFeita ? 0.25 : 1) };
   });
-  const saida: typeof pool = [];
-  for (let k = 0; k < n && pool.length; k++) {
-    const soma = pool.reduce((s, x) => s + x.peso, 0);
-    let r = aleatorio() * soma, i = 0;
-    while (i < pool.length - 1 && (r -= pool[i].peso) > 0) i++;
-    saida.push(pool.splice(i, 1)[0]);
-  }
+  const saida = sortearPorOrigem(pool, n, aleatorio);
   const porOrigem = { propria: 0, irmas: 0, outras: 0 };
   for (const x of saida) porOrigem[x.origem]++;
   return { questoes: saida.map((x) => x.q), porOrigem };

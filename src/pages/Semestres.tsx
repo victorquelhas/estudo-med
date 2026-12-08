@@ -204,12 +204,14 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
                 <li key={t.topico_id} className="flex items-center gap-3 py-1.5 text-sm">
                   <span className="flex-1">{t.caminho}</span>
                   <Campo type="date" className="text-xs" title="Data da aula" value={t.data_aula ?? ""} onChange={(e) => rodar(async () => { await repo.definirDataAula(db, materia.id, t.topico_id, e.target.value); await carregar(); })} />
+                  <Botao variante="secundario" title="Fazer questões deste tema" onClick={() => praticar([t.caminho])}>Questões</Botao>
                   <Botao variante="fantasma" title="Tirar da matéria" onClick={() => rodar(async () => { await repo.desligarTopico(db, materia.id, t.topico_id); await mudou(); })}>Remover</Botao>
                 </li>
               ))}
             </ul>
           )}
           <div className="flex items-center justify-end gap-1 border-t border-linha-suave pt-2">
+            {topicos.length > 0 && !editando && <Botao variante="secundario" className="mr-auto" onClick={() => praticar(topicos.map((t) => t.caminho))}>Questões da matéria</Botao>}
             {editando ? (
               <>
                 <Selecao value={form.especialidade} onChange={(e) => setForm({ ...form, especialidade: e.target.value })}>
@@ -231,4 +233,10 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
       )}
     </article>
   );
+}
+
+/** Abre a tela de Questões já com estes temas ("Especialidade › Tópico"). */
+function praticar(caminhos: string[]) {
+  const topicos = caminhos.filter((c) => c.includes(" › ")).map((c) => { const [especialidade, topico] = c.split(" › "); return { especialidade, topico }; });
+  window.dispatchEvent(new CustomEvent("praticar", { detail: topicos }));
 }

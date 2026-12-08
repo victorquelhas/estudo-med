@@ -167,3 +167,12 @@ describe("provas-alvo", () => {
     await expect(repo.definirProvasAlvo(db, [999])).rejects.toThrow("Prova não encontrada.");
   });
 });
+
+describe("ajustes", () => {
+  it("por padrão prioriza as bancas-alvo no tema; dá para desligar", async () => {
+    const db = bancoDeTeste();
+    expect((await repo.obterAjustes(db)).priorizarBancasNoTema).toBe(true);
+    await repo.salvarAjustes(db, { priorizarBancasNoTema: false });
+    expect((await repo.obterAjustes(db)).priorizarBancasNoTema).toBe(false);
+  });
+});
