@@ -118,3 +118,25 @@ describe("semestres e matérias", () => {
     expect(await repo.listarTopicos(db)).toHaveLength(5);
   });
 });
+
+describe("semestre atual", () => {
+  it("usa o mais recente até você escolher outro, inclusive um passado", async () => {
+    expect(await repo.obterSemestreAtual(db)).toBeNull();
+    const antigo = await repo.criarSemestre(db, "2026.1", "2026-02-01", "2026-06-30");
+    const novo = await repo.criarSemestre(db, "2026.2", "2026-08-01", "2026-12-15");
+    expect((await repo.obterSemestreAtual(db))!.id).toBe(novo);
+    await repo.definirSemestreAtual(db, antigo);
+    expect((await repo.obterSemestreAtual(db))!.id).toBe(antigo);
+    await repo.criarSemestre(db, "2027.1", "2027-02-01");
+    expect((await repo.obterSemestreAtual(db))!.id).toBe(antigo);
+  });
+
+  it("volta para o mais recente se o semestre atual for apagado", async () => {
+    const a = await repo.criarSemestre(db, "2026.1", "2026-02-01");
+    const b = await repo.criarSemestre(db, "2026.2", "2026-08-01");
+    await repo.definirSemestreAtual(db, a);
+    await repo.apagarSemestre(db, a);
+    expect((await repo.obterSemestreAtual(db))!.id).toBe(b);
+    await expect(repo.definirSemestreAtual(db, 999)).rejects.toThrow("não encontrado");
+  });
+});

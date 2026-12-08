@@ -222,3 +222,24 @@ export async function criarTopicoNaMateria(db: Db, materiaId: number, nome: stri
   await ligarTopico(db, materiaId, id, dataAula);
   return id;
 }
+
+// ---------- Semestre atual ----------
+
+/** O semestre marcado como atual; sem marcação (ou se ele foi apagado), o mais recente. */
+export async function obterSemestreAtual(db: Db): Promise<Semestre | null> {
+  const [marcado] = await db.select<Semestre>(
+    "SELECT s.id, s.nome, s.inicio, s.fim FROM config c JOIN semestres s ON s.id = CAST(c.valor AS INTEGER) WHERE c.chave = 'semestre_atual'",
+  );
+  if (marcado) return marcado;
+  const [maisRecente] = await listarSemestres(db);
+  return maisRecente ?? null;
+}
+
+export async function definirSemestreAtual(db: Db, id: number): Promise<void> {
+  const [existe] = await db.select<{ id: number }>("SELECT id FROM semestres WHERE id = ?", [id]);
+  if (!existe) throw new Error("Semestre não encontrado.");
+  await db.execute(
+    "INSERT INTO config (chave, valor) VALUES ('semestre_atual', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
+    [String(id)],
+  );
+}

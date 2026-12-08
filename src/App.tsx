@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BancoContexto } from "./contexto";
 import { abrirBanco } from "./db/tauri";
-import { listarMaterias, listarSemestres, semearTopicosSeVazio } from "./db/repo";
+import { listarMaterias, obterSemestreAtual, semearTopicosSeVazio } from "./db/repo";
 import type { Db } from "./db/tipos";
 import { PaginaSemestres } from "./pages/Semestres";
 import { PaginaTopicos } from "./pages/Topicos";
@@ -28,12 +28,15 @@ const MENU: { id: Pagina; rotulo: string; etapa?: number }[] = [
 function SemestreAtual({ db, pagina }: { db: Db; pagina: Pagina }) {
   const [resumo, setResumo] = useState<{ nome: string; materias: number; topicos: number } | null>(null);
   useEffect(() => {
-    void (async () => {
-      const [s] = await listarSemestres(db);
+    const atualizar = async () => {
+      const s = await obterSemestreAtual(db);
       if (!s) return setResumo(null);
       const ms = await listarMaterias(db, s.id);
       setResumo({ nome: s.nome, materias: ms.length, topicos: ms.reduce((n, m) => n + m.total_topicos, 0) });
-    })();
+    };
+    void atualizar();
+    window.addEventListener("semestre-mudou", atualizar);
+    return () => window.removeEventListener("semestre-mudou", atualizar);
   }, [db, pagina]);
   if (!resumo) return null;
   return (

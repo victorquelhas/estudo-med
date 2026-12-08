@@ -5,17 +5,24 @@ import { useAcao, useBanco } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao, dataBr } from "../components/ui";
 import { SeletorTopico } from "../components/SeletorTopico";
 
+/** Avisa a barra lateral para atualizar o resumo do semestre atual. */
+const avisarMudanca = () => window.dispatchEvent(new Event("semestre-mudou"));
+
 export function PaginaSemestres() {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [semestres, setSemestres] = useState<Semestre[]>([]);
   const [selecionado, setSelecionado] = useState<number | null>(null);
+  const [atualId, setAtualId] = useState<number | null>(null);
   const [novo, setNovo] = useState({ nome: "", inicio: "", fim: "" });
 
   const carregar = useCallback(async () => {
     const lista = await repo.listarSemestres(db);
+    const atualDoBanco = (await repo.obterSemestreAtual(db))?.id ?? null;
     setSemestres(lista);
-    setSelecionado((atual) => (atual && lista.some((s) => s.id === atual) ? atual : lista[0]?.id ?? null));
+    setAtualId(atualDoBanco);
+    setSelecionado((sel) => (sel && lista.some((s) => s.id === sel) ? sel : atualDoBanco));
+    avisarMudanca();
   }, [db]);
 
   useEffect(() => { void carregar(); }, [carregar]);
@@ -37,8 +44,8 @@ export function PaginaSemestres() {
         <ul className="mb-4 space-y-1">
           {semestres.map((s) => (
             <li key={s.id}>
-              <button onClick={() => setSelecionado(s.id)} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${s.id === selecionado ? "bg-tinta font-medium text-superficie [&_span]:text-superficie/70" : "hover:bg-realce"}`}>
-                {s.nome}
+              <button onClick={() => setSelecionado(s.id)} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${s.id === selecionado ? "bg-tinta font-medium text-superficie [&_.num]:text-superficie/70" : "hover:bg-realce"}`}>
+                <span className="flex items-center justify-between">{s.nome}{s.id === atualId && <span className="lbl !text-inherit opacity-70">Atual</span>}</span>
                 {s.inicio && <span className="num block text-xs text-apagado">{dataBr(s.inicio)} – {dataBr(s.fim)}</span>}
               </button>
             </li>
@@ -58,7 +65,7 @@ export function PaginaSemestres() {
         </div>
       </aside>
       <section className="flex-1 overflow-auto p-8">
-        {atual ? <DetalheSemestre key={atual.id} semestre={atual} aoMudar={carregar} /> : (
+        {atual ? <DetalheSemestre key={atual.id} semestre={atual} ehAtual={atual.id === atualId} aoMudar={carregar} /> : (
           <div className="mx-auto mt-24 max-w-md text-center text-apagado">
             <p className="text-lg font-medium text-tinta-2">Comece criando um semestre</p>
             <p className="mt-2 text-sm">Depois adicione as matérias e os tópicos de cada uma. Eles vão organizar as questões, os flashcards e os materiais.</p>
@@ -69,7 +76,7 @@ export function PaginaSemestres() {
   );
 }
 
-function DetalheSemestre({ semestre, aoMudar }: { semestre: Semestre; aoMudar: () => Promise<void> }) {
+function DetalheSemestre({ semestre, ehAtual, aoMudar }: { semestre: Semestre; ehAtual: boolean; aoMudar: () => Promise<void> }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [materias, setMaterias] = useState<Materia[]>([]);
@@ -81,6 +88,7 @@ function DetalheSemestre({ semestre, aoMudar }: { semestre: Semestre; aoMudar: (
 
   const carregar = useCallback(async () => {
     setMaterias(await repo.listarMaterias(db, semestre.id));
+    avisarMudanca();
   }, [db, semestre.id]);
 
   useEffect(() => {
@@ -115,6 +123,7 @@ function DetalheSemestre({ semestre, aoMudar }: { semestre: Semestre; aoMudar: (
           </div>
         ) : (
           <div>
+            <span className="lbl">{ehAtual ? "Semestre atual" : "Outro semestre"}</span>
             <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{semestre.nome}</h1>
             <p className="text-sm text-apagado">
               {semestre.inicio ? `${dataBr(semestre.inicio)} a ${dataBr(semestre.fim)}` : "Sem datas"} · {materias.length} {materias.length === 1 ? "matéria" : "matérias"}
@@ -123,6 +132,7 @@ function DetalheSemestre({ semestre, aoMudar }: { semestre: Semestre; aoMudar: (
         )}
         {!editando && (
           <div className="flex gap-1">
+            {!ehAtual && <Botao variante="secundario" onClick={() => rodar(async () => { await repo.definirSemestreAtual(db, semestre.id); await aoMudar(); })}>Tornar o semestre atual</Botao>}
             <Botao variante="fantasma" onClick={() => setEditando(true)}>Editar</Botao>
             <BotaoApagar rotulo="Apagar semestre" aviso="Apaga as matérias deste semestre; os tópicos ficam." aoConfirmar={() => rodar(async () => { await repo.apagarSemestre(db, semestre.id); await aoMudar(); })} />
           </div>
