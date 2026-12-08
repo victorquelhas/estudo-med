@@ -140,3 +140,27 @@ describe("semestre atual", () => {
     await expect(repo.definirSemestreAtual(db, 999)).rejects.toThrow("não encontrado");
   });
 });
+
+describe("provas-alvo", () => {
+  it("grava os cinco presets uma vez só, com as fontes", async () => {
+    const db = bancoDeTeste();
+    expect(await repo.semearProvas(db)).toBe(5);
+    expect(await repo.semearProvas(db)).toBe(0);
+    const provas = await repo.listarProvas(db);
+    expect(provas.map((p) => p.nome)).toEqual(["ENAMED", "USP-SP", "USP-RP", "UNICAMP", "UNIFESP"]);
+    expect(provas[2].perfil.bancasIrmas[0].sigla).toBe("UNESP");
+    const [{ n }] = await db.select<{ n: number }>("SELECT COUNT(*) AS n FROM analises_incidencia");
+    expect(n).toBe(6);
+  });
+  it("define e limpa a prova-alvo", async () => {
+    const db = bancoDeTeste();
+    await repo.semearProvas(db);
+    expect(await repo.obterProvaAlvo(db)).toBeNull();
+    const [, uspsp] = await repo.listarProvas(db);
+    await repo.definirProvaAlvo(db, uspsp.id);
+    expect((await repo.obterProvaAlvo(db))?.chave).toBe("usp-sp");
+    await repo.definirProvaAlvo(db, null);
+    expect(await repo.obterProvaAlvo(db)).toBeNull();
+    await expect(repo.definirProvaAlvo(db, 999)).rejects.toThrow("Prova não encontrada.");
+  });
+});

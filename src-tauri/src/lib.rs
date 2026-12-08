@@ -10,6 +10,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "semestres, materias e topicos",
         sql: include_str!("../migrations/0001_semestre_topicos.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 2,
+        description: "provas-alvo e analises de incidencia",
+        sql: include_str!("../migrations/0002_provas_alvo.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 

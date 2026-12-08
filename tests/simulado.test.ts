@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import presets from "../src/db/presets-provas.json";
+import type { PerfilProva } from "../src/simulado/perfil";
+import { cotas, montarSimulado, pesoDaBanca, pesoDoTema, pesosPorEspecialidade, type Candidata } from "../src/simulado/planejar";
+import seed from "../src/db/topicos-seed.json";
+
+const P = (id: string) => (presets.presets as unknown as PerfilProva[]).find((p) => p.id === id)!;
+const especialidadesDoApp = new Set((seed as { especialidade: string }[]).map((e) => e.especialidade));
+
+function lcg(seedN = 42) { let s = seedN; return () => ((s = (s * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32); }
+
+describe("presets de provas", () => {
+  it("tem as cinco provas pedidas", () => {
+    expect(presets.presets.map((p) => p.id)).toEqual(["enamed", "usp-sp", "usp-rp", "unicamp", "unifesp"]);
+  });
+  it("pesos por especialidade somam 1 e só usam especialidades da árvore", () => {
+    for (const p of presets.presets as unknown as PerfilProva[]) {
+      const w = pesosPorEspecialidade(p);
+      expect(Object.values(w).reduce((s, v) => s + v, 0)).toBeCloseTo(1, 6);
+      for (const e of Object.keys(w)) expect(especialidadesDoApp).toContain(e);
+    }
+  });
+  it("ENAMED segue o guia: Pediatria pesa mais que Cardiologia", () => {
+    const w = pesosPorEspecialidade(P("enamed"));
+    expect(w["Pediatria"]).toBeGreaterThan(w["Cardiologia"] * 3);
+  });
+  it("USP-SP: cada grande área vale 20%", () => {
+    const w = pesosPorEspecialidade(P("usp-sp"));
+    expect(w["Pediatria"]).toBeCloseTo(0.2, 2);
+    expect(w["Ginecologia"] + w["Obstetrícia"]).toBeCloseTo(0.2, 2);
+    expect(w["Cardiologia"]).toBeGreaterThan(w["Hematologia"]);
+  });
+});
+
+describe("cotas", () => {
+  it("distribui exatamente o total", () => {
+    const c = cotas({ a: 0.5, b: 0.3, c: 0.2 }, 7);
+    expect(Object.values(c).reduce((s, v) => s + v, 0)).toBe(7);
+  });
+});
+
+describe("bancas irmãs", () => {
+  it("própria > irmã mais parecida > irmã menos parecida > outra", () => {
+    const p = P("unicamp");
+    const propria = pesoDaBanca(p, "UNICAMP").peso;
+    const hiae = pesoDaBanca(p, "HIAE").peso;     // 83,13%
+    const uepa = pesoDaBanca(p, "UEPA").peso;     // 80,52%
+    const outra = pesoDaBanca(p, "UFRJ").peso;
+    expect(propria).toBeGreaterThan(hiae);
+    expect(hiae).toBeGreaterThan(uepa);
+    expect(uepa).toBeGreaterThan(outra);
+  });
+  it("aceita a sigla com hífen ou espaço", () => {
+    expect(pesoDaBanca(P("usp-rp"), "USP-RP").origem).toBe("propria");
+  });
+});
+
+describe("tema", () => {
+  it("destaque de incidência puxa mais questões do tema", () => {
+    const p = P("unicamp");
+    const base: Candidata = { id: 1, banca: "UNICAMP", especialidade: "Medicina Preventiva", caminho: "Medicina Preventiva › Ética médica" };
+    const vig: Candidata = { ...base, id: 2, caminho: "Medicina Preventiva › Vigilância em saúde" };
+    expect(pesoDoTema(p, vig)).toBeGreaterThan(pesoDoTema(p, base));
+  });
+});
+
+describe("montarSimulado", () => {
+  const banco: Candidata[] = [];
+  let id = 0;
+  const esp = ["Pediatria", "Cirurgia", "Medicina Preventiva", "Ginecologia", "Obstetrícia", "Cardiologia", "Infectologia", "Nefrologia"];
+  for (const e of esp) for (const b of ["USP RP", "UNESP", "UFRJ"]) for (let i = 0; i < 20; i++)
+    banco.push({ id: ++id, banca: b, especialidade: e, caminho: `${e} › Tema ${i}`, jaFeita: i % 4 === 0 });
+
+  it("prefere a própria banca, depois as irmãs", () => {
+    const r = montarSimulado(P("usp-rp"), banco, { total: 40, aleatorio: lcg() });
+    expect(r.questoes).toHaveLength(40);
+    expect(new Set(r.questoes.map((q) => q.id)).size).toBe(40);
+    expect(r.porOrigem.propria).toBeGreaterThan(r.porOrigem.irmas);
+    expect(r.porOrigem.irmas).toBeGreaterThan(r.porOrigem.outras);
+  });
+  it("sem a própria banca no banco, usa as irmãs", () => {
+    const semPropria = banco.filter((q) => q.banca !== "USP RP");
+    const r = montarSimulado(P("usp-rp"), semPropria, { total: 30, aleatorio: lcg(7), completarComOutras: false });
+    expect(r.questoes.every((q) => q.banca === "UNESP")).toBe(true);
+    expect(r.questoes).toHaveLength(30);
+  });
+  it("avisa quando faltam questões", () => {
+    const r = montarSimulado(P("enamed"), banco.slice(0, 5), { total: 20, aleatorio: lcg() });
+    expect(r.faltaram).toBe(15);
+  });
+});
+
+describe("divisão dentro da grande área", () => {
+  it("Unicamp: Cirurgia geral pesa mais que Ortopedia mesmo com Ortopedia acima da média", () => {
+    const w = pesosPorEspecialidade(P("unicamp"));
+    expect(w["Cirurgia"]).toBeGreaterThan(w["Ortopedia"]);
+    expect(w["Ortopedia"]).toBeGreaterThan(w["Oftalmologia"]);
+  });
+  it("USP-SP: Gastro e Hepato citados na área de Cirurgia entram no peso", () => {
+    const w = pesosPorEspecialidade(P("usp-sp"));
+    expect(w["Gastroenterologia"]).toBeGreaterThan(w["Hematologia"]);
+  });
+});

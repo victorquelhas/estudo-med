@@ -9,7 +9,8 @@ O plano completo está no doc "Arquitetura do app de estudo de medicina".
 | Etapa | Conteúdo | Situação |
 | --- | --- | --- |
 | 1 | Semestres, matérias, árvore de tópicos (20 especialidades e 333 temas da Estratégia MED) | Pronta |
-| 2 | Banco de questões | Próxima |
+| 1b | Provas-alvo com presets (ENAMED, USP-SP, USP-RP, Unicamp, Unifesp), sorteio de simulado por incidência com bancas irmãs | Pronta (falta o banco de questões para rodar o simulado) |
+| 2 | Banco de questões; modo residência (uma área, tudo, mix, simulado); tela **Importar questões** (arrastar PDF, colar questão, formulário manual ou print lido pelo Claude; entra com origem `usuario`, sem duplicar por id e sha256) | Próxima |
 | 3 | Flashcards com FSRS, Anki | — |
 | 4 | Materiais e sumários | — |
 | 5 | Atualização do banco e extras | — |

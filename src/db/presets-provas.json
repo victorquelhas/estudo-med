@@ -1,0 +1,2245 @@
+{
+ "versao": 1,
+ "atualizadoEm": "2026-12-08",
+ "presets": [
+  {
+   "id": "enamed",
+   "nome": "ENAMED",
+   "instituicao": "INEP (Exame Nacional de Avaliação da Formação Médica)",
+   "siglasNoBanco": [
+    "ENAMED"
+   ],
+   "fontes": [
+    {
+     "titulo": "Guia Estatístico ENAMED – Estratégia MED",
+     "periodo": "Revalida INEP 2011–2025.2 + ENAMED/ENARE 2025–2026",
+     "arquivo": "Guia estatístico ENAMED .pdf"
+    }
+   ],
+   "areas": [
+    {
+     "area": "Pediatria",
+     "peso": 14.41,
+     "especialidades": [
+      "Pediatria"
+     ],
+     "temas": [
+      {
+       "nome": "Puericultura",
+       "percentual": 29.9
+      },
+      {
+       "nome": "Neonatologia",
+       "percentual": 20.93
+      },
+      {
+       "nome": "Pneumologia Pediátrica",
+       "percentual": 10.96
+      },
+      {
+       "nome": "Gastroenterologia Pediátrica",
+       "percentual": 8.64
+      },
+      {
+       "nome": "Reumatologia Pediátrica",
+       "percentual": 6.98
+      }
+     ],
+     "assuntosTop": [
+      "Imunizações",
+      "Aleitamento Materno",
+      "Icterícia e Sepse Neonatal",
+      "Infecções Congênitas",
+      "Diarreia",
+      "Febre Reumática",
+      "Asma",
+      "Crescimento",
+      "Pneumonias na Infância",
+      "Cuidados Neonatais"
+     ]
+    },
+    {
+     "area": "Cirurgia",
+     "peso": 13.1,
+     "especialidades": [
+      "Cirurgia"
+     ],
+     "temas": [
+      {
+       "nome": "Trauma",
+       "percentual": 24.48
+      },
+      {
+       "nome": "Urgências Abdominais",
+       "percentual": 19.93
+      },
+      {
+       "nome": "Cirurgia Infantil",
+       "percentual": 11.54
+      },
+      {
+       "nome": "Urologia",
+       "percentual": 6.64
+      },
+      {
+       "nome": "Complicações Pós-operatórias",
+       "percentual": 4.9
+      }
+     ],
+     "assuntosTop": [
+      "Trauma - Avaliação Inicial, Vias Aéreas e Trauma Torácico",
+      "Proctologia",
+      "Urologia",
+      "Trauma Abdominal e Pélvico",
+      "Cirurgia Infantil pt. II",
+      "Temas Gerais em Cirurgia",
+      "Abdome Agudo Obstrutivo",
+      "Vesícula e Vias Biliares",
+      "Complicações Pós-operatórias",
+      "Abdome Agudo Inflamatório - Apendicite Aguda"
+     ]
+    },
+    {
+     "area": "Medicina Preventiva",
+     "peso": 11.13,
+     "especialidades": [
+      "Medicina Preventiva"
+     ],
+     "temas": [
+      {
+       "nome": "Epidemiologia",
+       "percentual": 35.1
+      },
+      {
+       "nome": "Sistema Único de Saúde (SUS)",
+       "percentual": 28.16
+      },
+      {
+       "nome": "Medicina de Família e Comunidade",
+       "percentual": 15.92
+      },
+      {
+       "nome": "Ética Médica",
+       "percentual": 14.69
+      },
+      {
+       "nome": "Saúde do Trabalhador",
+       "percentual": 6.12
+      }
+     ],
+     "assuntosTop": [
+      "Ética Médica",
+      "Saúde do Idoso",
+      "Atenção Primária à Saúde no Brasil",
+      "Saúde do Trabalhador",
+      "Medicina de Família e Comunidade",
+      "Políticas de Saúde",
+      "Sistemas de Informação em Saúde",
+      "Vigilância em Saúde",
+      "Processo Saúde-doença",
+      "Medidas de Saúde Coletiva pt. II"
+     ]
+    },
+    {
+     "area": "Obstetrícia",
+     "peso": 9.64,
+     "especialidades": [
+      "Obstetrícia"
+     ],
+     "temas": [
+      {
+       "nome": "Doenças Associadas à Gestação",
+       "percentual": 30.14
+      },
+      {
+       "nome": "Intercorrências Obstétricas",
+       "percentual": 23.44
+      },
+      {
+       "nome": "Pré-natal",
+       "percentual": 13.88
+      },
+      {
+       "nome": "Parto",
+       "percentual": 12.92
+      },
+      {
+       "nome": "Medicina Fetal",
+       "percentual": 12.92
+      }
+     ],
+     "assuntosTop": [
+      "Distúrbios Hipertensivos da Gestação",
+      "Diabetes na Gestação",
+      "Pré-natal",
+      "Partograma e Distocia",
+      "Sangramento da Primeira Metade",
+      "Hemorragia Pós-parto (HPP)",
+      "Sífilis na Gestação e Sífilis Congênita",
+      "Sangramento da Segunda Metade",
+      "Assistência ao Parto",
+      "Vitalidade Fetal"
+     ]
+    },
+    {
+     "area": "Ginecologia",
+     "peso": 9.54,
+     "especialidades": [
+      "Ginecologia"
+     ],
+     "temas": [
+      {
+       "nome": "Ginecologia Endócrina",
+       "percentual": 34.76
+      },
+      {
+       "nome": "Oncologia Ginecológica",
+       "percentual": 24.76
+      },
+      {
+       "nome": "Infecções em Ginecologia",
+       "percentual": 14.76
+      },
+      {
+       "nome": "Mastologia",
+       "percentual": 13.81
+      },
+      {
+       "nome": "Ginecologia Geral",
+       "percentual": 10.48
+      }
+     ],
+     "assuntosTop": [
+      "Rastreamento do Câncer de Colo Uterino",
+      "Rastreamento do Câncer de Mama",
+      "Planejamento Familiar",
+      "Assistência à Vítima de Violência Sexual",
+      "Vulvovaginites",
+      "Doenças Benignas da Mama",
+      "Amenorreia",
+      "Úlceras Genitais",
+      "Sangramento Uterino Anormal (SUA)",
+      "Tumores Anexiais e Câncer de Ovário"
+     ]
+    },
+    {
+     "area": "Infectologia",
+     "peso": 8.79,
+     "especialidades": [
+      "Infectologia"
+     ],
+     "temas": [
+      {
+       "nome": "Tuberculose",
+       "percentual": 13.11
+      },
+      {
+       "nome": "Arboviroses",
+       "percentual": 13.11
+      },
+      {
+       "nome": "Infecções do Sistema Nervoso Central",
+       "percentual": 12.02
+      },
+      {
+       "nome": "Infecções Sexualmente Transmissíveis",
+       "percentual": 7.65
+      },
+      {
+       "nome": "HIV/aids",
+       "percentual": 6.56
+      }
+     ],
+     "assuntosTop": [
+      "Tuberculose",
+      "Parasitoses",
+      "Arboviroses (dengue, Chikungunya e Zika)",
+      "Infecção Hospitalar",
+      "Meningites e Meningoencefalites",
+      "Piodermites",
+      "Pneumonias Bacterianas",
+      "Sepse",
+      "HIV",
+      "Raiva, Tétano, Mordedura e Arranhadura Animal"
+     ]
+    },
+    {
+     "area": "Gastroenterologia",
+     "peso": 4.44,
+     "especialidades": [
+      "Gastroenterologia"
+     ],
+     "temas": [
+      {
+       "nome": "Neoplasias do Sistema Digestivo",
+       "percentual": 31.87
+      },
+      {
+       "nome": "Intestinos",
+       "percentual": 20.88
+      },
+      {
+       "nome": "Hemorragia Digestiva",
+       "percentual": 16.48
+      },
+      {
+       "nome": "Estômago",
+       "percentual": 10.99
+      },
+      {
+       "nome": "Pâncreas",
+       "percentual": 10.99
+      }
+     ],
+     "assuntosTop": [
+      "Doença do Refluxo Gastroesofágico, Esofagites e Corpo Estranho",
+      "Pólipos e Neoplasias Intestinais",
+      "Doença Ulcerosa Péptica",
+      "Neoplasias de Estômago e Esôfago",
+      "Pancreatites",
+      "Distúrbios Disabsortivos",
+      "Neoplasias Pancreáticas",
+      "Hemorragia Digestiva Alta Varicosa",
+      "Doença Inflamatória Intestinal",
+      "Hemorragia Digestiva Baixa (HDB)"
+     ]
+    },
+    {
+     "area": "Psiquiatria",
+     "peso": 4.4,
+     "especialidades": [
+      "Psiquiatria"
+     ],
+     "temas": [
+      {
+       "nome": "Dependência Química",
+       "percentual": 21.15
+      },
+      {
+       "nome": "Transtornos de Humor",
+       "percentual": 15.38
+      },
+      {
+       "nome": "Intoxicações Exógenas",
+       "percentual": 15.38
+      },
+      {
+       "nome": "Psiquiatria Infantil",
+       "percentual": 13.46
+      },
+      {
+       "nome": "Psicofarmacologia",
+       "percentual": 7.69
+      }
+     ],
+     "assuntosTop": [
+      "Dependência Química",
+      "Transtornos de Ansiedade",
+      "Transtornos de Humor",
+      "Psiquiatria Social e Reforma Psiquiátrica",
+      "Intoxicações Exógenas",
+      "Transtornos Alimentares",
+      "Psiquiatria Infantil",
+      "Transtornos Psicóticos",
+      "Psicofarmacologia",
+      "TOC, Transtorno Somático, Dissociativos e Estresse"
+     ]
+    },
+    {
+     "area": "Endocrinologia",
+     "peso": 3.93,
+     "especialidades": [
+      "Endocrinologia"
+     ],
+     "temas": [
+      {
+       "nome": "Diabetes",
+       "percentual": 45.78
+      },
+      {
+       "nome": "Tireoide",
+       "percentual": 32.53
+      },
+      {
+       "nome": "Obesidade e Síndrome Metabólica",
+       "percentual": 9.64
+      },
+      {
+       "nome": "Metabolismo Ósseo e Mineral",
+       "percentual": 8.43
+      },
+      {
+       "nome": "Adrenal",
+       "percentual": 1.2
+      }
+     ],
+     "assuntosTop": [
+      "Diabetes Mellitus - Complicações Agudas",
+      "Obesidade e Síndrome Metabólica",
+      "Diabetes Mellitus Tipo 2",
+      "Tireotoxicose",
+      "Hipotireoidismo",
+      "Osteoporose",
+      "Introdução ao Diabetes Mellitus",
+      "Diabetes Mellitus - Complicações Crônicas",
+      "Diabetes Mellitus - Insulinoterapia e Cirurgia Metabólica",
+      "Tireoide - Fisiologia e Avaliação Diagnóstica"
+     ]
+    },
+    {
+     "area": "Cardiologia",
+     "peso": 3.46,
+     "especialidades": [
+      "Cardiologia"
+     ],
+     "temas": [
+      {
+       "nome": "Hipertensão Arterial Sistêmica (HAS)",
+       "percentual": 28.57
+      },
+      {
+       "nome": "Aterosclerose e Doença Arterial Coronariana",
+       "percentual": 28.57
+      },
+      {
+       "nome": "Arritmias Cardíacas",
+       "percentual": 28.57
+      },
+      {
+       "nome": "Insuficiência Cardíaca",
+       "percentual": 6.49
+      },
+      {
+       "nome": "Valvopatias",
+       "percentual": 6.49
+      }
+     ],
+     "assuntosTop": [
+      "HAS Parte II Tratamento",
+      "IC Parte II Tratamento",
+      "HAS Parte III Secundária e Crise Hipertensiva",
+      "Fibrilação e Flutter Atrial",
+      "Iamcsst",
+      "Taquiarritmias",
+      "Dislipidemia e Estratificação de Risco Cardiovascular",
+      "Valvopatias",
+      "SCASSST",
+      "Parada Cardiorrespiratória (PCR)"
+     ]
+    },
+    {
+     "area": "Neurologia",
+     "peso": 2.9,
+     "especialidades": [
+      "Neurologia"
+     ],
+     "temas": [
+      {
+       "nome": "Coma e Alterações da Consciência",
+       "percentual": 16.67
+      },
+      {
+       "nome": "Cefaleias",
+       "percentual": 16.67
+      },
+      {
+       "nome": "Acidentes Vasculares Cerebrais (AVC)",
+       "percentual": 16.67
+      },
+      {
+       "nome": "Traumatismo Cranioencefálico",
+       "percentual": 16.67
+      },
+      {
+       "nome": "Distúrbios do Movimento",
+       "percentual": 13.33
+      }
+     ],
+     "assuntosTop": [
+      "Acidentes Vasculares Cerebrais",
+      "Epilepsias",
+      "Traumatismo Cranioencefálico",
+      "Doenças Neuromusculares",
+      "Coma e Alterações da Consciência",
+      "Anatomia, Fisiologia e Semiologia Neurológica",
+      "Cefaleias",
+      "Demências",
+      "Distúrbios do Movimento",
+      "Mielopatias"
+     ]
+    },
+    {
+     "area": "Nefrologia",
+     "peso": 2.48,
+     "especialidades": [
+      "Nefrologia"
+     ],
+     "temas": [
+      {
+       "nome": "Glomerulopatias",
+       "percentual": 28.0
+      },
+      {
+       "nome": "Infecção do Trato Urinário (ITU)",
+       "percentual": 26.0
+      },
+      {
+       "nome": "Doença Renal Crônica",
+       "percentual": 14.0
+      },
+      {
+       "nome": "Lesão Renal Aguda (LRA)",
+       "percentual": 10.0
+      },
+      {
+       "nome": "Distúrbios Acidobásicos e Hidroeletrolíticos",
+       "percentual": 10.0
+      }
+     ],
+     "assuntosTop": [
+      "Doenças Glomerulares",
+      "Doença Renal Crônica",
+      "Infecções do Trato Urinário",
+      "Nefrolitíase",
+      "Lesão Renal Aguda",
+      "Distúrbios do Potássio",
+      "Distúrbios Acidobásicos",
+      "Distúrbios do Sódio",
+      "Doença Renal Crônica Parte II"
+     ]
+    },
+    {
+     "area": "Hematologia",
+     "peso": 2.15,
+     "especialidades": [
+      "Hematologia"
+     ],
+     "temas": [
+      {
+       "nome": "Hemoglobinopatias",
+       "percentual": 20.83
+      },
+      {
+       "nome": "Hemostasia",
+       "percentual": 14.58
+      },
+      {
+       "nome": "Linfomas",
+       "percentual": 12.5
+      },
+      {
+       "nome": "Anemias Macrocíticas",
+       "percentual": 10.42
+      },
+      {
+       "nome": "Leucemias",
+       "percentual": 8.33
+      }
+     ],
+     "assuntosTop": [
+      "Anemias Hemolíticas",
+      "Anemias Microcíticas",
+      "Hemostasia Ii",
+      "Introdução ao Estudo das Anemias",
+      "Leucemias Crônicas, Linfomas, Mielodisplasias e Mieloproliferações",
+      "Gamopatias Monoclonais",
+      "Anemias Macrocíticas",
+      "Medicina Transfusional",
+      "Leucemias Agudas",
+      "Anemia Associada a Condições Não Hematológicas"
+     ]
+    },
+    {
+     "area": "Pneumologia",
+     "peso": 2.01,
+     "especialidades": [
+      "Pneumologia"
+     ],
+     "temas": [
+      {
+       "nome": "Asma",
+       "percentual": 22.73
+      },
+      {
+       "nome": "Derrame Pleural",
+       "percentual": 20.45
+      },
+      {
+       "nome": "Doença Pulmonar Obstrutiva Crônica (DPOC)",
+       "percentual": 18.18
+      },
+      {
+       "nome": "Câncer de Pulmão",
+       "percentual": 13.64
+      },
+      {
+       "nome": "Introdução à Pneumologia",
+       "percentual": 9.09
+      }
+     ],
+     "assuntosTop": [
+      "Asma",
+      "Introdução à Pneumologia",
+      "Derrame Pleural",
+      "Tromboembolismo Pulmonar (TEP)",
+      "DPOC",
+      "Pneumopatias Intersticiais, Hipertensão Pulmonar, Bronquiectasias e Pneumotórax",
+      "Neoplasias Pulmonares",
+      "Pneumologia Intensiva"
+     ]
+    },
+    {
+     "area": "Dermatologia",
+     "peso": 1.59,
+     "especialidades": [
+      "Dermatologia"
+     ],
+     "temas": [
+      {
+       "nome": "Dermatoses Infecciosas",
+       "percentual": 28.13
+      },
+      {
+       "nome": "Câncer de Pele",
+       "percentual": 21.88
+      },
+      {
+       "nome": "Hanseníase",
+       "percentual": 15.63
+      },
+      {
+       "nome": "Dermatoses Eczematosas",
+       "percentual": 15.63
+      },
+      {
+       "nome": "Anatomia e Fisiologia da Pele",
+       "percentual": 6.25
+      }
+     ],
+     "assuntosTop": [
+      "Dermatoses Infecciosas",
+      "Dermatoses Eczematosas",
+      "Síndromes Verrucosas",
+      "Lesões Elementares e Histologia",
+      "Câncer de Pele",
+      "Farmacodermias",
+      "Hanseníase",
+      "Miscelânea"
+     ]
+    },
+    {
+     "area": "Ortopedia",
+     "peso": 1.59,
+     "especialidades": [
+      "Ortopedia"
+     ],
+     "temas": [
+      {
+       "nome": "Ortopedia Geral",
+       "percentual": 54.84
+      },
+      {
+       "nome": "Trauma Ortopédico",
+       "percentual": 29.03
+      },
+      {
+       "nome": "Ortopedia Pediátrica",
+       "percentual": 16.13
+      }
+     ],
+     "assuntosTop": [
+      "Doenças da Coluna Vertebral",
+      "Quadril Pediátrico",
+      "Maus Tratos",
+      "Conceitos Básicos do Trauma Ortopédico",
+      "Politrauma Ortopédico",
+      "Complicações do Trauma Ortopédico",
+      "Fraturas e Luxações",
+      "Fratura Exposta",
+      "Oncologia Ortopédica e Osteomielite",
+      "Coluna Pediátrica"
+     ]
+    },
+    {
+     "area": "Reumatologia",
+     "peso": 1.54,
+     "especialidades": [
+      "Reumatologia"
+     ],
+     "temas": [
+      {
+       "nome": "Artropatias Inflamatórias",
+       "percentual": 30.3
+      },
+      {
+       "nome": "Doenças Autoimunes do Tecido Conjuntivo",
+       "percentual": 30.3
+      },
+      {
+       "nome": "Artropatias Infecciosas",
+       "percentual": 18.18
+      },
+      {
+       "nome": "Síndromes Dolorosas Crônicas",
+       "percentual": 15.15
+      },
+      {
+       "nome": "Vasculites",
+       "percentual": 6.06
+      }
+     ],
+     "assuntosTop": [
+      "Doenças Inflamatórias do Tecido Conjuntivo Parte II",
+      "Espondiloartrites",
+      "Artrite Reumatoide",
+      "Vasculites",
+      "Artrites Infecciosas",
+      "Artrites Microcristalinas",
+      "Síndromes Dolorosas Crônicas",
+      "Doenças Inflamatórias do Tecido Conjuntivo Parte I"
+     ]
+    },
+    {
+     "area": "Hepatologia",
+     "peso": 1.08,
+     "especialidades": [
+      "Hepatologia"
+     ],
+     "temas": [
+      {
+       "nome": "Hepatites Virais",
+       "percentual": 56.0
+      },
+      {
+       "nome": "Outras Hepatopatias",
+       "percentual": 16.0
+      },
+      {
+       "nome": "Complicações da Insuficiência Hepática",
+       "percentual": 16.0
+      },
+      {
+       "nome": "Cirrose",
+       "percentual": 4.0
+      },
+      {
+       "nome": "Tumores Hepáticos",
+       "percentual": 4.0
+      }
+     ],
+     "assuntosTop": [
+      "Hepatites Virais",
+      "Tumores Hepáticos",
+      "Complicações da Cirrose Hepática",
+      "Transplante Hepático e Hepatite Fulminante",
+      "Outras Hepatopatias",
+      "Cirrose Hepática",
+      "Hepatopatias Autoimunes"
+     ]
+    },
+    {
+     "area": "Otorrinolaringologia",
+     "peso": 0.98,
+     "especialidades": [
+      "Otorrinolaringologia"
+     ],
+     "temas": [
+      {
+       "nome": "Infecções das Vias Aéreas Superiores",
+       "percentual": 85.71
+      },
+      {
+       "nome": "Linfadenites Cervicais",
+       "percentual": 4.76
+      },
+      {
+       "nome": "Corpo Estranho Nasal",
+       "percentual": 4.76
+      },
+      {
+       "nome": "Epistaxe",
+       "percentual": 4.76
+      }
+     ],
+     "assuntosTop": [
+      "Infecções das Vias Aéreas Superiores",
+      "Neoplasias de Cabeça e Pescoço e Doenças Congênitas Cervicofaciais",
+      "Nódulos de Tireoide, Câncer de Tireoide e Tireoidectomia"
+     ]
+    },
+    {
+     "area": "Oftalmologia",
+     "peso": 0.84,
+     "especialidades": [
+      "Oftalmologia"
+     ],
+     "temas": [
+      {
+       "nome": "Traumatismos Oculares",
+       "percentual": 43.75
+      },
+      {
+       "nome": "Síndrome do Olho Vermelho",
+       "percentual": 37.5
+      },
+      {
+       "nome": "Glaucoma",
+       "percentual": 12.5
+      },
+      {
+       "nome": "Óptica e Distúrbios da Refração",
+       "percentual": 6.25
+      }
+     ],
+     "assuntosTop": [
+      "Traumatismos Oculares",
+      "Distúrbios da Refração",
+      "Síndrome do Olho Vermelho",
+      "Neurooftalmologia",
+      "Glaucoma"
+     ]
+    }
+   ],
+   "bancasIrmas": [
+    {
+     "sigla": "REVALIDA INEP",
+     "nome": "Revalida INEP",
+     "similaridade": null,
+     "motivo": "Mesma banca (INEP); é a base dos dados do guia"
+    },
+    {
+     "sigla": "ENARE",
+     "nome": "ENARE",
+     "similaridade": null,
+     "motivo": "Entra nos dados do guia junto com o ENAMED"
+    }
+   ],
+   "destaques": [],
+   "notas": [
+    "Percentuais por especialidade somam mais de 100% de questões porque há questões classificadas em mais de uma disciplina; o app normaliza.",
+    "Os temas de cada especialidade são os 5 mais cobrados; os assuntos são os livros digitais da Estratégia mais cobrados, com os mesmos nomes dos tópicos do app."
+   ]
+  },
+  {
+   "id": "usp-sp",
+   "nome": "USP-SP",
+   "instituicao": "Hospital das Clínicas da FMUSP",
+   "siglasNoBanco": [
+    "USP SP",
+    "USP HC SP"
+   ],
+   "fontes": [
+    {
+     "titulo": "Guia Estatístico USP-SP – Medway",
+     "periodo": "provas dos últimos 6 anos",
+     "arquivo": "ilide.info-guia-estatistico-usp-sp-pr_4d6ec2d88a136e1f275114f7283e1f13.pdf"
+    }
+   ],
+   "areas": [
+    {
+     "area": "Clínica Médica",
+     "peso": 20,
+     "especialidades": [
+      "Cardiologia",
+      "Endocrinologia",
+      "Gastroenterologia",
+      "Hematologia",
+      "Hepatologia",
+      "Infectologia",
+      "Nefrologia",
+      "Neurologia",
+      "Pneumologia",
+      "Psiquiatria",
+      "Reumatologia",
+      "Dermatologia"
+     ],
+     "temas": [
+      {
+       "nome": "Cardiologia",
+       "percentual": 18.25,
+       "especialidade": "Cardiologia"
+      },
+      {
+       "nome": "Infectologia",
+       "percentual": 13.87,
+       "especialidade": "Infectologia"
+      },
+      {
+       "nome": "Neurologia",
+       "percentual": 9.49,
+       "especialidade": "Neurologia"
+      },
+      {
+       "nome": "Reumatologia",
+       "percentual": 8.03,
+       "especialidade": "Reumatologia"
+      },
+      {
+       "nome": "Psiquiatria",
+       "percentual": 8.03,
+       "especialidade": "Psiquiatria"
+      }
+     ],
+     "assuntosTop": [
+      "Taquiarritmias",
+      "Artrite",
+      "Sistema respiratório",
+      "Cefaleias",
+      "Síndromes aórticas agudas"
+     ]
+    },
+    {
+     "area": "Cirurgia",
+     "peso": 20,
+     "especialidades": [
+      "Cirurgia",
+      "Ortopedia",
+      "Otorrinolaringologia",
+      "Oftalmologia"
+     ],
+     "temas": [
+      {
+       "nome": "Cirurgia geral",
+       "percentual": 17.89,
+       "especialidade": "Cirurgia"
+      },
+      {
+       "nome": "Trauma",
+       "percentual": 16.26,
+       "especialidade": "Cirurgia"
+      },
+      {
+       "nome": "Gastroenterologia",
+       "percentual": 13.82,
+       "especialidade": "Gastroenterologia"
+      },
+      {
+       "nome": "Cirurgia do aparelho digestivo",
+       "percentual": 11.38,
+       "especialidade": "Cirurgia"
+      },
+      {
+       "nome": "Hepatologia",
+       "percentual": 8.94,
+       "especialidade": "Hepatologia"
+      }
+     ],
+     "assuntosTop": [
+      "Trauma abdominal",
+      "Tumores gastrointestinais",
+      "Cuidados pós-operatórios",
+      "Feridas",
+      "Afecções benignas das vias biliares"
+     ]
+    },
+    {
+     "area": "Ginecologia e Obstetrícia",
+     "peso": 20,
+     "especialidades": [
+      "Ginecologia",
+      "Obstetrícia"
+     ],
+     "temas": [
+      {
+       "nome": "Parto",
+       "percentual": 17.27,
+       "especialidade": "Obstetrícia"
+      },
+      {
+       "nome": "Ginecologia endócrina",
+       "percentual": 14.39,
+       "especialidade": "Ginecologia"
+      },
+      {
+       "nome": "Doenças clínicas na gestação",
+       "percentual": 10.07,
+       "especialidade": "Obstetrícia"
+      },
+      {
+       "nome": "Sangramento na gestação e puerpério",
+       "percentual": 6.47,
+       "especialidade": "Obstetrícia"
+      },
+      {
+       "nome": "Sofrimento fetal",
+       "percentual": 5.76,
+       "especialidade": "Obstetrícia"
+      },
+      {
+       "nome": "Infecções do trato urinário feminino",
+       "percentual": 5.76,
+       "especialidade": "Ginecologia"
+      }
+     ],
+     "assuntosTop": [
+      "Condução do trabalho de parto",
+      "Amenorreias e síndrome dos ovários policísticos",
+      "Sofrimento fetal",
+      "Contracepção",
+      "Tumores do colo uterino"
+     ]
+    },
+    {
+     "area": "Pediatria",
+     "peso": 20,
+     "especialidades": [
+      "Pediatria"
+     ],
+     "temas": [
+      {
+       "nome": "Infectologia",
+       "percentual": 20.31
+      },
+      {
+       "nome": "Neonatologia",
+       "percentual": 17.97
+      },
+      {
+       "nome": "Hematologia",
+       "percentual": 8.59
+      },
+      {
+       "nome": "Puericultura",
+       "percentual": 7.81
+      },
+      {
+       "nome": "Pneumologia",
+       "percentual": 6.25
+      }
+     ],
+     "assuntosTop": [
+      "Imunizações",
+      "Terapia intensiva – circulatório",
+      "Distúrbios obstrutivos",
+      "Onco-hematologia",
+      "Período neonatal: doenças infecciosas"
+     ]
+    },
+    {
+     "area": "Medicina Preventiva",
+     "peso": 20,
+     "especialidades": [
+      "Medicina Preventiva"
+     ],
+     "temas": [
+      {
+       "nome": "Sistema Único de Saúde",
+       "percentual": 48.39
+      },
+      {
+       "nome": "Epidemiologia",
+       "percentual": 12.1
+      },
+      {
+       "nome": "Vigilância epidemiológica",
+       "percentual": 10.48
+      },
+      {
+       "nome": "Testes diagnósticos",
+       "percentual": 7.26
+      },
+      {
+       "nome": "Medidas de saúde coletiva",
+       "percentual": 6.45
+      }
+     ],
+     "assuntosTop": [
+      "Atenção básica",
+      "SUS: aspectos históricos e evolução",
+      "Epidemias, endemias e pandemias",
+      "Estudos epidemiológicos (classificação)",
+      "Estudos epidemiológicos (análise estatística e aplicação)"
+     ]
+    }
+   ],
+   "bancasIrmas": [
+    {
+     "sigla": "UNICAMP",
+     "nome": "Unicamp",
+     "similaridade": 82.31,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "USP RP",
+     "nome": "USP-RP",
+     "similaridade": null,
+     "motivo": "Mesma universidade; provas no mesmo estilo"
+    },
+    {
+     "sigla": "UNIFESP",
+     "nome": "Unifesp",
+     "similaridade": null,
+     "motivo": "Banca paulista de mesmo perfil"
+    },
+    {
+     "sigla": "SUS SP",
+     "nome": "SUS-SP",
+     "similaridade": null,
+     "motivo": "Banca paulista de alta correlação com a Unicamp"
+    },
+    {
+     "sigla": "HIAE",
+     "nome": "Einstein",
+     "similaridade": null,
+     "motivo": "Banca paulista de alta correlação com a Unicamp"
+    },
+    {
+     "sigla": "SCMSP",
+     "nome": "Santa Casa SP",
+     "similaridade": null,
+     "motivo": "Banca paulista de alta correlação com a Unicamp"
+    }
+   ],
+   "destaques": [],
+   "notas": [
+    "O guia não traz o peso de cada grande área; o app supõe 20% para cada uma das cinco.",
+    "Os percentuais de tema são dentro da grande área; o que sobra é dividido entre as outras especialidades da área.",
+    "Dentro de cada grande área, o que o guia não detalha é dividido pela incidência nacional (Guia ENAMED)."
+   ],
+   "pesoBase": {
+    "Pediatria": 14.41,
+    "Cirurgia": 13.1,
+    "Medicina Preventiva": 11.13,
+    "Obstetrícia": 9.64,
+    "Ginecologia": 9.54,
+    "Infectologia": 8.79,
+    "Gastroenterologia": 4.44,
+    "Psiquiatria": 4.4,
+    "Endocrinologia": 3.93,
+    "Cardiologia": 3.46,
+    "Neurologia": 2.9,
+    "Nefrologia": 2.48,
+    "Hematologia": 2.15,
+    "Pneumologia": 2.01,
+    "Dermatologia": 1.59,
+    "Ortopedia": 1.59,
+    "Reumatologia": 1.54,
+    "Hepatologia": 1.08,
+    "Otorrinolaringologia": 0.98,
+    "Oftalmologia": 0.84
+   }
+  },
+  {
+   "id": "usp-rp",
+   "nome": "USP-RP",
+   "instituicao": "HC da Faculdade de Medicina de Ribeirão Preto – USP",
+   "siglasNoBanco": [
+    "USP RP"
+   ],
+   "fontes": [
+    {
+     "titulo": "Relatório USP-RP – FluidMed (ciclo 1)",
+     "periodo": "2019–2023, peso maior nas provas recentes",
+     "arquivo": "ilide.info-fluidmed-relatorio-usp-rp-ciclo-1-pr_8851bc749ff482352eca36033ca85a32.pdf"
+    },
+    {
+     "titulo": "Guia Estatístico USP-RP – Medway",
+     "periodo": "provas dos últimos 5 anos",
+     "arquivo": "ilide.info-guia-estatistico-usp-rp-2023-pr_b5375f24f25a3dc73a5b307e709944e0-1.pdf"
+    }
+   ],
+   "areas": [
+    {
+     "area": "Clínica Médica",
+     "peso": 20,
+     "especialidades": [
+      "Cardiologia",
+      "Endocrinologia",
+      "Gastroenterologia",
+      "Hematologia",
+      "Hepatologia",
+      "Infectologia",
+      "Nefrologia",
+      "Neurologia",
+      "Pneumologia",
+      "Psiquiatria",
+      "Reumatologia",
+      "Dermatologia"
+     ],
+     "temas": [],
+     "assuntosTop": [
+      "Artrites e diagnósticos diferenciais",
+      "Glomerulopatias e tubulopatias",
+      "Distúrbios obstrutivos",
+      "Geriatria e demências",
+      "Hipertensão arterial sistêmica"
+     ]
+    },
+    {
+     "area": "Cirurgia",
+     "peso": 20,
+     "especialidades": [
+      "Cirurgia",
+      "Ortopedia",
+      "Otorrinolaringologia",
+      "Oftalmologia"
+     ],
+     "temas": [],
+     "assuntosTop": [
+      "Cirurgia pediátrica",
+      "Cuidados e complicações pós-operatórias",
+      "Doença arterial periférica",
+      "Trauma abdominal",
+      "Queimaduras"
+     ]
+    },
+    {
+     "area": "Ginecologia e Obstetrícia",
+     "peso": 20,
+     "especialidades": [
+      "Ginecologia",
+      "Obstetrícia"
+     ],
+     "temas": [],
+     "assuntosTop": [
+      "Assistência ao parto",
+      "Incontinência urinária e prolapsos",
+      "Hepatites virais, HIV/aids e outras infecções na gestação",
+      "Trabalho de parto prematuro",
+      "Sofrimento fetal"
+     ]
+    },
+    {
+     "area": "Pediatria",
+     "peso": 20,
+     "especialidades": [
+      "Pediatria"
+     ],
+     "temas": [],
+     "assuntosTop": [
+      "Cardiopatias congênitas",
+      "Glomerulopatias e tubulopatias",
+      "Período neonatal: doenças infecciosas",
+      "Imunizações",
+      "Diabetes"
+     ]
+    },
+    {
+     "area": "Medicina Preventiva",
+     "peso": 20,
+     "especialidades": [
+      "Medicina Preventiva"
+     ],
+     "temas": [],
+     "assuntosTop": [
+      "Atenção primária à saúde",
+      "Epidemias, endemias e pandemias",
+      "Níveis de prevenção",
+      "Aspectos históricos do SUS",
+      "Indicadores de morbimortalidade"
+     ]
+    }
+   ],
+   "destaques": [
+    {
+     "nome": "CIR4 – Vascular, proctologia, obesidade, cirurgia pediátrica, cabeça e pescoço",
+     "especialidade": "Cirurgia",
+     "palavras": [
+      "vascular",
+      "cirurgia infantil",
+      "bariatrica",
+      "cabeca e pescoco"
+     ],
+     "tipo": "incidencia",
+     "valor": 5.49
+    },
+    {
+     "nome": "DER1 – Lesões elementares, infectoparasitárias, inflamatórias, oncologia dermatológica",
+     "especialidade": "Dermatologia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "incidencia",
+     "valor": 4.46
+    },
+    {
+     "nome": "NEU1 – Neurologia",
+     "especialidade": "Neurologia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "incidencia",
+     "valor": 4.0
+    },
+    {
+     "nome": "PNE1 – Principais doenças pulmonares",
+     "especialidade": "Pneumologia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "incidencia",
+     "valor": 3.87
+    },
+    {
+     "nome": "PED6 – Especialidades pediátricas",
+     "especialidade": "Pediatria",
+     "palavras": [
+      "cardiopatias",
+      "artrite idiopatica",
+      "febre reumatica",
+      "hiperplasia adrenal",
+      "hipotireoidismo congenito"
+     ],
+     "tipo": "incidencia",
+     "valor": 3.47
+    },
+    {
+     "nome": "PED5 – Doenças infecciosas prevalentes na infância",
+     "especialidade": "Pediatria",
+     "palavras": [
+      "exantematicas",
+      "pneumonias na infancia",
+      "bronquiolite",
+      "coqueluche",
+      "diarr",
+      "infeccao do trato urinario",
+      "tuberculose na infancia"
+     ],
+     "tipo": "incidencia",
+     "valor": 3.24
+    },
+    {
+     "nome": "CAR2 – Insuficiência cardíaca e suas causas",
+     "especialidade": "Cardiologia",
+     "palavras": [
+      "insuficiencia cardiaca",
+      "ic parte",
+      "cardiomiopatias",
+      "valvopatias"
+     ],
+     "tipo": "incidencia",
+     "valor": 3.16
+    },
+    {
+     "nome": "OBS4 – Distúrbios hipertensivos, diabetes e gemelaridade",
+     "especialidade": "Obstetrícia",
+     "palavras": [
+      "hipertensivos",
+      "diabetes na gestacao",
+      "gestacao multipla"
+     ],
+     "tipo": "incidencia",
+     "valor": 3.14
+    },
+    {
+     "nome": "PRE4 – Sistema Único de Saúde",
+     "especialidade": "Medicina Preventiva",
+     "palavras": [
+      "sus",
+      "financiamento",
+      "politicas de saude",
+      "descentralizacao"
+     ],
+     "tipo": "incidencia",
+     "valor": 2.84
+    },
+    {
+     "nome": "OBS2 – O parto",
+     "especialidade": "Obstetrícia",
+     "palavras": [
+      "parto",
+      "partograma"
+     ],
+     "tipo": "incidencia",
+     "valor": 2.83
+    },
+    {
+     "nome": "HEM3 – Plaquetas e hemostasia",
+     "especialidade": "Hematologia",
+     "palavras": [
+      "hemostasia"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 124
+    },
+    {
+     "nome": "OFT1 – Olho: refração, catarata, glaucoma, olho vermelho, retinopatias",
+     "especialidade": "Oftalmologia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "acimaMedia",
+     "valor": 119
+    },
+    {
+     "nome": "NEF1 – Introdução à nefrologia e doenças glomerulares",
+     "especialidade": "Nefrologia",
+     "palavras": [
+      "glomerulares"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 107
+    },
+    {
+     "nome": "REU1 – Artrites soropositivas e soronegativas",
+     "especialidade": "Reumatologia",
+     "palavras": [
+      "artrite",
+      "espondilo"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 90
+    },
+    {
+     "nome": "PED3 – Distúrbios nutricionais na infância",
+     "especialidade": "Pediatria",
+     "palavras": [
+      "diagnostico nutricional",
+      "obesidade infantil",
+      "vitaminas",
+      "crescimento"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 81
+    },
+    {
+     "nome": "ORT1 – Ortopedia pediátrica, fraturas, luxações e lesões ligamentares",
+     "especialidade": "Ortopedia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "acimaMedia",
+     "valor": 81
+    },
+    {
+     "nome": "REU2 – Colagenoses e vasculites",
+     "especialidade": "Reumatologia",
+     "palavras": [
+      "tecido conjutivo",
+      "vasculites"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 72
+    },
+    {
+     "nome": "HEM2 – A série branca",
+     "especialidade": "Hematologia",
+     "palavras": [
+      "leucemias",
+      "linfomas"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 63
+    },
+    {
+     "nome": "NEF2 – Doenças tubulointersticiais e vasculares dos rins",
+     "especialidade": "Nefrologia",
+     "palavras": [
+      "tubulointersticio"
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0.11
+    },
+    {
+     "nome": "INF5 – Parasitoses intestinais e esquistossomose",
+     "especialidade": "Infectologia",
+     "palavras": [
+      "parasitoses"
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0.17
+    },
+    {
+     "nome": "HEP2 – Cirrose hepática e suas causas",
+     "especialidade": "Hepatologia",
+     "palavras": [
+      "cirrose"
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0.2
+    },
+    {
+     "nome": "NEF4 – Insuficiência renal",
+     "especialidade": "Nefrologia",
+     "palavras": [
+      "renal cronica",
+      "lesao renal aguda"
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0.31
+    },
+    {
+     "nome": "CAR1 – Arritmias cardíacas e morte súbita",
+     "especialidade": "Cardiologia",
+     "palavras": [
+      "arritmias",
+      "fibrilacao",
+      "bradi",
+      "taqui",
+      "parada"
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0.42
+    }
+   ],
+   "bancasIrmas": [
+    {
+     "sigla": "UNESP",
+     "nome": "Unesp",
+     "similaridade": 81.45,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "UNIFESP",
+     "nome": "Unifesp",
+     "similaridade": 80.54,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "SES GO",
+     "nome": "SES-GO",
+     "similaridade": 80.28,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "PUC RS",
+     "nome": "PUC-RS",
+     "similaridade": 79.66,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "UNICAMP",
+     "nome": "Unicamp",
+     "similaridade": 78.69,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "HCPA",
+     "nome": "HCPA",
+     "similaridade": 78.58,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "REVALIDA INEP",
+     "nome": "Revalida INEP",
+     "similaridade": 78.44,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "UEL",
+     "nome": "UEL",
+     "similaridade": 78.14,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "HIAE",
+     "nome": "Einstein",
+     "similaridade": 78.0,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "UEM",
+     "nome": "UEM",
+     "similaridade": 77.99,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    }
+   ],
+   "notas": [
+    "O relatório não traz o peso das grandes áreas; o app supõe 20% para cada uma das cinco.",
+    "Focos da Medway somados como assuntos em destaque.",
+    "Dentro de cada grande área, o que o guia não detalha é dividido pela incidência nacional (Guia ENAMED)."
+   ],
+   "pesoBase": {
+    "Pediatria": 14.41,
+    "Cirurgia": 13.1,
+    "Medicina Preventiva": 11.13,
+    "Obstetrícia": 9.64,
+    "Ginecologia": 9.54,
+    "Infectologia": 8.79,
+    "Gastroenterologia": 4.44,
+    "Psiquiatria": 4.4,
+    "Endocrinologia": 3.93,
+    "Cardiologia": 3.46,
+    "Neurologia": 2.9,
+    "Nefrologia": 2.48,
+    "Hematologia": 2.15,
+    "Pneumologia": 2.01,
+    "Dermatologia": 1.59,
+    "Ortopedia": 1.59,
+    "Reumatologia": 1.54,
+    "Hepatologia": 1.08,
+    "Otorrinolaringologia": 0.98,
+    "Oftalmologia": 0.84
+   }
+  },
+  {
+   "id": "unicamp",
+   "nome": "UNICAMP",
+   "instituicao": "Faculdade de Ciências Médicas da Unicamp",
+   "siglasNoBanco": [
+    "UNICAMP"
+   ],
+   "fontes": [
+    {
+     "titulo": "Relatório Unicamp – FluidMed (ciclo 2)",
+     "periodo": "2019–2023, peso maior nas provas recentes",
+     "arquivo": "ilide.info-fluidmed-relatorio-unicamp-ciclo-2-pr_e5be9abc654e57746a1f76c8b60d8a55.pdf"
+    }
+   ],
+   "areas": [
+    {
+     "area": "Clínica Médica",
+     "peso": 20,
+     "especialidades": [
+      "Cardiologia",
+      "Endocrinologia",
+      "Gastroenterologia",
+      "Hematologia",
+      "Hepatologia",
+      "Infectologia",
+      "Nefrologia",
+      "Neurologia",
+      "Pneumologia",
+      "Psiquiatria",
+      "Reumatologia",
+      "Dermatologia"
+     ],
+     "temas": [],
+     "assuntosTop": []
+    },
+    {
+     "area": "Cirurgia",
+     "peso": 20,
+     "especialidades": [
+      "Cirurgia",
+      "Ortopedia",
+      "Otorrinolaringologia",
+      "Oftalmologia"
+     ],
+     "temas": [],
+     "assuntosTop": []
+    },
+    {
+     "area": "Ginecologia e Obstetrícia",
+     "peso": 20,
+     "especialidades": [
+      "Ginecologia",
+      "Obstetrícia"
+     ],
+     "temas": [],
+     "assuntosTop": []
+    },
+    {
+     "area": "Pediatria",
+     "peso": 20,
+     "especialidades": [
+      "Pediatria"
+     ],
+     "temas": [],
+     "assuntosTop": []
+    },
+    {
+     "area": "Medicina Preventiva",
+     "peso": 20,
+     "especialidades": [
+      "Medicina Preventiva"
+     ],
+     "temas": [],
+     "assuntosTop": []
+    }
+   ],
+   "destaques": [
+    {
+     "nome": "PRE4 – Vigilância da Saúde",
+     "especialidade": "Medicina Preventiva",
+     "palavras": [
+      "vigilancia",
+      "processos epidemicos",
+      "sistemas de informacao",
+      "indicadores"
+     ],
+     "tipo": "incidencia",
+     "valor": 5.39
+    },
+    {
+     "nome": "CIR8 – Trauma e Queimadura",
+     "especialidade": "Cirurgia",
+     "palavras": [
+      "trauma",
+      "queimad",
+      "choque"
+     ],
+     "tipo": "incidencia",
+     "valor": 4.9
+    },
+    {
+     "nome": "PRE1 – Sistema Único de Saúde",
+     "especialidade": "Medicina Preventiva",
+     "palavras": [
+      "sus",
+      "financiamento",
+      "politicas de saude",
+      "descentralizacao",
+      "atencao primaria"
+     ],
+     "tipo": "incidencia",
+     "valor": 4.3
+    },
+    {
+     "nome": "PRE3 – Estudos Epidemiológicos",
+     "especialidade": "Medicina Preventiva",
+     "palavras": [
+      "pesquisa epidemiologica",
+      "estatistica",
+      "testes diagnosticos",
+      "medidas de saude coletiva"
+     ],
+     "tipo": "incidencia",
+     "valor": 4.25
+    },
+    {
+     "nome": "GIN2 – Oncologia 01",
+     "especialidade": "Ginecologia",
+     "palavras": [
+      "cancer",
+      "ca corpo",
+      "tumores anexiais",
+      "rastreamento"
+     ],
+     "tipo": "incidencia",
+     "valor": 3.94
+    },
+    {
+     "nome": "OBS2 – Doenças Clínicas na Gravidez",
+     "especialidade": "Obstetrícia",
+     "palavras": [
+      "diabetes na gestacao",
+      "hipertensivos",
+      "infeccoes congenitas",
+      "sifilis"
+     ],
+     "tipo": "incidencia",
+     "valor": 2.77
+    },
+    {
+     "nome": "PED4 – Neonatologia",
+     "especialidade": "Pediatria",
+     "palavras": [
+      "neonat",
+      "reanimacao",
+      "sifilis congenita",
+      "infeccoes congenitas",
+      "cuidados neonatais"
+     ],
+     "tipo": "incidencia",
+     "valor": 2.76
+    },
+    {
+     "nome": "DER1 – Dermatologia 1",
+     "especialidade": "Dermatologia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "incidencia",
+     "valor": 2.68
+    },
+    {
+     "nome": "CIR6 – Oncologia 02 (pulmão, tireoide, urológicas, gastrointestinais e hepáticas)",
+     "especialidade": "Cirurgia",
+     "palavras": [
+      "neoplasia",
+      "tumor",
+      "cancer"
+     ],
+     "tipo": "incidencia",
+     "valor": 2.63
+    },
+    {
+     "nome": "GIN1 – Síndromes de Transmissão Sexual",
+     "especialidade": "Ginecologia",
+     "palavras": [
+      "ulceras genitais",
+      "vulvovaginites",
+      "cervicites",
+      "dip"
+     ],
+     "tipo": "incidencia",
+     "valor": 2.62
+    },
+    {
+     "nome": "ORT1 – Ortopedia 1",
+     "especialidade": "Ortopedia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "acimaMedia",
+     "valor": 234
+    },
+    {
+     "nome": "PRE5 – Intoxicações e Acidentes por Animais Peçonhentos",
+     "especialidade": "Medicina Preventiva",
+     "palavras": [
+      "intoxica",
+      "peconhent",
+      "raiva"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 140
+    },
+    {
+     "nome": "CLM17 – Síndromes dos Compartimentos Renais",
+     "especialidade": "Nefrologia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "acimaMedia",
+     "valor": 64
+    },
+    {
+     "nome": "CLM02 – Síndrome Diarreica",
+     "especialidade": "Gastroenterologia",
+     "palavras": [
+      "disabsortiv",
+      "diarr",
+      "intestin"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 62
+    },
+    {
+     "nome": "CLM06 – Terapia Intensiva",
+     "especialidade": "Pneumologia",
+     "palavras": [
+      "intensiva",
+      "choque",
+      "sepse"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 62
+    },
+    {
+     "nome": "CLM11 – Tosse Crônica",
+     "especialidade": "Pneumologia",
+     "palavras": [
+      "dpoc",
+      "asma",
+      "intersticia",
+      "tuberculose"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 60
+    },
+    {
+     "nome": "CLM28 – Arritmias e Parada Cardiorrespiratória",
+     "especialidade": "Cardiologia",
+     "palavras": [
+      "arritmia",
+      "fibrilacao",
+      "parada",
+      "bradi",
+      "taqui"
+     ],
+     "tipo": "acimaMedia",
+     "valor": 42
+    },
+    {
+     "nome": "OFT1 – Oftalmo 1",
+     "especialidade": "Oftalmologia",
+     "palavras": [
+      ""
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0
+    },
+    {
+     "nome": "CLM21 – Pancitopenias e Mieloproliferação",
+     "especialidade": "Hematologia",
+     "palavras": [
+      "leucemias cronicas",
+      "mielo"
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0.29
+    },
+    {
+     "nome": "CLM18 – Síndrome Urêmica",
+     "especialidade": "Nefrologia",
+     "palavras": [
+      "renal cronica"
+     ],
+     "tipo": "menosIncidente",
+     "valor": 0.32
+    }
+   ],
+   "bancasIrmas": [
+    {
+     "sigla": "HIAE",
+     "nome": "Hospital Israelita Albert Einstein",
+     "similaridade": 83.13,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "USP SP",
+     "nome": "USP-SP",
+     "similaridade": 82.31,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "SUS SP",
+     "nome": "SUS-SP",
+     "similaridade": 81.81,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "SCMSP",
+     "nome": "Santa Casa de São Paulo",
+     "similaridade": 81.55,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "UNOESTE",
+     "nome": "Unoeste",
+     "similaridade": 81.32,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "SES GO",
+     "nome": "SES-GO",
+     "similaridade": 81.3,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "SMA-VR",
+     "nome": "SMA Volta Redonda",
+     "similaridade": 80.87,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "FMABC",
+     "nome": "Faculdade de Medicina do ABC",
+     "similaridade": 80.75,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "HCPA",
+     "nome": "HCPA",
+     "similaridade": 80.53,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    },
+    {
+     "sigla": "UEPA",
+     "nome": "UEPA Belém",
+     "similaridade": 80.52,
+     "motivo": "Correlação FluidMed (relatório Unicamp)"
+    }
+   ],
+   "notas": [
+    "O relatório não traz o peso das grandes áreas; o app supõe 20% para cada uma das cinco e usa os temas em destaque para puxar mais questões deles.",
+    "Grau de dificuldade segundo o relatório: moderado alto.",
+    "Dentro de cada grande área, o que o guia não detalha é dividido pela incidência nacional (Guia ENAMED)."
+   ],
+   "pesoBase": {
+    "Pediatria": 14.41,
+    "Cirurgia": 13.1,
+    "Medicina Preventiva": 11.13,
+    "Obstetrícia": 9.64,
+    "Ginecologia": 9.54,
+    "Infectologia": 8.79,
+    "Gastroenterologia": 4.44,
+    "Psiquiatria": 4.4,
+    "Endocrinologia": 3.93,
+    "Cardiologia": 3.46,
+    "Neurologia": 2.9,
+    "Nefrologia": 2.48,
+    "Hematologia": 2.15,
+    "Pneumologia": 2.01,
+    "Dermatologia": 1.59,
+    "Ortopedia": 1.59,
+    "Reumatologia": 1.54,
+    "Hepatologia": 1.08,
+    "Otorrinolaringologia": 0.98,
+    "Oftalmologia": 0.84
+   }
+  },
+  {
+   "id": "unifesp",
+   "nome": "UNIFESP",
+   "instituicao": "Universidade Federal de São Paulo",
+   "siglasNoBanco": [
+    "UNIFESP"
+   ],
+   "fontes": [
+    {
+     "titulo": "Guia Estatístico UNIFESP – Medway",
+     "periodo": "provas dos últimos 6 anos",
+     "arquivo": "ilide.info-medway-guia-estatistico-unifesp-pr_5af1155556acc61de1804a94adc94020.pdf"
+    }
+   ],
+   "areas": [
+    {
+     "area": "Clínica Médica",
+     "peso": 20,
+     "especialidades": [
+      "Cardiologia",
+      "Endocrinologia",
+      "Gastroenterologia",
+      "Hematologia",
+      "Hepatologia",
+      "Infectologia",
+      "Nefrologia",
+      "Neurologia",
+      "Pneumologia",
+      "Psiquiatria",
+      "Reumatologia",
+      "Dermatologia"
+     ],
+     "temas": [
+      {
+       "nome": "Cardiologia",
+       "percentual": 13.71,
+       "especialidade": "Cardiologia"
+      },
+      {
+       "nome": "Neurologia",
+       "percentual": 9.68,
+       "especialidade": "Neurologia"
+      },
+      {
+       "nome": "Endocrinologia",
+       "percentual": 9.68,
+       "especialidade": "Endocrinologia"
+      },
+      {
+       "nome": "Terapia intensiva",
+       "percentual": 7.26
+      },
+      {
+       "nome": "Pneumologia",
+       "percentual": 7.26,
+       "especialidade": "Pneumologia"
+      },
+      {
+       "nome": "Nefrologia",
+       "percentual": 7.26,
+       "especialidade": "Nefrologia"
+      }
+     ],
+     "assuntosTop": [
+      "Sistema circulatório",
+      "Diabetes",
+      "Embolia pulmonar",
+      "Hipertensão arterial sistêmica",
+      "Tireoide"
+     ]
+    },
+    {
+     "area": "Cirurgia",
+     "peso": 20,
+     "especialidades": [
+      "Cirurgia",
+      "Ortopedia",
+      "Otorrinolaringologia",
+      "Oftalmologia"
+     ],
+     "temas": [
+      {
+       "nome": "Cirurgia geral",
+       "percentual": 13.56,
+       "especialidade": "Cirurgia"
+      },
+      {
+       "nome": "Cirurgia vascular",
+       "percentual": 11.86,
+       "especialidade": "Cirurgia"
+      },
+      {
+       "nome": "Trauma",
+       "percentual": 10.17,
+       "especialidade": "Cirurgia"
+      },
+      {
+       "nome": "Cirurgia torácica",
+       "percentual": 7.63,
+       "especialidade": "Cirurgia"
+      },
+      {
+       "nome": "Hepatologia",
+       "percentual": 7.63,
+       "especialidade": "Hepatologia"
+      }
+     ],
+     "assuntosTop": [
+      "Doença arterial periférica",
+      "Cirurgia pediátrica",
+      "Anestesia",
+      "Técnica operatória",
+      "Sistema respiratório"
+     ]
+    },
+    {
+     "area": "Ginecologia e Obstetrícia",
+     "peso": 20,
+     "especialidades": [
+      "Ginecologia",
+      "Obstetrícia"
+     ],
+     "temas": [
+      {
+       "nome": "Ginecologia endócrina",
+       "percentual": 11.86,
+       "especialidade": "Ginecologia"
+      },
+      {
+       "nome": "Doenças clínicas na gestação",
+       "percentual": 10.17,
+       "especialidade": "Obstetrícia"
+      },
+      {
+       "nome": "Sangramento na gestação e puerpério",
+       "percentual": 8.47,
+       "especialidade": "Obstetrícia"
+      },
+      {
+       "nome": "Prematuridade na obstetrícia",
+       "percentual": 8.47,
+       "especialidade": "Obstetrícia"
+      },
+      {
+       "nome": "Uroginecologia",
+       "percentual": 7.63,
+       "especialidade": "Ginecologia"
+      },
+      {
+       "nome": "Parto",
+       "percentual": 7.63,
+       "especialidade": "Obstetrícia"
+      }
+     ],
+     "assuntosTop": [
+      "Tumores do colo uterino",
+      "PALM-COEIN",
+      "Contracepção",
+      "Condução do trabalho de parto",
+      "Úlceras infecciosas"
+     ]
+    },
+    {
+     "area": "Pediatria",
+     "peso": 20,
+     "especialidades": [
+      "Pediatria"
+     ],
+     "temas": [
+      {
+       "nome": "Neonatologia",
+       "percentual": 19.67
+      },
+      {
+       "nome": "Infectologia",
+       "percentual": 14.75
+      },
+      {
+       "nome": "Hematologia",
+       "percentual": 8.2
+      },
+      {
+       "nome": "Puericultura",
+       "percentual": 7.38
+      },
+      {
+       "nome": "Pneumologia",
+       "percentual": 7.38
+      }
+     ],
+     "assuntosTop": [
+      "Distúrbios obstrutivos",
+      "Período neonatal: doenças infecciosas",
+      "Anemias e hemoglobinopatias",
+      "Intestino",
+      "Sala de parto"
+     ]
+    },
+    {
+     "area": "Medicina Preventiva",
+     "peso": 20,
+     "especialidades": [
+      "Medicina Preventiva"
+     ],
+     "temas": [
+      {
+       "nome": "Epidemiologia",
+       "percentual": 34.75
+      },
+      {
+       "nome": "Sistema Único de Saúde",
+       "percentual": 24.58
+      },
+      {
+       "nome": "Medidas de saúde coletiva",
+       "percentual": 16.95
+      },
+      {
+       "nome": "Vigilância epidemiológica",
+       "percentual": 8.47
+      },
+      {
+       "nome": "Testes diagnósticos",
+       "percentual": 6.78
+      }
+     ],
+     "assuntosTop": [
+      "Estudos epidemiológicos (análise estatística e aplicação)",
+      "SUS: aspectos históricos e evolução",
+      "Estudos epidemiológicos (classificação)",
+      "Atenção básica",
+      "Perfis e indicadores demográficos"
+     ]
+    }
+   ],
+   "bancasIrmas": [
+    {
+     "sigla": "USP RP",
+     "nome": "USP-RP",
+     "similaridade": 80.54,
+     "motivo": "Correlação FluidMed (relatório USP-RP)"
+    },
+    {
+     "sigla": "UNESP",
+     "nome": "Unesp",
+     "similaridade": null,
+     "motivo": "Banca paulista de alta correlação com a USP-RP"
+    },
+    {
+     "sigla": "UNICAMP",
+     "nome": "Unicamp",
+     "similaridade": null,
+     "motivo": "Banca paulista de mesmo perfil"
+    },
+    {
+     "sigla": "USP SP",
+     "nome": "USP-SP",
+     "similaridade": null,
+     "motivo": "Banca paulista de mesmo perfil"
+    }
+   ],
+   "destaques": [],
+   "notas": [
+    "O guia não traz o peso de cada grande área; o app supõe 20% para cada uma das cinco.",
+    "Os percentuais de tema são dentro da grande área; o que sobra é dividido entre as outras especialidades da área.",
+    "Dentro de cada grande área, o que o guia não detalha é dividido pela incidência nacional (Guia ENAMED)."
+   ],
+   "pesoBase": {
+    "Pediatria": 14.41,
+    "Cirurgia": 13.1,
+    "Medicina Preventiva": 11.13,
+    "Obstetrícia": 9.64,
+    "Ginecologia": 9.54,
+    "Infectologia": 8.79,
+    "Gastroenterologia": 4.44,
+    "Psiquiatria": 4.4,
+    "Endocrinologia": 3.93,
+    "Cardiologia": 3.46,
+    "Neurologia": 2.9,
+    "Nefrologia": 2.48,
+    "Hematologia": 2.15,
+    "Pneumologia": 2.01,
+    "Dermatologia": 1.59,
+    "Ortopedia": 1.59,
+    "Reumatologia": 1.54,
+    "Hepatologia": 1.08,
+    "Otorrinolaringologia": 0.98,
+    "Oftalmologia": 0.84
+   }
+  }
+ ]
+}

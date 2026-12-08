@@ -1,16 +1,18 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BancoContexto } from "./contexto";
 import { abrirBanco } from "./db/tauri";
-import { listarMaterias, obterSemestreAtual, semearTopicosSeVazio } from "./db/repo";
+import { listarMaterias, obterSemestreAtual, semearProvas, semearTopicosSeVazio } from "./db/repo";
 import type { Db } from "./db/tipos";
 import { PaginaSemestres } from "./pages/Semestres";
 import { PaginaTopicos } from "./pages/Topicos";
+import { PaginaProvas } from "./pages/Provas";
 
-type Pagina = "semestres" | "topicos" | "questoes" | "flashcards" | "materiais";
+type Pagina = "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "materiais";
 
 const ICONES: Record<Pagina, ReactNode> = {
   semestres: <path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4" />,
   topicos: <path d="M5 6h14M5 12h14M5 18h9" />,
+  provas: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.5" /></>,
   questoes: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" /></>,
   flashcards: <><rect x="3" y="8" width="14" height="12" rx="2" /><path d="M7 5h12a2 2 0 0 1 2 2v10" /></>,
   materiais: <><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z" /><path d="M5 18a2 2 0 0 1 2-2h11" /></>,
@@ -19,6 +21,7 @@ const ICONES: Record<Pagina, ReactNode> = {
 const MENU: { id: Pagina; rotulo: string; etapa?: number }[] = [
   { id: "semestres", rotulo: "Matérias" },
   { id: "topicos", rotulo: "Tópicos" },
+  { id: "provas", rotulo: "Provas-alvo" },
   { id: "questoes", rotulo: "Questões", etapa: 2 },
   { id: "flashcards", rotulo: "Flashcards", etapa: 3 },
   { id: "materiais", rotulo: "Biblioteca", etapa: 4 },
@@ -59,6 +62,7 @@ export default function App() {
     abrirBanco()
       .then(async (d) => {
         await semearTopicosSeVazio(d);
+        await semearProvas(d);
         setDb(d);
       })
       .catch((e) => setFalha(String(e)));
@@ -99,6 +103,7 @@ export default function App() {
         <main className="flex-1 overflow-auto">
           {pagina === "semestres" && <PaginaSemestres />}
           {pagina === "topicos" && <PaginaTopicos />}
+          {pagina === "provas" && <PaginaProvas />}
           {item.etapa && (
             <div className="mx-auto mt-24 max-w-md text-center text-apagado">
               <p className="text-lg font-medium text-tinta-2">{item.rotulo}</p>

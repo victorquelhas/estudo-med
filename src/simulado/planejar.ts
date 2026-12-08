@@ -1,0 +1,156 @@
+import type { PerfilProva } from "./perfil";
+
+/** Questão candidata a entrar no simulado (vem do banco de questões, etapa 2). */
+export interface Candidata {
+  id: number;
+  banca: string;          // sigla como está no banco, ex. "USP RP"
+  especialidade: string;  // especialidade-raiz
+  caminho: string;        // "Pediatria › Imunizações"
+  ano?: number | null;
+  jaFeita?: boolean;
+}
+
+export interface OpcoesSimulado {
+  total: number;
+  /** Incluir bancas sem relação com a prova quando faltar questão. Padrão: sim. */
+  completarComOutras?: boolean;
+  /** Gerador aleatório (0..1); permite testes determinísticos. */
+  aleatorio?: () => number;
+}
+
+export interface ResultadoSimulado {
+  questoes: Candidata[];
+  cotas: Record<string, number>;       // especialidade -> questões planejadas
+  porOrigem: { propria: number; irmas: number; outras: number };
+  faltaram: number;
+}
+
+const norm = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const siglaNorm = (s: string) => norm(s).replace(/[^a-z0-9]/g, "");
+
+/** Peso de cada especialidade-raiz na prova, somando 1. */
+export function pesosPorEspecialidade(perfil: PerfilProva): Record<string, number> {
+  const pesos: Record<string, number> = {};
+  const somaAreas = perfil.areas.reduce((s, a) => s + a.peso, 0) || 1;
+  for (const a of perfil.areas) {
+    const pa = a.peso / somaAreas;
+    if (a.especialidades.length === 1) {
+      pesos[a.especialidades[0]] = (pesos[a.especialidades[0]] ?? 0) + pa;
+      continue;
+    }
+    // Temas que apontam para uma especialidade levam a sua fatia; o resto segue o peso nacional (ou partes iguais).
+    const daArea: Record<string, number> = {};
+    let usado = 0;
+    for (const t of a.temas) {
+      if (t.especialidade) {
+        daArea[t.especialidade] = (daArea[t.especialidade] ?? 0) + t.percentual;
+        usado += t.percentual;
+      }
+    }
+    const resto = Math.max(0, 100 - usado);
+    // O que os temas não cobrem (outras subáreas) é dividido entre todas as especialidades da área.
+    const alvo = a.especialidades;
+    const base = (e: string) => perfil.pesoBase?.[e] ?? 1;
+    const somaBase = alvo.reduce((s, e) => s + base(e), 0) || 1;
+    for (const e of alvo) daArea[e] = (daArea[e] ?? 0) + (resto * base(e)) / somaBase;
+    const soma = Object.values(daArea).reduce((s, v) => s + v, 0) || 1;
+    for (const [e, v] of Object.entries(daArea)) pesos[e] = (pesos[e] ?? 0) + (pa * v) / soma;
+  }
+  // Destaques de especialidade inteira (palavra "") com incidência alta dão um empurrão.
+  for (const d of perfil.destaques) {
+    if (d.palavras.length === 1 && d.palavras[0] === "" && pesos[d.especialidade] !== undefined) {
+      if (d.tipo === "incidencia") pesos[d.especialidade] = Math.max(pesos[d.especialidade], d.valor / 100);
+      if (d.tipo === "acimaMedia") pesos[d.especialidade] *= 1 + d.valor / 200;
+      if (d.tipo === "menosIncidente") pesos[d.especialidade] *= 0.5;
+    }
+  }
+  const total = Object.values(pesos).reduce((s, v) => s + v, 0) || 1;
+  for (const e of Object.keys(pesos)) pesos[e] /= total;
+  return pesos;
+}
+
+/** Divide `total` questões pelas especialidades (maiores restos). */
+export function cotas(pesos: Record<string, number>, total: number): Record<string, number> {
+  const linhas = Object.entries(pesos).map(([e, p]) => ({ e, exato: p * total }));
+  const res: Record<string, number> = {};
+  let dado = 0;
+  for (const l of linhas) { res[l.e] = Math.floor(l.exato); dado += res[l.e]; }
+  linhas.sort((a, b) => (b.exato % 1) - (a.exato % 1) || b.exato - a.exato);
+  for (let i = 0; dado < total && i < linhas.length; i++, dado++) res[linhas[i].e]++;
+  return res;
+}
+
+/** Quanto o tema da questão pesa dentro da especialidade, segundo o perfil. */
+export function pesoDoTema(perfil: PerfilProva, q: Candidata): number {
+  const c = norm(q.caminho);
+  const bate = (nome: string) => {
+    const n = norm(nome);
+    return n.length > 2 && (c.includes(n) || c.split(" › ").some((p) => p.length > 3 && n.includes(p)));
+  };
+  let peso = 1;
+  for (const a of perfil.areas) {
+    if (!a.especialidades.includes(q.especialidade)) continue;
+    for (const t of a.temas) if (bate(t.nome)) peso = Math.max(peso, 1 + t.percentual / 10);
+    if (a.assuntosTop.some(bate)) peso *= 2;
+  }
+  for (const d of perfil.destaques) {
+    if (d.especialidade !== q.especialidade) continue;
+    const todos = d.palavras.length === 1 && d.palavras[0] === "";
+    if (todos || !d.palavras.some((p) => p && c.includes(norm(p)))) continue;
+    if (d.tipo === "incidencia") peso *= 1 + d.valor / 2;
+    else if (d.tipo === "acimaMedia") peso *= 1 + d.valor / 100;
+    else peso *= 0.3;
+  }
+  return peso;
+}
+
+/** De onde vem a questão: da própria banca, de uma banca irmã (com similaridade) ou de outra. */
+export function pesoDaBanca(perfil: PerfilProva, banca: string): { origem: "propria" | "irmas" | "outras"; peso: number } {
+  const s = siglaNorm(banca);
+  if (perfil.siglasNoBanco.some((x) => siglaNorm(x) === s)) return { origem: "propria", peso: 1 };
+  const irma = perfil.bancasIrmas.find((b) => siglaNorm(b.sigla) === s);
+  if (irma) {
+    const sim = irma.similaridade ?? 75;
+    // 75% de similaridade vale 0,3; 85% vale 0,7. Banca irmã sempre fica entre a própria e as outras.
+    return { origem: "irmas", peso: Math.min(0.9, Math.max(0.2, (sim - 67.5) / 25)) };
+  }
+  return { origem: "outras", peso: 0.05 };
+}
+
+/** Monta um simulado: cotas por especialidade, sorteio com peso por tema, banca e ineditismo. */
+export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: OpcoesSimulado): ResultadoSimulado {
+  const rnd = op.aleatorio ?? Math.random;
+  const completar = op.completarComOutras ?? true;
+  const planejadas = cotas(pesosPorEspecialidade(perfil), op.total);
+  const disponiveis = banco
+    .map((q) => {
+      const b = pesoDaBanca(perfil, q.banca);
+      return { q, origem: b.origem, peso: b.peso * pesoDoTema(perfil, q) * (q.jaFeita ? 0.25 : 1) };
+    })
+    .filter((x) => completar || x.origem !== "outras");
+
+  const escolhidas: typeof disponiveis = [];
+  const usadas = new Set<number>();
+  const sortear = (pool: typeof disponiveis, n: number) => {
+    const resto = pool.filter((x) => !usadas.has(x.q.id));
+    for (let k = 0; k < n && resto.length; k++) {
+      const soma = resto.reduce((s, x) => s + x.peso, 0);
+      let r = rnd() * soma, i = 0;
+      while (i < resto.length - 1 && (r -= resto[i].peso) > 0) i++;
+      const [x] = resto.splice(i, 1);
+      usadas.add(x.q.id);
+      escolhidas.push(x);
+    }
+  };
+
+  // 1) Cada especialidade com a sua cota.
+  for (const [esp, n] of Object.entries(planejadas)) sortear(disponiveis.filter((x) => x.q.especialidade === esp), n);
+  // 2) Se faltou questão em alguma especialidade, completa com o que houver, mantendo os pesos.
+  const falta = op.total - escolhidas.length;
+  if (falta > 0) sortear(disponiveis.filter((x) => x.q.especialidade in planejadas), falta);
+
+  const porOrigem = { propria: 0, irmas: 0, outras: 0 };
+  for (const x of escolhidas) porOrigem[x.origem]++;
+  return { questoes: escolhidas.map((x) => x.q), cotas: planejadas, porOrigem, faltaram: op.total - escolhidas.length };
+}

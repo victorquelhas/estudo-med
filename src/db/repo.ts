@@ -1,5 +1,7 @@
 import type { Db, Materia, NoTopico, Semestre, Topico, TopicoDaMateria } from "./tipos";
 import seedPadrao from "./topicos-seed.json";
+import presetsPadrao from "./presets-provas.json";
+import type { PerfilProva } from "../simulado/perfil";
 
 export type Seed = { especialidade: string; topicos: string[] }[];
 
@@ -240,6 +242,57 @@ export async function definirSemestreAtual(db: Db, id: number): Promise<void> {
   if (!existe) throw new Error("Semestre não encontrado.");
   await db.execute(
     "INSERT INTO config (chave, valor) VALUES ('semestre_atual', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
+    [String(id)],
+  );
+}
+
+// ---------- Provas-alvo ----------
+
+
+export interface ProvaAlvo { id: number; chave: string; nome: string; instituicao: string | null; origem: "preset" | "usuario"; perfil: PerfilProva }
+
+/** Grava os presets que ainda não existem no banco (os novos de cada versão do app entram sozinhos). */
+export async function semearProvas(db: Db, presets: PerfilProva[] = presetsPadrao.presets as unknown as PerfilProva[]): Promise<number> {
+  let novos = 0;
+  for (const p of presets) {
+    const r = await db.execute(
+      "INSERT INTO provas_alvo (chave, nome, instituicao, origem, perfil) VALUES (?, ?, ?, 'preset', ?) ON CONFLICT (chave) DO NOTHING",
+      [p.id, p.nome, p.instituicao, JSON.stringify(p)],
+    );
+    if (r.rowsAffected > 0) {
+      novos++;
+      const [{ id }] = await db.select<{ id: number }>("SELECT id FROM provas_alvo WHERE chave = ?", [p.id]);
+      for (const f of p.fontes) {
+        await db.execute("INSERT INTO analises_incidencia (prova_id, titulo, periodo, arquivo) VALUES (?, ?, ?, ?)", [id, f.titulo, f.periodo, f.arquivo]);
+      }
+    }
+  }
+  return novos;
+}
+
+export async function listarProvas(db: Db): Promise<ProvaAlvo[]> {
+  const linhas = await db.select<Omit<ProvaAlvo, "perfil"> & { perfil: string }>(
+    "SELECT id, chave, nome, instituicao, origem, perfil FROM provas_alvo ORDER BY origem, id",
+  );
+  return linhas.map((l) => ({ ...l, perfil: JSON.parse(l.perfil) as PerfilProva }));
+}
+
+export async function obterProvaAlvo(db: Db): Promise<ProvaAlvo | null> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'prova_alvo'");
+  if (!c) return null;
+  return (await listarProvas(db)).find((p) => p.id === Number(c.valor)) ?? null;
+}
+
+/** Define a prova-alvo que direciona os simulados; null volta ao modo geral. */
+export async function definirProvaAlvo(db: Db, id: number | null): Promise<void> {
+  if (id === null) {
+    await db.execute("DELETE FROM config WHERE chave = 'prova_alvo'");
+    return;
+  }
+  const [existe] = await db.select<{ id: number }>("SELECT id FROM provas_alvo WHERE id = ?", [id]);
+  if (!existe) throw new Error("Prova não encontrada.");
+  await db.execute(
+    "INSERT INTO config (chave, valor) VALUES ('prova_alvo', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
     [String(id)],
   );
 }
