@@ -1,0 +1,43 @@
+# Estudo Med
+
+App de estudo para a faculdade de medicina e a residência: semestres, matérias e tópicos, banco de questões, flashcards com repetição espaçada (FSRS) e materiais. Roda no Mac e funciona sem internet; só as funções de IA usam a API do Claude.
+
+O plano completo está no doc "Arquitetura do app de estudo de medicina".
+
+## Estado
+
+| Etapa | Conteúdo | Situação |
+| --- | --- | --- |
+| 1 | Semestres, matérias, árvore de tópicos (20 especialidades e 333 temas da Estratégia MED) | Pronta |
+| 2 | Banco de questões | Próxima |
+| 3 | Flashcards com FSRS, Anki | — |
+| 4 | Materiais e sumários | — |
+| 5 | Atualização do banco e extras | — |
+
+## Instalar no Mac (sem programar)
+
+1. Em **Actions › Gerar app para Mac**, abra a execução mais recente e baixe `Estudo-Med-mac`.
+2. Abra o `.dmg` e arraste o app para Aplicativos.
+3. Na primeira vez, o macOS bloqueia (o app não é assinado pela Apple). Vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+
+Os dados ficam em `~/Library/Application Support/med.estudo.app/estudo.db`. Para fazer backup, copie esse arquivo.
+
+## Desenvolver
+
+Precisa de Node 22 e Rust ([rustup.rs](https://rustup.rs)).
+
+```bash
+npm install
+npm run tauri dev      # abre o app em modo de desenvolvimento
+npm test               # testes do banco
+npx tauri build        # gera o .app e o .dmg
+```
+
+Estrutura:
+
+- `src/db/repo.ts`: todas as consultas (semestres, matérias, tópicos). Testadas em `tests/` com SQLite em memória.
+- `src-tauri/migrations/`: o esquema do banco, aplicado pelo plugin SQL do Tauri ao abrir o app.
+- `src/db/topicos-seed.json`: árvore inicial de tópicos, gerada por `npm run topicos -- "<pasta do banco por matéria>"`.
+- `src/pages/`: telas.
+
+O banco de questões da Estratégia MED é material licenciado para uso pessoal e não entra neste repositório.

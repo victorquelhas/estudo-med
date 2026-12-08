@@ -1,0 +1,120 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import * as repo from "../src/db/repo";
+import type { Db } from "../src/db/tipos";
+import { bancoDeTeste } from "./banco-teste";
+import seed from "../src/db/topicos-seed.json";
+
+let db: Db;
+beforeEach(() => {
+  db = bancoDeTeste();
+});
+
+const SEED_PEQUENO = [
+  { especialidade: "Cardiologia", topicos: ["Síncope", "Valvopatias"] },
+  { especialidade: "Pediatria", topicos: ["Asma"] },
+];
+
+describe("tópicos", () => {
+  it("semeia só quando o banco está vazio", async () => {
+    expect(await repo.semearTopicosSeVazio(db, SEED_PEQUENO)).toBe(true);
+    expect(await repo.semearTopicosSeVazio(db, SEED_PEQUENO)).toBe(false);
+    expect(await repo.listarTopicos(db)).toHaveLength(5);
+    expect((await repo.listarEspecialidades(db)).map((t) => t.nome)).toEqual(["Cardiologia", "Pediatria"]);
+  });
+
+  it("a semente real tem as especialidades e não repete tópicos", async () => {
+    await repo.semearTopicosSeVazio(db);
+    const raizes = await repo.listarEspecialidades(db);
+    expect(raizes.length).toBe(seed.length);
+    expect(raizes.map((r) => r.nome)).toContain("Cardiologia");
+  });
+
+  it("monta a árvore em ordem alfabética", async () => {
+    await repo.semearTopicosSeVazio(db, SEED_PEQUENO);
+    const arvore = repo.montarArvore(await repo.listarTopicos(db));
+    expect(arvore.map((n) => n.nome)).toEqual(["Cardiologia", "Pediatria"]);
+    expect(arvore[0].filhos.map((n) => n.nome)).toEqual(["Síncope", "Valvopatias"]);
+  });
+
+  it("recusa nome vazio e nome repetido entre irmãos, mas aceita o mesmo nome em outro ramo", async () => {
+    const cardio = await repo.criarTopico(db, "Cardiologia", null);
+    const cirurgia = await repo.criarTopico(db, "Cirurgia", null);
+    await expect(repo.criarTopico(db, "   ", cardio)).rejects.toThrow("Informe o nome");
+    await repo.criarTopico(db, "Choque", cardio);
+    await expect(repo.criarTopico(db, "choque", cardio)).rejects.toThrow("Já existe");
+    await expect(repo.criarTopico(db, "Choque", cirurgia)).resolves.toBeGreaterThan(0);
+    await expect(repo.criarTopico(db, "cardiologia", null)).rejects.toThrow("Já existe");
+  });
+
+  it("renomeia e apaga em cascata, contando o uso antes", async () => {
+    const cardio = await repo.criarTopico(db, "Cardiologia", null);
+    const ic = await repo.criarTopico(db, "IC", cardio);
+    const sem = await repo.criarSemestre(db, "2026.2");
+    const mat = await repo.criarMateria(db, sem, "Clínica", cardio);
+    await repo.ligarTopico(db, mat, ic);
+    await repo.renomearTopico(db, ic, "Insuficiência cardíaca");
+    expect(await repo.usoDoTopico(db, cardio)).toBe(1);
+    await repo.apagarTopico(db, cardio);
+    expect(await repo.listarTopicos(db)).toHaveLength(0);
+    expect(await repo.listarTopicosDaMateria(db, mat)).toHaveLength(0);
+    const [m] = await repo.listarMaterias(db, sem);
+    expect(m.especialidade_id).toBeNull();
+  });
+
+  it("busca sem acento e mostra o caminho", async () => {
+    await repo.semearTopicosSeVazio(db, SEED_PEQUENO);
+    const r = await repo.buscarTopicos(db, "sincope");
+    expect(r.map((t) => t.caminho)).toEqual(["Cardiologia › Síncope"]);
+  });
+});
+
+describe("semestres e matérias", () => {
+  it("cria, lista do mais recente e valida datas", async () => {
+    await repo.criarSemestre(db, "2026.1", "2026-02-01", "2026-06-30");
+    await repo.criarSemestre(db, "2026.2", "2026-08-01", "2026-12-15");
+    expect((await repo.listarSemestres(db)).map((s) => s.nome)).toEqual(["2026.2", "2026.1"]);
+    await expect(repo.criarSemestre(db, "X", "2026-08-01", "2026-07-01")).rejects.toThrow("anterior");
+  });
+
+  it("liga tópicos com data da aula, sem duplicar, e conta por matéria", async () => {
+    await repo.semearTopicosSeVazio(db, SEED_PEQUENO);
+    const [cardio] = await repo.listarEspecialidades(db);
+    const sem = await repo.criarSemestre(db, "2026.2");
+    const mat = await repo.criarMateria(db, sem, "Cardiologia clínica", cardio.id);
+    const [sincope] = await repo.buscarTopicos(db, "síncope");
+    await repo.ligarTopico(db, mat, sincope.id, "2026-09-10");
+    await repo.ligarTopico(db, mat, sincope.id); // de novo, sem data: mantém a data
+    const lista = await repo.listarTopicosDaMateria(db, mat);
+    expect(lista).toEqual([{ topico_id: sincope.id, nome: "Síncope", caminho: "Cardiologia › Síncope", data_aula: "2026-09-10" }]);
+    expect((await repo.listarMaterias(db, sem))[0]).toMatchObject({ total_topicos: 1, especialidade_nome: "Cardiologia" });
+    await repo.definirDataAula(db, mat, sincope.id, null);
+    expect((await repo.listarTopicosDaMateria(db, mat))[0].data_aula).toBeNull();
+    await repo.desligarTopico(db, mat, sincope.id);
+    expect(await repo.listarTopicosDaMateria(db, mat)).toHaveLength(0);
+  });
+
+  it("cria tópico novo dentro da especialidade da matéria, ou reaproveita o existente", async () => {
+    await repo.semearTopicosSeVazio(db, SEED_PEQUENO);
+    const [cardio] = await repo.listarEspecialidades(db);
+    const sem = await repo.criarSemestre(db, "2026.2");
+    const mat = await repo.criarMateria(db, sem, "Cardio", cardio.id);
+    const novo = await repo.criarTopicoNaMateria(db, mat, "Endocardite");
+    const mesmo = await repo.criarTopicoNaMateria(db, mat, "síncope");
+    const [sincope] = await repo.buscarTopicos(db, "Síncope");
+    expect(mesmo).toBe(sincope.id);
+    const t = (await repo.listarTopicos(db)).find((x) => x.id === novo)!;
+    expect(t.pai_id).toBe(cardio.id);
+    expect(await repo.listarTopicosDaMateria(db, mat)).toHaveLength(2);
+  });
+
+  it("apagar o semestre apaga matérias e ligações, mas não os tópicos", async () => {
+    await repo.semearTopicosSeVazio(db, SEED_PEQUENO);
+    const sem = await repo.criarSemestre(db, "2026.2");
+    const mat = await repo.criarMateria(db, sem, "Pediatria", null);
+    const [asma] = await repo.buscarTopicos(db, "asma");
+    await repo.ligarTopico(db, mat, asma.id);
+    await repo.apagarSemestre(db, sem);
+    expect(await repo.listarSemestres(db)).toHaveLength(0);
+    expect(await repo.listarTopicos(db)).toHaveLength(5);
+  });
+});

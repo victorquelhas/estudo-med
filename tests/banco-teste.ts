@@ -1,0 +1,20 @@
+import BetterSqlite3 from "better-sqlite3";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import type { Db } from "../src/db/tipos";
+
+/** Banco em memória com as mesmas migrações do app. */
+export function bancoDeTeste(): Db {
+  const sqlite = new BetterSqlite3(":memory:");
+  sqlite.pragma("foreign_keys = ON");
+  sqlite.exec(readFileSync(join(__dirname, "..", "src-tauri", "migrations", "0001_semestre_topicos.sql"), "utf8"));
+  return {
+    async execute(sql, params = []) {
+      const r = sqlite.prepare(sql).run(...(params as unknown[]));
+      return { rowsAffected: r.changes, lastInsertId: Number(r.lastInsertRowid) };
+    },
+    async select<T>(sql: string, params: unknown[] = []) {
+      return sqlite.prepare(sql).all(...params) as T[];
+    },
+  };
+}

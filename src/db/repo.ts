@@ -1,0 +1,224 @@
+import type { Db, Materia, NoTopico, Semestre, Topico, TopicoDaMateria } from "./tipos";
+import seedPadrao from "./topicos-seed.json";
+
+export type Seed = { especialidade: string; topicos: string[] }[];
+
+function exigirNome(nome: string, oQue: string): string {
+  const limpo = nome.replace(/\s+/g, " ").trim();
+  if (!limpo) throw new Error(`Informe o nome ${oQue}.`);
+  return limpo;
+}
+
+function ehDuplicado(e: unknown): boolean {
+  return /UNIQUE constraint failed/i.test(String(e instanceof Error ? e.message : e));
+}
+
+async function idInserido(db: Db, r: { lastInsertId?: number }): Promise<number> {
+  if (r.lastInsertId) return r.lastInsertId;
+  const [{ id }] = await db.select<{ id: number }>("SELECT last_insert_rowid() AS id");
+  return id;
+}
+
+// ---------- Tópicos ----------
+
+/** Cria as especialidades e tópicos da lista da Estratégia na primeira abertura. Não faz nada se já houver tópicos. */
+export async function semearTopicosSeVazio(db: Db, seed: Seed = seedPadrao as Seed): Promise<boolean> {
+  const [{ n }] = await db.select<{ n: number }>("SELECT COUNT(*) AS n FROM topicos");
+  if (n > 0) return false;
+  for (const { especialidade, topicos } of seed) {
+    const raiz = await idInserido(
+      db,
+      await db.execute("INSERT INTO topicos (nome, pai_id, origem) VALUES (?, NULL, 'semente')", [especialidade]),
+    );
+    for (const nome of topicos) {
+      await db.execute("INSERT INTO topicos (nome, pai_id, origem) VALUES (?, ?, 'semente')", [nome, raiz]);
+    }
+  }
+  return true;
+}
+
+export async function listarTopicos(db: Db): Promise<Topico[]> {
+  return db.select<Topico>("SELECT id, nome, pai_id, origem FROM topicos ORDER BY nome COLLATE NOCASE");
+}
+
+export function montarArvore(topicos: Topico[]): NoTopico[] {
+  const nos = new Map<number, NoTopico>(topicos.map((t) => [t.id, { ...t, filhos: [] }]));
+  const raizes: NoTopico[] = [];
+  for (const no of nos.values()) {
+    const pai = no.pai_id == null ? undefined : nos.get(no.pai_id);
+    (pai ? pai.filhos : raizes).push(no);
+  }
+  const ordenar = (lista: NoTopico[]) => {
+    lista.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    lista.forEach((n) => ordenar(n.filhos));
+  };
+  ordenar(raizes);
+  return raizes;
+}
+
+export async function listarEspecialidades(db: Db): Promise<Topico[]> {
+  return db.select<Topico>("SELECT id, nome, pai_id, origem FROM topicos WHERE pai_id IS NULL ORDER BY nome COLLATE NOCASE");
+}
+
+export async function criarTopico(db: Db, nome: string, paiId: number | null): Promise<number> {
+  const limpo = exigirNome(nome, "do tópico");
+  try {
+    return await idInserido(db, await db.execute("INSERT INTO topicos (nome, pai_id) VALUES (?, ?)", [limpo, paiId]));
+  } catch (e) {
+    if (ehDuplicado(e)) throw new Error(`Já existe um tópico "${limpo}" neste nível.`);
+    throw e;
+  }
+}
+
+export async function renomearTopico(db: Db, id: number, nome: string): Promise<void> {
+  const limpo = exigirNome(nome, "do tópico");
+  try {
+    await db.execute("UPDATE topicos SET nome = ? WHERE id = ?", [limpo, id]);
+  } catch (e) {
+    if (ehDuplicado(e)) throw new Error(`Já existe um tópico "${limpo}" neste nível.`);
+    throw e;
+  }
+}
+
+/** Apaga o tópico, os subtópicos e as ligações com matérias. */
+export async function apagarTopico(db: Db, id: number): Promise<void> {
+  await db.execute("DELETE FROM topicos WHERE id = ?", [id]);
+}
+
+/** Quantas matérias usam o tópico ou algum subtópico dele. */
+export async function usoDoTopico(db: Db, id: number): Promise<number> {
+  const [{ n }] = await db.select<{ n: number }>(
+    `WITH RECURSIVE sub(id) AS (SELECT ? UNION ALL SELECT t.id FROM topicos t JOIN sub ON t.pai_id = sub.id)
+     SELECT COUNT(DISTINCT materia_id) AS n FROM materia_topicos WHERE topico_id IN (SELECT id FROM sub)`,
+    [id],
+  );
+  return n;
+}
+
+/** Busca tópicos pelo nome, sem diferenciar acentos nem maiúsculas, com o caminho completo ("Cardiologia › Síncope"). */
+export async function buscarTopicos(db: Db, termo: string, limite = 30): Promise<(Topico & { caminho: string })[]> {
+  const todos = await listarTopicos(db);
+  const porId = new Map(todos.map((t) => [t.id, t]));
+  const caminho = (t: Topico): string => {
+    const partes = [t.nome];
+    let pai = t.pai_id == null ? undefined : porId.get(t.pai_id);
+    while (pai) {
+      partes.unshift(pai.nome);
+      pai = pai.pai_id == null ? undefined : porId.get(pai.pai_id);
+    }
+    return partes.join(" › ");
+  };
+  const alvo = normalizar(termo);
+  return todos
+    .map((t) => ({ ...t, caminho: caminho(t) }))
+    .filter((t) => !alvo || normalizar(t.caminho).includes(alvo))
+    .sort((a, b) => a.caminho.localeCompare(b.caminho, "pt-BR"))
+    .slice(0, limite);
+}
+
+export function normalizar(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+// ---------- Semestres ----------
+
+export async function listarSemestres(db: Db): Promise<Semestre[]> {
+  return db.select<Semestre>("SELECT id, nome, inicio, fim FROM semestres ORDER BY COALESCE(inicio, criado_em) DESC, id DESC");
+}
+
+export async function criarSemestre(db: Db, nome: string, inicio?: string | null, fim?: string | null): Promise<number> {
+  const limpo = exigirNome(nome, "do semestre");
+  if (inicio && fim && fim < inicio) throw new Error("A data de fim é anterior à de início.");
+  return idInserido(
+    db,
+    await db.execute("INSERT INTO semestres (nome, inicio, fim) VALUES (?, ?, ?)", [limpo, inicio || null, fim || null]),
+  );
+}
+
+export async function editarSemestre(db: Db, id: number, nome: string, inicio?: string | null, fim?: string | null): Promise<void> {
+  const limpo = exigirNome(nome, "do semestre");
+  if (inicio && fim && fim < inicio) throw new Error("A data de fim é anterior à de início.");
+  await db.execute("UPDATE semestres SET nome = ?, inicio = ?, fim = ? WHERE id = ?", [limpo, inicio || null, fim || null, id]);
+}
+
+export async function apagarSemestre(db: Db, id: number): Promise<void> {
+  await db.execute("DELETE FROM semestres WHERE id = ?", [id]);
+}
+
+// ---------- Matérias ----------
+
+export async function listarMaterias(db: Db, semestreId: number): Promise<Materia[]> {
+  return db.select<Materia>(
+    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, e.nome AS especialidade_nome,
+            (SELECT COUNT(*) FROM materia_topicos mt WHERE mt.materia_id = m.id) AS total_topicos
+       FROM materias m LEFT JOIN topicos e ON e.id = m.especialidade_id
+      WHERE m.semestre_id = ? ORDER BY m.nome COLLATE NOCASE`,
+    [semestreId],
+  );
+}
+
+export async function criarMateria(db: Db, semestreId: number, nome: string, especialidadeId: number | null): Promise<number> {
+  const limpo = exigirNome(nome, "da matéria");
+  return idInserido(
+    db,
+    await db.execute("INSERT INTO materias (semestre_id, nome, especialidade_id) VALUES (?, ?, ?)", [semestreId, limpo, especialidadeId]),
+  );
+}
+
+export async function editarMateria(db: Db, id: number, nome: string, especialidadeId: number | null): Promise<void> {
+  const limpo = exigirNome(nome, "da matéria");
+  await db.execute("UPDATE materias SET nome = ?, especialidade_id = ? WHERE id = ?", [limpo, especialidadeId, id]);
+}
+
+export async function apagarMateria(db: Db, id: number): Promise<void> {
+  await db.execute("DELETE FROM materias WHERE id = ?", [id]);
+}
+
+// ---------- Tópicos de cada matéria ----------
+
+export async function listarTopicosDaMateria(db: Db, materiaId: number): Promise<TopicoDaMateria[]> {
+  const linhas = await db.select<{ topico_id: number; nome: string; data_aula: string | null; pai_nome: string | null }>(
+    `SELECT mt.topico_id, t.nome, mt.data_aula, p.nome AS pai_nome
+       FROM materia_topicos mt JOIN topicos t ON t.id = mt.topico_id LEFT JOIN topicos p ON p.id = t.pai_id
+      WHERE mt.materia_id = ?
+      ORDER BY mt.data_aula IS NULL, mt.data_aula, t.nome COLLATE NOCASE`,
+    [materiaId],
+  );
+  return linhas.map((l) => ({
+    topico_id: l.topico_id,
+    nome: l.nome,
+    data_aula: l.data_aula,
+    caminho: l.pai_nome ? `${l.pai_nome} › ${l.nome}` : l.nome,
+  }));
+}
+
+/** Liga um tópico à matéria. Ligar de novo só atualiza a data da aula. */
+export async function ligarTopico(db: Db, materiaId: number, topicoId: number, dataAula?: string | null): Promise<void> {
+  await db.execute(
+    `INSERT INTO materia_topicos (materia_id, topico_id, data_aula) VALUES (?, ?, ?)
+     ON CONFLICT (materia_id, topico_id) DO UPDATE SET data_aula = COALESCE(excluded.data_aula, data_aula)`,
+    [materiaId, topicoId, dataAula || null],
+  );
+}
+
+export async function definirDataAula(db: Db, materiaId: number, topicoId: number, dataAula: string | null): Promise<void> {
+  await db.execute("UPDATE materia_topicos SET data_aula = ? WHERE materia_id = ? AND topico_id = ?", [dataAula || null, materiaId, topicoId]);
+}
+
+export async function desligarTopico(db: Db, materiaId: number, topicoId: number): Promise<void> {
+  await db.execute("DELETE FROM materia_topicos WHERE materia_id = ? AND topico_id = ?", [materiaId, topicoId]);
+}
+
+/** Cria um tópico novo (dentro da especialidade da matéria, se houver) e já liga à matéria. */
+export async function criarTopicoNaMateria(db: Db, materiaId: number, nome: string, dataAula?: string | null): Promise<number> {
+  const [m] = await db.select<{ especialidade_id: number | null }>("SELECT especialidade_id FROM materias WHERE id = ?", [materiaId]);
+  if (!m) throw new Error("Matéria não encontrada.");
+  const limpo = exigirNome(nome, "do tópico");
+  const existente = await db.select<{ id: number }>(
+    "SELECT id FROM topicos WHERE COALESCE(pai_id, 0) = COALESCE(?, 0) AND nome = ? COLLATE NOCASE",
+    [m.especialidade_id, limpo],
+  );
+  const id = existente[0]?.id ?? (await criarTopico(db, limpo, m.especialidade_id));
+  await ligarTopico(db, materiaId, id, dataAula);
+  return id;
+}
