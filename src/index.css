@@ -1,11 +1,29 @@
+@import "@fontsource-variable/inter";
 @import "tailwindcss";
 
+/* Estilo aprovado: cinza quente, grafite, um acento laranja só na ação principal, verde para acerto. */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  --color-marca: #1e5ea0;
-  --color-marca-claro: #e8f0f9;
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-fundo: #E9E8E3;
+  --color-lateral: #F1F0EC;
+  --color-superficie: #FAFAF8;
+  --color-linha: #DAD8D2;
+  --color-linha-suave: #ECEAE5;
+  --color-realce: #E2E0DA;
+  --color-borda-campo: #D2D0CA;
+  --color-contorno: #C9C7C0;
+  --color-tinta: #1D1D1B;
+  --color-tinta-2: #3A3936;
+  --color-apagado: #66655F;
+  --color-grafite: #2A2A28;
+  --color-acento: #E0601F;
+  --color-acento-texto: #B3410C;
+  --color-acerto: #2F7D4F;
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-stone-50 text-stone-900 antialiased; }
+body { @apply bg-fundo text-tinta antialiased text-sm; line-height: 1.5; }
 input, select, button { font: inherit; }
+.lbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-apagado); font-weight: 500; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }

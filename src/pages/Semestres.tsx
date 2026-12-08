@@ -32,25 +32,25 @@ export function PaginaSemestres() {
 
   return (
     <div className="flex h-full">
-      <aside className="w-72 shrink-0 border-r border-stone-200 bg-white p-4">
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-stone-500">Semestres</h2>
+      <aside className="w-72 shrink-0 border-r border-linha bg-fundo p-5">
+        <h2 className="lbl mb-3 block">Semestres</h2>
         <ul className="mb-4 space-y-1">
           {semestres.map((s) => (
             <li key={s.id}>
-              <button onClick={() => setSelecionado(s.id)} className={`w-full rounded-md px-2.5 py-1.5 text-left text-sm ${s.id === selecionado ? "bg-marca-claro font-medium text-marca" : "hover:bg-stone-100"}`}>
+              <button onClick={() => setSelecionado(s.id)} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${s.id === selecionado ? "bg-tinta font-medium text-superficie [&_span]:text-superficie/70" : "hover:bg-realce"}`}>
                 {s.nome}
-                {s.inicio && <span className="block text-xs text-stone-500">{dataBr(s.inicio)} – {dataBr(s.fim)}</span>}
+                {s.inicio && <span className="num block text-xs text-apagado">{dataBr(s.inicio)} – {dataBr(s.fim)}</span>}
               </button>
             </li>
           ))}
-          {semestres.length === 0 && <li className="text-sm text-stone-500">Nenhum semestre ainda.</li>}
+          {semestres.length === 0 && <li className="text-sm text-apagado">Nenhum semestre ainda.</li>}
         </ul>
-        <div className="space-y-2 border-t border-stone-100 pt-4">
+        <div className="space-y-2 border-t border-linha pt-4">
           <Campo className="w-full" placeholder="Novo semestre (ex.: 2027.1)" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} onKeyDown={(e) => e.key === "Enter" && criar()} />
-          <label className="flex items-center justify-between gap-2 text-xs text-stone-500">Início
+          <label className="flex items-center justify-between gap-2 text-xs text-apagado">Início
             <Campo type="date" className="w-40" value={novo.inicio} onChange={(e) => setNovo({ ...novo, inicio: e.target.value })} />
           </label>
-          <label className="flex items-center justify-between gap-2 text-xs text-stone-500">Fim
+          <label className="flex items-center justify-between gap-2 text-xs text-apagado">Fim
             <Campo type="date" className="w-40" value={novo.fim} onChange={(e) => setNovo({ ...novo, fim: e.target.value })} />
           </label>
           <Botao className="w-full" onClick={criar} disabled={!novo.nome.trim()}>Criar semestre</Botao>
@@ -59,8 +59,8 @@ export function PaginaSemestres() {
       </aside>
       <section className="flex-1 overflow-auto p-8">
         {atual ? <DetalheSemestre key={atual.id} semestre={atual} aoMudar={carregar} /> : (
-          <div className="mx-auto mt-24 max-w-md text-center text-stone-500">
-            <p className="text-lg font-medium text-stone-700">Comece criando um semestre</p>
+          <div className="mx-auto mt-24 max-w-md text-center text-apagado">
+            <p className="text-lg font-medium text-tinta-2">Comece criando um semestre</p>
             <p className="mt-2 text-sm">Depois adicione as matérias e os tópicos de cada uma. Eles vão organizar as questões, os flashcards e os materiais.</p>
           </div>
         )}
@@ -115,8 +115,8 @@ function DetalheSemestre({ semestre, aoMudar }: { semestre: Semestre; aoMudar: (
           </div>
         ) : (
           <div>
-            <h1 className="text-2xl font-semibold">{semestre.nome}</h1>
-            <p className="text-sm text-stone-500">
+            <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{semestre.nome}</h1>
+            <p className="text-sm text-apagado">
               {semestre.inicio ? `${dataBr(semestre.inicio)} a ${dataBr(semestre.fim)}` : "Sem datas"} · {materias.length} {materias.length === 1 ? "matéria" : "matérias"}
             </p>
           </div>
@@ -129,7 +129,7 @@ function DetalheSemestre({ semestre, aoMudar }: { semestre: Semestre; aoMudar: (
         )}
       </header>
 
-      <div className="mb-6 flex flex-wrap gap-2 rounded-lg border border-stone-200 bg-white p-3">
+      <div className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-linha bg-superficie p-4">
         <Selecao value={nova.especialidade} onChange={(e) => escolherEspecialidade(e.target.value)}>
           <option value="">Especialidade (opcional)</option>
           {especialidades.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -165,16 +165,16 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
   const mudou = async () => { await carregar(); await aoMudar(); };
 
   return (
-    <article className="rounded-lg border border-stone-200 bg-white">
-      <button onClick={aoAlternar} className="flex w-full items-center justify-between px-4 py-3 text-left">
+    <article className="rounded-xl border border-linha bg-superficie">
+      <button onClick={aoAlternar} className="flex w-full items-center justify-between px-5 py-4 text-left">
         <span>
-          <span className="font-medium">{materia.nome}</span>
-          {materia.especialidade_nome && <span className="ml-2 rounded-full bg-marca-claro px-2 py-0.5 text-xs text-marca">{materia.especialidade_nome}</span>}
+          <span className="text-[15px] font-semibold">{materia.nome}</span>
+          {materia.especialidade_nome && <span className="ml-2 rounded-full border border-contorno px-2 py-0.5 text-xs text-tinta-2">{materia.especialidade_nome}</span>}
         </span>
-        <span className="text-sm text-stone-500">{materia.total_topicos} {materia.total_topicos === 1 ? "tópico" : "tópicos"} {aberta ? "▴" : "▾"}</span>
+        <span className="num text-xs text-apagado">{materia.total_topicos} {materia.total_topicos === 1 ? "tópico" : "tópicos"} {aberta ? "▴" : "▾"}</span>
       </button>
       {aberta && (
-        <div className="space-y-3 border-t border-stone-100 px-4 py-3">
+        <div className="space-y-3 border-t border-linha-suave px-5 py-4">
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <SeletorTopico
@@ -187,9 +187,9 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
           </div>
           <Erro mensagem={erro} />
           {topicos.length === 0 ? (
-            <p className="text-sm text-stone-500">Nenhum tópico ainda. Busque acima entre os temas da Estratégia ou crie um novo.</p>
+            <p className="text-sm text-apagado">Nenhum tópico ainda. Busque acima entre os temas da Estratégia ou crie um novo.</p>
           ) : (
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-linha-suave">
               {topicos.map((t) => (
                 <li key={t.topico_id} className="flex items-center gap-3 py-1.5 text-sm">
                   <span className="flex-1">{t.caminho}</span>
@@ -199,7 +199,7 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
               ))}
             </ul>
           )}
-          <div className="flex items-center justify-end gap-1 border-t border-stone-100 pt-2">
+          <div className="flex items-center justify-end gap-1 border-t border-linha-suave pt-2">
             {editando ? (
               <>
                 <Selecao value={form.especialidade} onChange={(e) => setForm({ ...form, especialidade: e.target.value })}>

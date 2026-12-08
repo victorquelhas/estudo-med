@@ -21,8 +21,8 @@ export function PaginaTopicos() {
   return (
     <div className="mx-auto max-w-4xl p-8">
       <header className="mb-6">
-        <h1 className="text-2xl font-semibold">Tópicos</h1>
-        <p className="text-sm text-stone-500">
+        <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Tópicos</h1>
+        <p className="text-sm text-apagado">
           Uma árvore única de temas, começando pelas especialidades da Estratégia MED ({arvore.length} especialidades, {total(arvore) - arvore.length} tópicos). As matérias de cada semestre apontam para ela.
         </p>
       </header>
@@ -32,7 +32,7 @@ export function PaginaTopicos() {
         <Botao disabled={!novaEsp.trim()} onClick={() => rodar(async () => { await repo.criarTopico(db, novaEsp, null); setNovaEsp(""); await carregar(); })}>Adicionar</Botao>
       </div>
       <Erro mensagem={erro} />
-      <ul className="mt-2 space-y-1">
+      <ul className="mt-2 space-y-0.5 rounded-xl border border-linha bg-superficie p-2">
         {arvore.filter(combina).map((n) => (
           <No key={n.id} no={n} nivel={0} filtrando={!!alvo} combina={combina} aoMudar={carregar} />
         ))}
@@ -53,8 +53,8 @@ function No({ no, nivel, filtrando, combina, aoMudar }: { no: NoTopico; nivel: n
 
   return (
     <li>
-      <div className={`group flex items-center gap-2 rounded-md px-2 py-1 hover:bg-white ${nivel === 0 ? "font-medium" : "text-sm"}`} style={{ paddingLeft: 8 + nivel * 20 }}>
-        <button className="w-4 text-stone-400" onClick={() => setAberto(!aberto)}>{no.filhos.length > 0 || nivel === 0 ? (expandido ? "▾" : "▸") : "·"}</button>
+      <div className={`group flex items-center gap-2 rounded-md px-2 py-1 hover:bg-lateral ${nivel === 0 ? "font-medium" : "text-sm"}`} style={{ paddingLeft: 8 + nivel * 20 }}>
+        <button className="w-4 text-apagado" onClick={() => setAberto(!aberto)}>{no.filhos.length > 0 || nivel === 0 ? (expandido ? "▾" : "▸") : "·"}</button>
         {editando ? (
           <>
             <Campo autoFocus value={nome} onChange={(e) => setNome(e.target.value)} onKeyDown={(e) => e.key === "Enter" && rodar(async () => { await repo.renomearTopico(db, no.id, nome); setEditando(false); await aoMudar(); })} />
@@ -63,7 +63,7 @@ function No({ no, nivel, filtrando, combina, aoMudar }: { no: NoTopico; nivel: n
         ) : (
           <span className="flex-1 cursor-pointer" onClick={() => setAberto(!aberto)}>
             {no.nome}
-            {no.filhos.length > 0 && <span className="ml-2 text-xs font-normal text-stone-400">{no.filhos.length}</span>}
+            {no.filhos.length > 0 && <span className="ml-2 text-xs font-normal text-apagado">{no.filhos.length}</span>}
           </span>
         )}
         {!editando && (

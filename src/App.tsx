@@ -1,20 +1,51 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BancoContexto } from "./contexto";
 import { abrirBanco } from "./db/tauri";
-import { semearTopicosSeVazio } from "./db/repo";
+import { listarMaterias, listarSemestres, semearTopicosSeVazio } from "./db/repo";
 import type { Db } from "./db/tipos";
 import { PaginaSemestres } from "./pages/Semestres";
 import { PaginaTopicos } from "./pages/Topicos";
 
 type Pagina = "semestres" | "topicos" | "questoes" | "flashcards" | "materiais";
 
+const ICONES: Record<Pagina, ReactNode> = {
+  semestres: <path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4" />,
+  topicos: <path d="M5 6h14M5 12h14M5 18h9" />,
+  questoes: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" /></>,
+  flashcards: <><rect x="3" y="8" width="14" height="12" rx="2" /><path d="M7 5h12a2 2 0 0 1 2 2v10" /></>,
+  materiais: <><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z" /><path d="M5 18a2 2 0 0 1 2-2h11" /></>,
+};
+
 const MENU: { id: Pagina; rotulo: string; etapa?: number }[] = [
-  { id: "semestres", rotulo: "Semestres" },
+  { id: "semestres", rotulo: "Matérias" },
   { id: "topicos", rotulo: "Tópicos" },
   { id: "questoes", rotulo: "Questões", etapa: 2 },
   { id: "flashcards", rotulo: "Flashcards", etapa: 3 },
-  { id: "materiais", rotulo: "Materiais", etapa: 4 },
+  { id: "materiais", rotulo: "Biblioteca", etapa: 4 },
 ];
+
+/** Rodapé da barra lateral: o semestre mais recente e quantas matérias e tópicos ele tem. */
+function SemestreAtual({ db, pagina }: { db: Db; pagina: Pagina }) {
+  const [resumo, setResumo] = useState<{ nome: string; materias: number; topicos: number } | null>(null);
+  useEffect(() => {
+    void (async () => {
+      const [s] = await listarSemestres(db);
+      if (!s) return setResumo(null);
+      const ms = await listarMaterias(db, s.id);
+      setResumo({ nome: s.nome, materias: ms.length, topicos: ms.reduce((n, m) => n + m.total_topicos, 0) });
+    })();
+  }, [db, pagina]);
+  if (!resumo) return null;
+  return (
+    <div className="flex flex-col gap-0.5 border-t border-linha px-3 pt-4">
+      <span className="lbl">Semestre atual</span>
+      <span className="font-semibold">{resumo.nome}</span>
+      <span className="num text-xs text-apagado">
+        {resumo.materias} {resumo.materias === 1 ? "matéria" : "matérias"} · {resumo.topicos} {resumo.topicos === 1 ? "tópico" : "tópicos"}
+      </span>
+    </div>
+  );
+}
 
 export default function App() {
   const [db, setDb] = useState<Db | null>(null);
@@ -34,33 +65,40 @@ export default function App() {
     return (
       <div className="mx-auto mt-24 max-w-lg text-center">
         <p className="text-lg font-medium">Não foi possível abrir o banco local.</p>
-        <p className="mt-2 text-sm text-stone-500">Abra pelo app (npm run tauri dev), não pelo navegador.</p>
-        <pre className="mt-4 whitespace-pre-wrap text-left text-xs text-stone-400">{falha}</pre>
+        <p className="mt-2 text-sm text-apagado">Abra pelo app (npm run tauri dev), não pelo navegador.</p>
+        <pre className="mt-4 whitespace-pre-wrap text-left text-xs text-apagado">{falha}</pre>
       </div>
     );
   }
-  if (!db) return <p className="mt-24 text-center text-stone-500">Abrindo…</p>;
+  if (!db) return <p className="mt-24 text-center text-apagado">Abrindo…</p>;
 
   const item = MENU.find((m) => m.id === pagina)!;
 
   return (
     <BancoContexto.Provider value={db}>
       <div className="flex h-full">
-        <nav className="w-48 shrink-0 border-r border-stone-200 bg-stone-100 p-3">
-          <p className="mb-4 px-2 text-sm font-semibold text-marca">Estudo Med</p>
+        <nav aria-label="Principal" className="flex w-56 shrink-0 flex-col gap-1 border-r border-linha bg-lateral px-4 py-6">
+          <div className="flex items-center gap-2.5 px-3 pb-7">
+            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-tinta"><div className="h-2 w-2 rounded-full bg-acento" /></div>
+            <span className="text-[15px] font-semibold tracking-tight">Estudo Med</span>
+          </div>
           {MENU.map((m) => (
-            <button key={m.id} onClick={() => setPagina(m.id)} className={`mb-0.5 flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm ${pagina === m.id ? "bg-white font-medium shadow-sm" : "text-stone-700 hover:bg-stone-200/70"}`}>
+            <button key={m.id} onClick={() => setPagina(m.id)} aria-current={pagina === m.id ? "page" : undefined}
+              className={`flex h-10 items-center gap-3 rounded-lg px-3 text-left ${pagina === m.id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce hover:text-tinta"}`}>
+              <svg className="i" viewBox="0 0 24 24" aria-hidden="true">{ICONES[m.id]}</svg>
               {m.rotulo}
-              {m.etapa && <span className="text-[10px] text-stone-400">em breve</span>}
+              {m.etapa && <span className="ml-auto text-[10px] opacity-60">em breve</span>}
             </button>
           ))}
+          <div className="flex-1" />
+          <SemestreAtual db={db} pagina={pagina} />
         </nav>
         <main className="flex-1 overflow-auto">
           {pagina === "semestres" && <PaginaSemestres />}
           {pagina === "topicos" && <PaginaTopicos />}
           {item.etapa && (
-            <div className="mx-auto mt-24 max-w-md text-center text-stone-500">
-              <p className="text-lg font-medium text-stone-700">{item.rotulo}</p>
+            <div className="mx-auto mt-24 max-w-md text-center text-apagado">
+              <p className="text-lg font-medium text-tinta-2">{item.rotulo}</p>
               <p className="mt-2 text-sm">Chega na etapa {item.etapa} do plano.</p>
             </div>
           )}
