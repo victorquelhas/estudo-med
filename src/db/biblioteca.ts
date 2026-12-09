@@ -61,7 +61,7 @@ export async function ligarMateria(db: Db, materialId: number, materiaId: number
   else await db.execute("DELETE FROM material_materias WHERE material_id = ? AND materia_id = ?", [materialId, materiaId]);
 }
 
-export interface FiltroMateriais { termo?: string; tipo?: TipoMaterial | null; topicoIds?: number[]; materiaId?: number | null }
+export interface FiltroMateriais { termo?: string; tipo?: TipoMaterial | null; topicoIds?: number[]; materiaId?: number | null; semMateria?: boolean }
 
 /**
  * Lista materiais, mais recentes primeiro. A busca olha título, resumo e texto dos PDFs, sem ligar
@@ -77,6 +77,7 @@ export async function listarMateriais(db: Db, f: FiltroMateriais = {}): Promise<
       OR m.id IN (SELECT mt.material_id FROM material_topicos mt JOIN materia_topicos x ON x.topico_id = mt.topico_id WHERE x.materia_id = ?))`);
     p.push(f.materiaId, f.materiaId);
   }
+  if (f.semMateria) onde.push("m.id NOT IN (SELECT material_id FROM material_materias)");
   const linhas = await db.select<Omit<Material, "temas" | "materias"> & { texto: string | null }>(
     `SELECT m.* FROM materiais m ${onde.length ? `WHERE ${onde.join(" AND ")}` : ""} ORDER BY m.atualizado_em DESC, m.id DESC`, p);
   const palavras = normalizar(f.termo ?? "").split(/\s+/).filter((w) => w.length >= 2);

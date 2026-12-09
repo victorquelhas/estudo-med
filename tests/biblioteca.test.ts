@@ -33,6 +33,17 @@ describe("biblioteca", () => {
     expect(await b.obterMaterial(db, pdf)).toBeNull();
   });
 
+  it("pasta Sem matéria mostra só o que não está em nenhuma matéria", async () => {
+    const db = bancoDeTeste();
+    const sem = await repo.criarSemestre(db, "2027.1");
+    const m = await repo.criarMateria(db, sem, "Cardio", null);
+    const a = await b.criarMaterial(db, { titulo: "Na pasta", tipo: "resumo", conteudo: "" });
+    await b.criarMaterial(db, { titulo: "Solto", tipo: "resumo", conteudo: "" });
+    await b.ligarMateria(db, a, m);
+    expect((await b.listarMateriais(db, { semMateria: true })).map((x) => x.titulo)).toEqual(["Solto"]);
+    expect((await b.listarMateriais(db, { materiaId: m })).map((x) => x.titulo)).toEqual(["Na pasta"]);
+  });
+
   it("markdown escapa HTML e faz listas, negrito, tabelas", () => {
     const h = markdownParaHtml("# IC\n**NYHA** <script>x</script>\n\n- I\n- II\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n==alto== e *leve*");
     expect(h).toContain("<h1>IC</h1>");

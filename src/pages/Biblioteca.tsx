@@ -4,13 +4,14 @@ import * as bb from "../db/biblioteca";
 import type { Material, TipoMaterial } from "../db/biblioteca";
 import * as repo from "../db/repo";
 import type { Materia } from "../db/tipos";
-import { useAcao, useBanco } from "../contexto";
+import { useAcao, useBanco, useModo } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
 import { SeletorTopico } from "../components/SeletorTopico";
 import { abrirLink, abrirMaterial, apagarArquivoMaterial, guardarMaterial, guardarMaterialBytes, lerMaterial } from "../db/tauri";
 import { linhasDoPdf } from "../importar/pdf";
 import { textoDaLinha } from "../importar/estrategia";
 import { markdownParaHtml } from "../biblioteca/markdown";
+import { PrevisaoPdf } from "../biblioteca/PrevisaoPdf";
 
 const TIPOS: { id: TipoMaterial | null; rotulo: string }[] = [
   { id: null, rotulo: "Tudo" }, { id: "arquivo", rotulo: "Arquivos" }, { id: "resumo", rotulo: "Resumos" }, { id: "link", rotulo: "Links" },
@@ -51,35 +52,71 @@ export async function escolherArquivos(): Promise<string[]> {
 }
 
 type Tela = { tipo: "lista" } | { tipo: "material"; id: number } | { tipo: "novoResumo" };
+/** Pasta aberta na lista: tudo, a pasta de uma matéria do semestre, ou o que não tem matéria. */
+type Pasta = { tipo: "tudo" } | { tipo: "materia"; id: number } | { tipo: "sem" };
 
 export function PaginaBiblioteca({ inicial = null }: { inicial?: number | null }) {
   const [tela, setTela] = useState<Tela>(inicial ? { tipo: "material", id: inicial } : { tipo: "lista" });
+  const [pasta, setPasta] = useState<Pasta>({ tipo: "tudo" });
   if (tela.tipo === "material") return <DetalheMaterial id={tela.id} aoVoltar={() => setTela({ tipo: "lista" })} />;
-  if (tela.tipo === "novoResumo") return <NovoResumo aoCriar={(id) => setTela({ tipo: "material", id })} aoVoltar={() => setTela({ tipo: "lista" })} />;
-  return <Lista abrir={(id) => setTela({ tipo: "material", id })} novoResumo={() => setTela({ tipo: "novoResumo" })} />;
+  if (tela.tipo === "novoResumo") return <NovoResumo materiaId={pasta.tipo === "materia" ? pasta.id : null} aoCriar={(id) => setTela({ tipo: "material", id })} aoVoltar={() => setTela({ tipo: "lista" })} />;
+  return <Lista pasta={pasta} setPasta={setPasta} abrir={(id) => setTela({ tipo: "material", id })} novoResumo={() => setTela({ tipo: "novoResumo" })} />;
 }
 
-function Lista({ abrir, novoResumo }: { abrir: (id: number) => void; novoResumo: () => void }) {
+/** Pastas da biblioteca: uma para cada matéria do semestre atual (troca junto com o semestre). */
+function Pastas({ pasta, setPasta, versao }: { pasta: Pasta; setPasta: (p: Pasta) => void; versao: number }) {
+  const db = useBanco();
+  const { semestreId, semestreNome } = useModo();
+  const [itens, setItens] = useState<{ materia: Materia; n: number }[]>([]);
+  const [contas, setContas] = useState({ tudo: 0, sem: 0 });
+  useEffect(() => {
+    void (async () => {
+      const ms = semestreId ? await repo.listarMaterias(db, semestreId) : [];
+      const l = [];
+      for (const m of ms) l.push({ materia: m, n: (await bb.listarMateriais(db, { materiaId: m.id })).length });
+      setItens(l);
+      setContas({ tudo: (await bb.listarMateriais(db)).length, sem: (await bb.listarMateriais(db, { semMateria: true })).length });
+    })();
+  }, [db, semestreId, versao]);
+  const item = (p: Pasta, rotulo: string, n: number, chave: string) => {
+    const ativo = p.tipo === pasta.tipo && (p.tipo !== "materia" || (pasta.tipo === "materia" && pasta.id === p.id));
+    return (
+      <button key={chave} onClick={() => setPasta(p)} aria-current={ativo ? "true" : undefined}
+        className={`flex h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-sm ${ativo ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce"}`}>
+        <svg className="i shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+        <span className="min-w-0 flex-1 truncate">{rotulo}</span>
+        <span className="num text-xs opacity-60">{n}</span>
+      </button>
+    );
+  };
+  return (
+    <nav aria-label="Pastas" className="flex flex-col gap-0.5">
+      {item({ tipo: "tudo" }, "Tudo", contas.tudo, "tudo")}
+      <p className="lbl px-3 pb-1 pt-4">{semestreNome ?? "Semestre"}</p>
+      {!itens.length && <p className="px-3 text-xs text-apagado">Sem matérias no semestre atual.</p>}
+      {itens.map(({ materia, n }) => item({ tipo: "materia", id: materia.id }, materia.nome, n, `m${materia.id}`))}
+      <div className="h-3" />
+      {item({ tipo: "sem" }, "Sem matéria", contas.sem, "sem")}
+    </nav>
+  );
+}
+
+function Lista({ pasta, setPasta, abrir, novoResumo }: { pasta: Pasta; setPasta: (p: Pasta) => void; abrir: (id: number) => void; novoResumo: () => void }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [lista, setLista] = useState<Material[] | null>(null);
   const [termo, setTermo] = useState("");
   const [tipo, setTipo] = useState<TipoMaterial | null>(null);
-  const [materias, setMaterias] = useState<(Materia & { semestre: string })[]>([]);
-  const [materiaId, setMateriaId] = useState<number | null>(null);
+  const materiaId = pasta.tipo === "materia" ? pasta.id : null;
+  const [versao, setVersao] = useState(0);
   const [link, setLink] = useState<{ titulo: string; url: string } | null>(null);
   const [soltando, setSoltando] = useState(false);
 
-  const carregar = useCallback(async () => setLista(await bb.listarMateriais(db, { termo, tipo, materiaId })), [db, termo, tipo, materiaId]);
+  const carregar = useCallback(async () => {
+    setLista(await bb.listarMateriais(db, { termo, tipo, materiaId, semMateria: pasta.tipo === "sem" }));
+    setVersao((v) => v + 1);
+  }, [db, termo, tipo, materiaId, pasta.tipo]);
   useEffect(() => { const t = setTimeout(() => void carregar(), 200); return () => clearTimeout(t); }, [carregar]);
-  useEffect(() => {
-    void (async () => {
-      const sems = await repo.listarSemestres(db);
-      const todas: (Materia & { semestre: string })[] = [];
-      for (const s of sems) for (const m of await repo.listarMaterias(db, s.id)) todas.push({ ...m, semestre: s.nome });
-      setMaterias(todas);
-    })();
-  }, [db]);
 
   // Arrastar arquivos do Finder para a lista.
   const soltar = (e: React.DragEvent) => {
@@ -89,7 +126,7 @@ function Lista({ abrir, novoResumo }: { abrir: (id: number) => void; novoResumo:
   };
 
   return (
-    <div className="mx-auto max-w-5xl p-8">
+    <div className="mx-auto max-w-6xl p-8">
       <header className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Biblioteca</h1>
@@ -101,6 +138,9 @@ function Lista({ abrir, novoResumo }: { abrir: (id: number) => void; novoResumo:
           <Botao variante="acento" onClick={() => rodar(async () => { const cs = await escolherArquivos(); if (cs.length) { await adicionarArquivos(db, cs, materiaId ? { materiaId } : undefined); await carregar(); } })}>Adicionar arquivos</Botao>
         </div>
       </header>
+      <div className="grid grid-cols-[200px_1fr] gap-6">
+      <Pastas pasta={pasta} setPasta={setPasta} versao={versao} />
+      <div className="min-w-0">
 
       {link && (
         <div className="mb-4 flex gap-2 rounded-xl border border-linha bg-superficie p-4">
@@ -116,10 +156,6 @@ function Lista({ abrir, novoResumo }: { abrir: (id: number) => void; novoResumo:
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Campo className="min-w-64 flex-1" placeholder="Buscar no título, nos resumos e no texto dos PDFs" value={termo} onChange={(e) => setTermo(e.target.value)} />
-        <Selecao value={materiaId ?? ""} onChange={(e) => setMateriaId(e.target.value ? Number(e.target.value) : null)}>
-          <option value="">Todas as matérias</option>
-          {materias.map((m) => <option key={m.id} value={m.id}>{m.nome} · {m.semestre}</option>)}
-        </Selecao>
         <div className="flex gap-1">
           {TIPOS.map((t) => (
             <button key={t.rotulo} onClick={() => setTipo(t.id)} aria-pressed={tipo === t.id}
@@ -134,7 +170,7 @@ function Lista({ abrir, novoResumo }: { abrir: (id: number) => void; novoResumo:
         {lista === null ? <p className="p-6 text-sm text-apagado">Carregando…</p>
           : lista.length === 0 ? (
             <div className="p-10 text-center">
-              <p className="font-medium">{termo || tipo || materiaId ? "Nada encontrado com esse filtro." : "A biblioteca está vazia."}</p>
+              <p className="font-medium">{termo || tipo ? "Nada encontrado com esse filtro." : materiaId ? "Esta pasta está vazia." : "A biblioteca está vazia."}</p>
               <p className="mt-1 text-sm text-apagado">Arraste arquivos do Finder para cá, ou use os botões acima.</p>
             </div>
           ) : (
@@ -143,7 +179,9 @@ function Lista({ abrir, novoResumo }: { abrir: (id: number) => void; novoResumo:
             </ul>
           )}
       </div>
-      {soltando && <p className="mt-2 text-center text-sm text-apagado">Solte para guardar na biblioteca{materiaId ? " e ligar à matéria escolhida" : ""}.</p>}
+      {soltando && <p className="mt-2 text-center text-sm text-apagado">Solte para guardar na biblioteca{materiaId ? " e na pasta desta matéria" : ""}.</p>}
+      </div>
+      </div>
     </div>
   );
 }
@@ -170,18 +208,23 @@ export function LinhaMaterial({ m, abrir }: { m: Material; abrir: () => void }) 
   );
 }
 
-function NovoResumo({ aoCriar, aoVoltar }: { aoCriar: (id: number) => void; aoVoltar: () => void }) {
+function NovoResumo({ materiaId, aoCriar, aoVoltar }: { materiaId: number | null; aoCriar: (id: number) => void; aoVoltar: () => void }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [titulo, setTitulo] = useState("");
+  const criar = () => rodar(async () => {
+    const id = await bb.criarMaterial(db, { titulo, tipo: "resumo", conteudo: "" });
+    if (materiaId) await bb.ligarMateria(db, id, materiaId);
+    aoCriar(id);
+  });
   return (
     <div className="mx-auto max-w-3xl p-8">
       <button onClick={aoVoltar} className="mb-4 text-sm text-apagado hover:text-tinta">← Biblioteca</button>
       <h1 className="mb-4 text-2xl font-semibold tracking-tight">Novo resumo</h1>
       <div className="flex gap-2">
         <Campo autoFocus className="flex-1" placeholder="Título (ex.: Insuficiência cardíaca — classificação e tratamento)" value={titulo} onChange={(e) => setTitulo(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && titulo.trim() && rodar(async () => aoCriar(await bb.criarMaterial(db, { titulo, tipo: "resumo", conteudo: "" })))} />
-        <Botao disabled={!titulo.trim()} onClick={() => rodar(async () => aoCriar(await bb.criarMaterial(db, { titulo, tipo: "resumo", conteudo: "" })))}>Criar</Botao>
+          onKeyDown={(e) => e.key === "Enter" && titulo.trim() && criar()} />
+        <Botao disabled={!titulo.trim()} onClick={criar}>Criar</Botao>
       </div>
       <Erro mensagem={erro} />
     </div>
@@ -271,8 +314,9 @@ function DetalheMaterial({ id, aoVoltar }: { id: number; aoVoltar: () => void })
         </div>
       </div>
 
+      {m.tipo === "arquivo" && m.arquivo && /\.pdf$/i.test(m.arquivo) && <PrevisaoPdf arquivo={m.arquivo} />}
       {m.tipo === "arquivo" && (
-        <p className="text-sm text-apagado">{m.nome_original}{m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}. O arquivo abre no app padrão do Mac (Preview, Keynote…).</p>
+        <p className="mt-2 text-sm text-apagado">{m.nome_original}{m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}. {m.arquivo && /\.pdf$/i.test(m.arquivo) ? "Para anotar ou imprimir, use Abrir no Mac." : "O arquivo abre no app padrão do Mac (Preview, Keynote…)."}</p>
       )}
       {m.tipo === "link" && (
         <Campo className="w-full" value={m.url ?? ""} onChange={(e) => setM({ ...m, url: e.target.value })} onBlur={(e) => rodar(async () => { await bb.editarMaterial(db, id, { url: e.target.value.trim() }); })} />

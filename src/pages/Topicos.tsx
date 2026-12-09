@@ -51,7 +51,7 @@ function TopicosDoSemestre({ aoVerArvore }: { aoVerArvore: () => void }) {
           <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Tópicos de {semestreNome ?? "seu semestre"}</h1>
           <p className="text-sm text-apagado">Os temas das suas matérias. Abra um tema para ver as questões e escolher quais entram nas listas e nos simulados deste semestre.</p>
         </div>
-        <Botao variante="fantasma" onClick={aoVerArvore}>Árvore completa</Botao>
+        <Botao variante="fantasma" className="shrink-0 whitespace-nowrap" onClick={aoVerArvore}>Árvore completa</Botao>
       </header>
       <div className="mb-4 flex items-center gap-3">
         <Campo className="flex-1" placeholder="Filtrar temas" value={filtro} onChange={(e) => setFiltro(e.target.value)} />

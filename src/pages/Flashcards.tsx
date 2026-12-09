@@ -126,7 +126,7 @@ function LinhaBaralho({ no, nivel, abertos, alternar, ir, exportar, aoMudar }: {
           <span className={nivel === 0 ? "font-semibold" : "font-medium"}>{no.nome}</span>
           <span className="ml-2 text-xs text-apagado">{no.total} {no.total === 1 ? "card" : "cards"}{no.filhos.length ? ` · ${no.filhos.length} ${no.filhos.length === 1 ? "sub-baralho" : "sub-baralhos"}` : ""}</span>
         </button>
-        <span className="invisible flex gap-1 group-hover:visible">
+        <span className="hidden shrink-0 gap-1 group-hover:flex">
           <Botao variante="fantasma" className="h-8 text-xs" onClick={() => { setEditando("sub"); setTexto(""); }}>+ Sub-baralho</Botao>
           <Botao variante="fantasma" className="h-8 text-xs" onClick={() => { setEditando("mover"); setTexto(no.caminho); }}>Renomear ou mover</Botao>
           <Botao variante="fantasma" className="h-8 text-xs" onClick={() => exportar(no.ids, no.caminho)}>.apkg</Botao>
