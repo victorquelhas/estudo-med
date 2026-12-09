@@ -1,12 +1,104 @@
 import { useCallback, useEffect, useState } from "react";
 import * as repo from "../db/repo";
 import type { NoTopico } from "../db/tipos";
-import { useAcao, useBanco, useBancoQuestoes } from "../contexto";
+import { useAcao, useBanco, useBancoQuestoes, useModo } from "../contexto";
+import type { Materia, TopicoDaMateria } from "../db/tipos";
+import { pesoDaBancaParaProvas } from "../simulado/planejar";
 import { QuestoesDoTema } from "../components/QuestoesDoTema";
 import type { Db } from "../db/tipos";
 import { Botao, BotaoApagar, Campo, Erro } from "../components/ui";
 
 export function PaginaTopicos() {
+  const { modo } = useModo();
+  const [arvoreToda, setArvoreToda] = useState(false);
+  if (modo === "semestre" && !arvoreToda) return <TopicosDoSemestre aoVerArvore={() => setArvoreToda(true)} />;
+  return <ArvoreCompleta aoVoltar={modo === "semestre" ? () => setArvoreToda(false) : undefined} />;
+}
+
+/**
+ * Modo semestre: só os temas das matérias do semestre. Cada tema abre a lista das questões com banca,
+ * ano e palavras-chave; é aqui que se escolhe o que entra nas listas e nos simulados do semestre.
+ */
+function TopicosDoSemestre({ aoVerArvore }: { aoVerArvore: () => void }) {
+  const db = useBanco();
+  const banco = useBancoQuestoes();
+  const { semestreId, semestreNome } = useModo();
+  const [materias, setMaterias] = useState<{ materia: Materia; temas: TopicoDaMateria[] }[] | null>(null);
+  const [perfis, setPerfis] = useState<repo.ProvaAlvo["perfil"][]>([]);
+  const [soAlvo, setSoAlvo] = useState(false);
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [filtro, setFiltro] = useState("");
+
+  useEffect(() => {
+    void repo.obterProvasAlvo(db).then((p) => setPerfis(p.map((x) => x.perfil)));
+    void repo.obterAjustes(db).then((a) => setSoAlvo(a.soBancasAlvoNosTopicos));
+    if (!semestreId) { setMaterias([]); return; }
+    void (async () => {
+      const lista = [];
+      for (const m of await repo.listarMaterias(db, semestreId)) lista.push({ materia: m, temas: (await repo.listarTopicosDaMateria(db, m.id)).filter((t) => t.caminho.includes(" › ")) });
+      setMaterias(lista);
+    })();
+  }, [db, semestreId]);
+
+  const ehAlvo = soAlvo && perfis.length ? (b: string | null) => !!b && pesoDaBancaParaProvas(perfis, b).origem !== "outras" : null;
+  const alvo = repo.normalizar(filtro);
+  const mudarSoAlvo = async (v: boolean) => { setSoAlvo(v); await repo.salvarAjustes(db, { soBancasAlvoNosTopicos: v }); };
+
+  return (
+    <div className="mx-auto max-w-4xl p-8">
+      <header className="mb-5 flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Tópicos de {semestreNome ?? "seu semestre"}</h1>
+          <p className="text-sm text-apagado">Os temas das suas matérias. Abra um tema para ver as questões e escolher quais entram nas listas e nos simulados deste semestre.</p>
+        </div>
+        <Botao variante="fantasma" onClick={aoVerArvore}>Árvore completa</Botao>
+      </header>
+      <div className="mb-4 flex items-center gap-3">
+        <Campo className="flex-1" placeholder="Filtrar temas" value={filtro} onChange={(e) => setFiltro(e.target.value)} />
+        <label className={`flex h-10 items-center gap-2 rounded-lg border border-linha bg-superficie px-3 text-sm ${perfis.length ? "cursor-pointer" : "opacity-50"}`}
+          title={perfis.length ? "" : "Escolha as provas-alvo no modo treino para usar este filtro"}>
+          <input type="checkbox" className="accent-tinta" disabled={!perfis.length} checked={soAlvo && !!perfis.length} onChange={(e) => void mudarSoAlvo(e.target.checked)} />
+          Só bancas-alvo e irmãs
+        </label>
+      </div>
+      {!banco && <p className="mb-3 text-sm text-apagado">Instale o banco de questões para ver as questões de cada tema.</p>}
+      {materias === null ? <p className="text-apagado">Carregando…</p> : !materias.length ? (
+        <p className="rounded-xl border border-linha bg-superficie p-5 text-apagado">Nenhuma matéria neste semestre. Crie as matérias e escolha os temas delas em Matérias.</p>
+      ) : (
+        <div className="space-y-4">
+          {materias.map(({ materia, temas }) => {
+            const vis = temas.filter((t) => !alvo || repo.normalizar(t.caminho).includes(alvo));
+            if (alvo && !vis.length) return null;
+            return (
+              <section key={materia.id} className="rounded-xl border border-linha bg-superficie p-2">
+                <p className="px-2 pb-1 pt-2 font-semibold">{materia.nome} <span className="num text-xs font-normal text-apagado">{temas.length} {temas.length === 1 ? "tema" : "temas"}</span></p>
+                {!vis.length && <p className="px-2 pb-2 text-sm text-apagado">Sem temas. Escolha os temas desta matéria em Matérias.</p>}
+                <ul>
+                  {vis.map((t) => {
+                    const [esp, top] = t.caminho.split(" › ");
+                    const chave = `${materia.id}|${t.topico_id}`;
+                    return (
+                      <li key={chave}>
+                        <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-lateral" onClick={() => setAberto(aberto === chave ? null : chave)}>
+                          <span className="w-4 text-apagado">{aberto === chave ? "▾" : "▸"}</span>
+                          <span className="flex-1">{top}</span>
+                          <span className="text-xs text-apagado">{esp}</span>
+                        </button>
+                        {aberto === chave && banco && <QuestoesDoTema banco={banco} especialidade={esp} topico={top} recuo={28} detalhado ehAlvo={ehAlvo} />}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ArvoreCompleta({ aoVoltar }: { aoVoltar?: () => void }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [arvore, setArvore] = useState<NoTopico[]>([]);
@@ -24,7 +116,10 @@ export function PaginaTopicos() {
   return (
     <div className="mx-auto max-w-4xl p-8">
       <header className="mb-6">
-        <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Tópicos</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Tópicos</h1>
+          {aoVoltar && <Botao variante="fantasma" onClick={aoVoltar}>← Temas do semestre</Botao>}
+        </div>
         <p className="text-sm text-apagado">
           Uma árvore única de temas, começando pelas especialidades da Estratégia MED ({arvore.length} especialidades, {total(arvore) - arvore.length} tópicos). As matérias de cada semestre apontam para ela.
         </p>

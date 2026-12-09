@@ -197,17 +197,18 @@ export async function importarQuestoes(
 
 // ---------- Ver e corrigir as questões de um tema ----------
 
-export interface ResumoQuestao { id: number; ref: string; banca: string | null; ano: number | null; enunciado: string; gabarito: string | null; origem: string; revisada: number }
+export interface ResumoQuestao { id: number; ref: string; banca: string | null; ano: number | null; enunciado: string; gabarito: string | null; origem: string; revisada: number; tags: string[] }
 
 /** Questões de um tema ("Especialidade", "Tópico"), mais recentes primeiro. */
 export async function questoesDoTema(banco: Db, especialidade: string, topico: string): Promise<ResumoQuestao[]> {
   const materia = NOME_NO_BANCO[especialidade] ?? especialidade;
-  const linhas = await banco.select<ResumoQuestao & { codigo_ext: string | null; topico: string }>(
-    `SELECT q.id, q.codigo_ext, q.banca, q.ano, q.enunciado, q.gabarito, q.origem, q.revisada, t.nome AS topico
+  const linhas = await banco.select<Omit<ResumoQuestao, "tags"> & { codigo_ext: string | null; topico: string; tags: string | null }>(
+    `SELECT q.id, q.codigo_ext, q.banca, q.ano, q.enunciado, q.gabarito, q.origem, q.revisada, t.nome AS topico,
+            (SELECT group_concat(tg.nome, '|') FROM questao_tags x JOIN tags tg ON tg.id = x.tag_id WHERE x.questao_id = q.id) AS tags
        FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id JOIN questoes q ON q.id = qt.questao_id
       WHERE m.nome = ? ORDER BY q.ano DESC, q.id`, [materia]);
   const alvo = normalizar(topico);
-  return linhas.filter((l) => normalizar(l.topico) === alvo).map(({ codigo_ext, topico: _t, ...r }) => ({ ...r, ref: refDaQuestao({ id: r.id, codigo_ext }) }));
+  return linhas.filter((l) => normalizar(l.topico) === alvo).map(({ codigo_ext, topico: _t, tags, ...r }) => ({ ...r, tags: tags ? tags.split("|") : [], ref: refDaQuestao({ id: r.id, codigo_ext }) }));
 }
 
 /** Corrige uma questão (enunciado, alternativas, gabarito, banca, ano). Fica marcada como revisada. */

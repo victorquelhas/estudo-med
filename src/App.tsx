@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { BancoContexto } from "./contexto";
+import { BancoContexto, ModoContexto } from "./contexto";
 import { abrirBanco } from "./db/tauri";
 import { listarMaterias, obterProvasAlvo, obterSemestreAtual, salvarAjustes, semearProvas, semearTopicosSeVazio, type Modo } from "./db/repo";
 import type { Db } from "./db/tipos";
@@ -39,6 +39,7 @@ const MENUS: Record<Modo, { id: Pagina; rotulo: string }[]> = {
     { id: "questoes", rotulo: "Questões" },
     { id: "flashcards", rotulo: "Flashcards" },
     { id: "provas", rotulo: "Provas-alvo" },
+    { id: "topicos", rotulo: "Tópicos" },
   ],
 };
 const NOME_DO_MODO: Record<Modo, string> = { semestre: "Semestre", treino: "Treino" };
@@ -91,6 +92,7 @@ export default function App() {
   const [modo, setModo] = useState<Modo | null>(null);
   const [materiaAberta, setMateriaAberta] = useState<number | null>(null);
   const [revisarTudo, setRevisarTudo] = useState(false);
+  const [semestre, setSemestre] = useState<{ id: number; nome: string } | null>(null);
   const entrar = useCallback((m: Modo) => {
     setModo(m); setPagina("inicio");
     if (db) void salvarAjustes(db, { modo: m });
@@ -114,6 +116,14 @@ export default function App() {
     window.addEventListener("revisar-materia", revisar);
     return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); window.removeEventListener("abrir-material", abrirMat); window.removeEventListener("revisar-tudo", revisarTodos); };
   }, []);
+
+  useEffect(() => {
+    if (!db) return;
+    const atualizar = () => void obterSemestreAtual(db).then((s) => setSemestre(s ? { id: s.id, nome: s.nome } : null));
+    atualizar();
+    window.addEventListener("semestre-mudou", atualizar);
+    return () => window.removeEventListener("semestre-mudou", atualizar);
+  }, [db]);
 
   useEffect(() => {
     abrirBanco()
@@ -150,6 +160,7 @@ export default function App() {
 
   return (
     <BancoContexto.Provider value={db}>
+      <ModoContexto.Provider value={{ modo, semestreId: semestre?.id ?? null, semestreNome: semestre?.nome ?? null }}>
       <div className="flex h-full">
         <nav aria-label="Principal" className="flex w-56 shrink-0 flex-col gap-1 border-r border-linha bg-lateral px-4 py-6">
           <div className="flex items-center gap-2.5 px-3 pb-7">
@@ -181,6 +192,7 @@ export default function App() {
           {pagina === "flashcards" && <PaginaFlashcards key={`${materiaRevisao?.materiaId ?? 0}-${revisarTudo}`} materia={materiaRevisao} revisarTudo={revisarTudo} />}
         </main>
       </div>
+      </ModoContexto.Provider>
     </BancoContexto.Provider>
   );
 }

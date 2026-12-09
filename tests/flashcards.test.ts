@@ -91,3 +91,27 @@ describe("revisão de uma matéria", () => {
     expect(await f.filaDeRevisao(db, null, D("2026-12-09T12:00:00Z"), 20, [])).toEqual([]);
   });
 });
+
+describe("árvore de baralhos", () => {
+  it("monta a árvore pelos nomes com ::, soma os filhos, move e apaga ramos", async () => {
+    const db = bancoDeTeste();
+    const cardio = await f.criarSubbaralho(db, "Medicina::Clínica", "Cardio");
+    await f.criarBaralho(db, "Medicina");
+    const pneumo = await f.criarSubbaralho(db, "Medicina", "Pneumo");
+    await f.criarCards(db, cardio, { frente: "a", verso: "b" });
+    await f.criarCards(db, pneumo, { frente: "c", verso: "d" });
+    let arv = f.montarArvoreBaralhos(await f.listarBaralhos(db));
+    expect(arv.map((n) => n.nome)).toEqual(["Medicina"]);
+    expect(arv[0].total).toBe(2);
+    expect(arv[0].filhos.map((n) => n.nome)).toEqual(["Clínica", "Pneumo"]);
+    expect(arv[0].filhos[0].baralho).toBeNull();            // "Medicina::Clínica" só existe pelos filhos
+    expect((await f.filaDeRevisao(db, arv[0].ids)).length).toBe(2);
+    await f.moverRamo(db, "Medicina::Clínica", "Clínica Médica");
+    arv = f.montarArvoreBaralhos(await f.listarBaralhos(db));
+    expect(arv.map((n) => n.caminho)).toEqual(["Clínica Médica", "Medicina"]);
+    expect(arv[0].filhos[0].caminho).toBe("Clínica Médica::Cardio");
+    await expect(f.moverRamo(db, "Medicina", "Medicina::X")).rejects.toThrow();
+    await f.apagarRamo(db, "Medicina");
+    expect((await f.listarBaralhos(db)).map((b) => b.nome)).toEqual(["Clínica Médica::Cardio"]);
+  });
+});

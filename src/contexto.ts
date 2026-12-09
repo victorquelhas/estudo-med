@@ -37,3 +37,13 @@ export function useBancoQuestoes(): Db | null {
   }, []);
   return banco;
 }
+
+/** Modo de uso e semestre atual. No modo semestre, as escolhas de questões valem só para aquele semestre. */
+export interface ModoAtual { modo: "semestre" | "treino"; semestreId: number | null; semestreNome: string | null }
+export const ModoContexto = createContext<ModoAtual>({ modo: "treino", semestreId: null, semestreNome: null });
+export const useModo = () => useContext(ModoContexto);
+/** Escopo das escolhas de questões: o id do semestre no modo semestre, 0 no treino. */
+export function useEscopo(): number {
+  const m = useModo();
+  return m.modo === "semestre" ? m.semestreId ?? 0 : 0;
+}

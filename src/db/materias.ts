@@ -143,24 +143,27 @@ export async function topicoPorCaminho(db: Db, caminho: string): Promise<number 
 
 const chaveTema = (caminho: string, ref: string) => `${caminho.normalize("NFC")}|${ref}`;
 
-/** Questões tiradas do estudo, por tema ("caminho|ref"). */
-export async function foraDoEstudo(db: Db): Promise<Set<string>> {
-  const l = await db.select<{ caminho: string; questao_ref: string }>("SELECT caminho, questao_ref FROM tema_questoes_fora");
+/**
+ * Questões tiradas do estudo, por tema ("caminho|ref"). O escopo separa as escolhas:
+ * 0 é o modo treino, e o id de um semestre é o modo estudo daquele semestre.
+ */
+export async function foraDoEstudo(db: Db, escopo = 0): Promise<Set<string>> {
+  const l = await db.select<{ caminho: string; questao_ref: string }>("SELECT caminho, questao_ref FROM tema_questoes_fora WHERE escopo = ?", [escopo]);
   return new Set(l.map((x) => chaveTema(x.caminho, x.questao_ref)));
 }
 
-/** Liga ou desliga questões de um tema no estudo (não muda os simulados). */
-export async function definirNoEstudo(db: Db, caminho: string, refs: string[], incluir: boolean): Promise<void> {
+/** Liga ou desliga questões de um tema no estudo do escopo. */
+export async function definirNoEstudo(db: Db, caminho: string, refs: string[], incluir: boolean, escopo = 0): Promise<void> {
   const c = caminho.normalize("NFC");
   for (const ref of refs) {
-    if (incluir) await db.execute("DELETE FROM tema_questoes_fora WHERE caminho = ? AND questao_ref = ?", [c, ref]);
-    else await db.execute("INSERT INTO tema_questoes_fora (caminho, questao_ref) VALUES (?, ?) ON CONFLICT DO NOTHING", [c, ref]);
+    if (incluir) await db.execute("DELETE FROM tema_questoes_fora WHERE escopo = ? AND caminho = ? AND questao_ref = ?", [escopo, c, ref]);
+    else await db.execute("INSERT INTO tema_questoes_fora (escopo, caminho, questao_ref) VALUES (?, ?, ?) ON CONFLICT DO NOTHING", [escopo, c, ref]);
   }
 }
 
-/** Tira das candidatas as que o usuário desligou no tema delas (para estudo por tema, área, tudo ou matéria). */
-export async function soAsDoEstudo<T extends { ref: string; caminho: string }>(db: Db, cands: T[]): Promise<T[]> {
-  const fora = await foraDoEstudo(db);
+/** Tira das candidatas as que o usuário desligou no tema delas, no escopo dado. */
+export async function soAsDoEstudo<T extends { ref: string; caminho: string }>(db: Db, cands: T[], escopo = 0): Promise<T[]> {
+  const fora = await foraDoEstudo(db, escopo);
   return fora.size ? cands.filter((c) => !fora.has(chaveTema(c.caminho, c.ref))) : cands;
 }
 

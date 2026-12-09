@@ -52,6 +52,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "biblioteca de materiais e resumos",
         sql: include_str!("../migrations/0007_biblioteca.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 8,
+        description: "escolha de questoes por semestre",
+        sql: include_str!("../migrations/0008_escopo_estudo.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 

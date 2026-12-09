@@ -109,3 +109,18 @@ describe("questões do tema no estudo", () => {
     expect((await mt.soAsDoEstudo(db, cands)).map((c) => c.caminho)).not.toContain("Cardiologia › Síncope");
   });
 });
+
+describe("escolha de questões por semestre", () => {
+  it("cada semestre e o treino guardam a sua escolha", async () => {
+    const db = bancoDeTeste();
+    const s1 = await repo.criarSemestre(db, "2027.1");
+    const s2 = await repo.criarSemestre(db, "2027.2");
+    const cands = [{ ref: "q1", caminho: "Cardiologia › Síncope" }, { ref: "q2", caminho: "Cardiologia › Síncope" }];
+    await mt.definirNoEstudo(db, "Cardiologia › Síncope", ["q1"], false, s1);
+    expect((await mt.soAsDoEstudo(db, cands, s1)).map((c) => c.ref)).toEqual(["q2"]);
+    expect(await mt.soAsDoEstudo(db, cands, s2)).toEqual(cands);
+    expect(await mt.soAsDoEstudo(db, cands, 0)).toEqual(cands);
+    await repo.apagarSemestre(db, s1);
+    expect((await mt.foraDoEstudo(db, s1)).size).toBe(0);
+  });
+});

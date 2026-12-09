@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import * as fc from "../db/flashcards";
-import type { Baralho, Card, Nota } from "../db/flashcards";
+import type { Baralho, Card, NoBaralho, Nota } from "../db/flashcards";
 import * as repo from "../db/repo";
 import * as mt from "../db/materias";
 import { useAcao, useBanco } from "../contexto";
@@ -16,11 +16,11 @@ import { readFile } from "../importar/arquivo";
 /** Baralhos do Anki usam "::" para subbaralhos; na tela, "Medicina › Cardio". */
 const nomeDoBaralho = (n: string) => n.split("::").map((p) => p.trim()).join(" › ");
 
-type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | null; materia?: { materiaId: number; nome: string; materiaIds?: number[] } } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
+type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] } } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
 
 export function PaginaFlashcards({ materia = null, revisarTudo = false }: { materia?: { materiaId: number; nome: string; materiaIds?: number[] } | null; revisarTudo?: boolean }) {
   const [tela, setTela] = useState<Tela>(materia ? { tipo: "revisar", baralho: null, materia } : revisarTudo ? { tipo: "revisar", baralho: null } : { tipo: "lista" });
-  if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} materia={tela.materia} aoSair={() => setTela({ tipo: "lista" })} />;
+  if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} nome={tela.nome} materia={tela.materia} aoSair={() => setTela({ tipo: "lista" })} />;
   if (tela.tipo === "baralho") return <DetalheBaralho id={tela.id} aoVoltar={() => setTela({ tipo: "lista" })} aoNovo={() => setTela({ tipo: "novo", baralho: tela.id })} aoEstudar={() => setTela({ tipo: "revisar", baralho: tela.id })} />;
   if (tela.tipo === "novo") return <NovoCard baralhoInicial={tela.baralho} aoVoltar={() => setTela(tela.baralho ? { tipo: "baralho", id: tela.baralho } : { tipo: "lista" })} />;
   return <Lista ir={setTela} />;
@@ -33,6 +33,13 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
   const [aviso, setAviso] = useState<string | null>(null);
   const carregar = useCallback(async () => setBaralhos(await fc.listarBaralhos(db)), [db]);
   useEffect(() => { void carregar(); }, [carregar]);
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set(JSON.parse(localStorage.getItem("baralhos-abertos") ?? "[]") as string[]));
+  const alternar = (c: string) => setAbertos((s) => {
+    const n = new Set(s); if (n.has(c)) n.delete(c); else n.add(c);
+    localStorage.setItem("baralhos-abertos", JSON.stringify([...n]));
+    return n;
+  });
+  const [novoBaralho, setNovoBaralho] = useState<string | null>(null);
   const hoje = baralhos.reduce((s, b) => s + b.vencidos + Math.min(b.novos, 20), 0);
 
   const importarAnki = () => rodar(async () => {
@@ -64,34 +71,86 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
         <div className="flex gap-2">
           <Botao variante="secundario" onClick={importarAnki}>Importar do Anki</Botao>
           <Botao variante="secundario" disabled={!baralhos.length} onClick={() => exportar(baralhos.map((b) => b.id), "Estudo Med")}>Exportar tudo</Botao>
+          <Botao variante="secundario" onClick={() => setNovoBaralho("")}>Novo baralho</Botao>
           <Botao variante="secundario" onClick={() => ir({ tipo: "novo", baralho: null })}>Novo card</Botao>
           <Botao variante="acento" disabled={!hoje} onClick={() => ir({ tipo: "revisar", baralho: null })}>Estudar</Botao>
         </div>
       </header>
       <Erro mensagem={erro} />
       {aviso && <p className="mb-4 rounded-xl border border-linha bg-superficie px-4 py-3 text-sm">{aviso}</p>}
+      {novoBaralho !== null && (
+        <div className="mb-4 flex gap-2">
+          <Campo autoFocus className="flex-1" placeholder="Nome do baralho (use :: para criar dentro de outro, ex.: Medicina::Cardiologia)" value={novoBaralho}
+            onChange={(e) => setNovoBaralho(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && novoBaralho.trim()) void rodar(async () => { await fc.criarBaralho(db, novoBaralho); setNovoBaralho(null); await carregar(); }); if (e.key === "Escape") setNovoBaralho(null); }} />
+          <Botao disabled={!novoBaralho.trim()} onClick={() => rodar(async () => { await fc.criarBaralho(db, novoBaralho); setNovoBaralho(null); await carregar(); })}>Criar</Botao>
+          <Botao variante="fantasma" onClick={() => setNovoBaralho(null)}>Cancelar</Botao>
+        </div>
+      )}
       {baralhos.length === 0 ? (
         <div className="mt-16 text-center text-apagado">
           <p className="text-lg font-medium text-tinta-2">Nenhum baralho ainda</p>
           <p className="mt-1 text-sm">Crie um card, importe um baralho do Anki ou ligue os cards de erros em Ajustes.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-linha-suave rounded-xl border border-linha bg-superficie">
-          {baralhos.map((b) => (
-            <li key={b.id} className="flex items-center gap-4 px-5 py-3">
-              <button className="flex-1 text-left" onClick={() => ir({ tipo: "baralho", id: b.id })}>
-                <span className="font-medium">{nomeDoBaralho(b.nome)}</span>
-                <span className="ml-2 text-xs text-apagado">{b.total} {b.total === 1 ? "card" : "cards"}</span>
-              </button>
-              <span className="num w-20 text-right text-sm"><span className="text-acerto">{b.novos}</span> {b.novos === 1 ? "novo" : "novos"}</span>
-              <span className="num w-24 text-right text-sm"><span className="text-acento-texto">{b.vencidos}</span> a revisar</span>
-              <Botao variante="fantasma" onClick={() => exportar([b.id], b.nome)}>.apkg</Botao>
-              <Botao disabled={!b.vencidos && !b.novos} onClick={() => ir({ tipo: "revisar", baralho: b.id })}>Estudar</Botao>
-            </li>
+        <ul className="rounded-xl border border-linha bg-superficie py-1">
+          {fc.montarArvoreBaralhos(baralhos).map((n) => (
+            <LinhaBaralho key={n.caminho} no={n} nivel={0} abertos={abertos} alternar={alternar} ir={ir} exportar={exportar} aoMudar={carregar} />
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+/** Uma linha da árvore de baralhos; os números somam os sub-baralhos. */
+function LinhaBaralho({ no, nivel, abertos, alternar, ir, exportar, aoMudar }: {
+  no: NoBaralho; nivel: number; abertos: Set<string>; alternar: (c: string) => void; ir: (t: Tela) => void;
+  exportar: (ids: number[], nome: string) => void; aoMudar: () => Promise<void>;
+}) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [editando, setEditando] = useState<"sub" | "mover" | null>(null);
+  const [texto, setTexto] = useState("");
+  const aberto = abertos.has(no.caminho);
+  const salvar = () => rodar(async () => {
+    if (editando === "sub") { await fc.criarSubbaralho(db, no.caminho, texto); if (!aberto) alternar(no.caminho); }
+    else await fc.moverRamo(db, no.caminho, texto);
+    setEditando(null); await aoMudar();
+  });
+  return (
+    <li>
+      <div className="group flex items-center gap-3 py-2 pr-4 hover:bg-lateral" style={{ paddingLeft: 12 + nivel * 22 }}>
+        <button className={`w-4 text-apagado ${no.filhos.length ? "" : "invisible"}`} onClick={() => alternar(no.caminho)} aria-label={aberto ? "Fechar" : "Abrir"}>{aberto ? "▾" : "▸"}</button>
+        <button className="min-w-0 flex-1 truncate text-left" onClick={() => (no.baralho ? ir({ tipo: "baralho", id: no.baralho.id }) : alternar(no.caminho))}>
+          <span className={nivel === 0 ? "font-semibold" : "font-medium"}>{no.nome}</span>
+          <span className="ml-2 text-xs text-apagado">{no.total} {no.total === 1 ? "card" : "cards"}{no.filhos.length ? ` · ${no.filhos.length} ${no.filhos.length === 1 ? "sub-baralho" : "sub-baralhos"}` : ""}</span>
+        </button>
+        <span className="invisible flex gap-1 group-hover:visible">
+          <Botao variante="fantasma" className="h-8 text-xs" onClick={() => { setEditando("sub"); setTexto(""); }}>+ Sub-baralho</Botao>
+          <Botao variante="fantasma" className="h-8 text-xs" onClick={() => { setEditando("mover"); setTexto(no.caminho); }}>Renomear ou mover</Botao>
+          <Botao variante="fantasma" className="h-8 text-xs" onClick={() => exportar(no.ids, no.caminho)}>.apkg</Botao>
+          <BotaoApagar aviso={no.filhos.length ? "Apaga os sub-baralhos e todos os cards" : "Apaga todos os cards"} aoConfirmar={() => rodar(async () => { await fc.apagarRamo(db, no.caminho); await aoMudar(); })} />
+        </span>
+        <span className="num w-20 text-right text-sm"><span className="text-acerto">{no.novos}</span> {no.novos === 1 ? "novo" : "novos"}</span>
+        <span className="num w-24 text-right text-sm"><span className="text-acento-texto">{no.vencidos}</span> a revisar</span>
+        <Botao disabled={!no.vencidos && !no.novos} onClick={() => ir({ tipo: "revisar", baralho: no.ids, nome: no.caminho.split("::").join(" › ") })}>Estudar</Botao>
+      </div>
+      {editando && (
+        <div className="flex gap-2 py-1.5 pr-4" style={{ paddingLeft: 40 + nivel * 22 }}>
+          <Campo autoFocus className="flex-1" value={texto} onChange={(e) => setTexto(e.target.value)}
+            placeholder={editando === "sub" ? `Novo sub-baralho em ${no.nome}` : "Caminho completo, ex.: Medicina::Cardiologia"}
+            onKeyDown={(e) => { if (e.key === "Enter" && texto.trim()) void salvar(); if (e.key === "Escape") setEditando(null); }} />
+          <Botao disabled={!texto.trim()} onClick={salvar}>{editando === "sub" ? "Criar" : "Salvar"}</Botao>
+          <Botao variante="fantasma" onClick={() => setEditando(null)}>Cancelar</Botao>
+        </div>
+      )}
+      {editando === "mover" && <p className="pb-1 text-xs text-apagado" style={{ paddingLeft: 40 + nivel * 22 }}>Para mover, mude o começo do caminho (ex.: "Clínica::{no.nome}"). Os sub-baralhos vão junto.</p>}
+      <Erro mensagem={erro} />
+      {aberto && no.filhos.length > 0 && (
+        <ul>{no.filhos.map((f) => <LinhaBaralho key={f.caminho} no={f} nivel={nivel + 1} abertos={abertos} alternar={alternar} ir={ir} exportar={exportar} aoMudar={aoMudar} />)}</ul>
+      )}
+    </li>
   );
 }
 
@@ -103,7 +162,7 @@ function lados(c: Card) {
 
 const ROTULOS: Record<Nota, string> = { 1: "Errei", 2: "Difícil", 3: "Bom", 4: "Fácil" };
 
-function Revisao({ baralho, materia, aoSair }: { baralho: number | null; materia?: { materiaId: number; nome: string; materiaIds?: number[] }; aoSair: () => void }) {
+function Revisao({ baralho, nome, materia, aoSair }: { baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] }; aoSair: () => void }) {
   const db = useBanco();
   const [fila, setFila] = useState<Card[] | null>(null);
   const [virado, setVirado] = useState(false);
@@ -151,7 +210,7 @@ function Revisao({ baralho, materia, aoSair }: { baralho: number | null; materia
     <div className="mx-auto max-w-3xl p-8">
       <div className="mb-4 flex items-center gap-3">
         <Botao variante="fantasma" onClick={aoSair}>← Sair</Botao>
-        <span className="num text-sm text-apagado">{materia ? `${materia.nome} · ` : ""}{fila.length} na fila · {feitos} feitos</span>
+        <span className="num text-sm text-apagado">{materia ? `${materia.nome} · ` : nome ? `${nome} · ` : ""}{fila.length} na fila · {feitos} feitos</span>
         <div className="flex-1" />
         <Botao variante="fantasma" disabled={!feitos} onClick={async () => { await fc.desfazerUltima(db); setFeitos((x) => Math.max(0, x - 1)); await recarregar(); }}>Desfazer</Botao>
       </div>
@@ -192,7 +251,7 @@ function DetalheBaralho({ id, aoVoltar, aoNovo, aoEstudar }: { id: number; aoVol
       <div className="mb-4"><Botao variante="fantasma" onClick={aoVoltar}>← Flashcards</Botao></div>
       <header className="mb-5 flex items-end justify-between">
         <div>
-          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{b?.nome}</h1>
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{b ? nomeDoBaralho(b.nome) : ""}</h1>
           <p className="text-sm text-apagado">{notas.length} {notas.length === 1 ? "nota" : "notas"} · {cards.length} {cards.length === 1 ? "card" : "cards"}</p>
         </div>
         <div className="flex gap-2">

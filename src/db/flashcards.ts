@@ -57,6 +57,92 @@ export async function apagarBaralho(db: Db, id: number): Promise<void> {
   await db.execute("DELETE FROM baralhos WHERE id = ?", [id]);
 }
 
+// ---------- Árvore de baralhos ----------
+// Como no Anki, "Medicina::Cardiologia" é o sub-baralho Cardiologia dentro de Medicina.
+
+const partes = (nome: string) => nome.split("::").map((p) => p.trim()).filter(Boolean);
+const juntar = (ps: string[]) => ps.join("::");
+
+export interface NoBaralho {
+  /** Caminho completo, ex.: "Medicina::Cardiologia". */
+  caminho: string;
+  nome: string;
+  /** O baralho deste nó, se ele existe (um pai pode existir só por causa dos filhos). */
+  baralho: Baralho | null;
+  filhos: NoBaralho[];
+  /** Somas do nó com todos os sub-baralhos. */
+  total: number; novos: number; vencidos: number;
+  ids: number[];
+}
+
+export function montarArvoreBaralhos(baralhos: Baralho[]): NoBaralho[] {
+  const raiz: NoBaralho = { caminho: "", nome: "", baralho: null, filhos: [], total: 0, novos: 0, vencidos: 0, ids: [] };
+  const porCaminho = new Map<string, NoBaralho>();
+  for (const b of baralhos) {
+    const ps = partes(b.nome);
+    let pai = raiz;
+    for (let i = 0; i < ps.length; i++) {
+      const caminho = juntar(ps.slice(0, i + 1));
+      const chave = caminho.toLowerCase();
+      let no = porCaminho.get(chave);
+      if (!no) {
+        no = { caminho, nome: ps[i], baralho: null, filhos: [], total: 0, novos: 0, vencidos: 0, ids: [] };
+        porCaminho.set(chave, no);
+        pai.filhos.push(no);
+      }
+      no.total += b.total; no.novos += b.novos; no.vencidos += b.vencidos; no.ids.push(b.id);
+      if (i === ps.length - 1) no.baralho = b;
+      pai = no;
+    }
+  }
+  const ordenar = (ns: NoBaralho[]) => { ns.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" })); ns.forEach((n) => ordenar(n.filhos)); };
+  ordenar(raiz.filhos);
+  return raiz.filhos;
+}
+
+/** Cria um sub-baralho dentro de outro (pai vazio = na raiz). */
+export async function criarSubbaralho(db: Db, pai: string, nome: string): Promise<number> {
+  const limpo = nome.replace(/::/g, " ").replace(/\s+/g, " ").trim();
+  if (!limpo) throw new Error("Informe o nome do baralho.");
+  return criarBaralho(db, pai ? `${pai}::${limpo}` : limpo);
+}
+
+/** Baralhos de um ramo: o próprio e todos os sub-baralhos. */
+export async function baralhosDoRamo(db: Db, caminho: string): Promise<{ id: number; nome: string }[]> {
+  const alvo = juntar(partes(caminho)).toLowerCase();
+  return (await db.select<{ id: number; nome: string }>("SELECT id, nome FROM baralhos")).filter((b) => {
+    const n = juntar(partes(b.nome)).toLowerCase();
+    return n === alvo || n.startsWith(`${alvo}::`);
+  });
+}
+
+/**
+ * Move ou renomeia um ramo inteiro: "Medicina::Cardio" para "Clínica::Cardiologia" leva junto
+ * os sub-baralhos. Se o destino já existe, os cards vão para ele (os baralhos se juntam).
+ */
+export async function moverRamo(db: Db, de: string, para: string): Promise<void> {
+  const origem = juntar(partes(de));
+  const destino = juntar(partes(para));
+  if (!destino) throw new Error("Informe o nome do baralho.");
+  if (destino.toLowerCase() === origem.toLowerCase()) return;
+  if (destino.toLowerCase().startsWith(`${origem.toLowerCase()}::`)) throw new Error("Um baralho não pode ir para dentro dele mesmo.");
+  for (const b of await baralhosDoRamo(db, origem)) {
+    const novo = destino + juntar(partes(b.nome)).slice(origem.length);
+    const [existe] = await db.select<{ id: number }>("SELECT id FROM baralhos WHERE nome = ? COLLATE NOCASE AND id <> ?", [novo, b.id]);
+    if (existe) {
+      await db.execute("UPDATE cards SET baralho_id = ? WHERE baralho_id = ?", [existe.id, b.id]);
+      await apagarBaralho(db, b.id);
+    } else {
+      await db.execute("UPDATE baralhos SET nome = ? WHERE id = ?", [novo, b.id]);
+    }
+  }
+}
+
+/** Apaga um ramo inteiro (o baralho, os sub-baralhos e os cards deles). */
+export async function apagarRamo(db: Db, caminho: string): Promise<void> {
+  for (const b of await baralhosDoRamo(db, caminho)) await apagarBaralho(db, b.id);
+}
+
 // ---------- Cards ----------
 
 export interface CardNovo {
@@ -117,11 +203,14 @@ export async function listarCards(db: Db, baralhoId: number): Promise<Card[]> {
  * Cards para revisar agora: os vencidos (aprendendo e revisão) primeiro, depois até `novosPorDia`
  * cards novos, menos os novos já vistos hoje. Sem baralho = todos.
  */
-export async function filaDeRevisao(db: Db, baralhoId: number | null, agora = new Date(), novosPorDia = 20, guids?: string[]): Promise<Card[]> {
+export async function filaDeRevisao(db: Db, baralho: number | number[] | null, agora = new Date(), novosPorDia = 20, guids?: string[]): Promise<Card[]> {
   // Só os cards destas notas (revisão de uma matéria).
   if (guids && !guids.length) return [];
-  const filtro = (baralhoId === null ? "" : "AND baralho_id = ?") + (guids ? ` AND guid IN (${guids.map(() => "?").join(",")})` : "");
-  const p: (number | string)[] = [...(baralhoId === null ? [] : [baralhoId]), ...(guids ?? [])];
+  // Um baralho, ou vários (um baralho com os sub-baralhos).
+  const ids = baralho === null ? null : Array.isArray(baralho) ? baralho : [baralho];
+  if (ids && !ids.length) return [];
+  const filtro = (ids ? `AND baralho_id IN (${ids.map(() => "?").join(",")})` : "") + (guids ? ` AND guid IN (${guids.map(() => "?").join(",")})` : "");
+  const p: (number | string)[] = [...(ids ?? []), ...(guids ?? [])];
   // Cards em aprendizado (passos de minutos) entram até 20 min antes, como no Anki, para a sessão não parar.
   const adiantado = new Date(agora.getTime() + 20 * 60000);
   const vencidos = await db.select<Card>(

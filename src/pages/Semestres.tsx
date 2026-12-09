@@ -4,7 +4,6 @@ import type { Db, Materia, NoTopico, Semestre, Topico, TopicoDaMateria } from ".
 import * as mt from "../db/materias";
 import type { Card } from "../db/flashcards";
 import { textoPuro } from "../flashcards/html";
-import { EditorQuestao } from "../components/QuestoesDoTema";
 import { ImportarPlano } from "../components/ImportarPlano";
 import * as bb from "../db/biblioteca";
 import { LinhaMaterial, adicionarArquivos, escolherArquivos } from "./Biblioteca";
@@ -168,7 +167,7 @@ function DetalheSemestre({ semestre, ehAtual, aoMudar, materiaInicial }: { semes
   );
 }
 
-type Aba = "temas" | "questoes" | "cards" | "materiais";
+type Aba = "temas" | "cards" | "materiais";
 
 function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }: { materia: Materia; especialidades: Topico[]; aberta: boolean; aoAlternar: () => void; aoMudar: () => Promise<void> }) {
   const db = useBanco();
@@ -201,7 +200,7 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
       {aberta && (
         <div className="space-y-3 border-t border-linha-suave px-5 py-4">
           <div className="flex gap-1">
-            {([["temas", "Temas"], ["questoes", "Questões"], ["cards", "Cards"], ["materiais", "Materiais"]] as [Aba, string][]).map(([id, r]) => (
+            {([["temas", "Temas"], ["cards", "Cards"], ["materiais", "Materiais"]] as [Aba, string][]).map(([id, r]) => (
               <button key={id} onClick={() => setAba(id)} aria-pressed={aba === id}
                 className={`h-8 rounded-full px-3.5 text-sm ${aba === id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce"}`}>{r}</button>
             ))}
@@ -241,7 +240,6 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
               )}
             </>
           )}
-          {aba === "questoes" && (banco ? <QuestoesDaMateria materiaId={materia.id} banco={banco} /> : <p className="text-sm text-apagado">Instale o banco de questões na tela Questões.</p>)}
           {aba === "cards" && <CardsDaMateria materiaId={materia.id} />}
           {aba === "materiais" && <MateriaisDaMateria materiaId={materia.id} />}
 
@@ -320,84 +318,6 @@ function ArvoreTemas({ materiaId, especialidadeId, ligados, banco, aoMudar }: { 
         );
       })}
     </ul>
-  );
-}
-
-function QuestoesDaMateria({ materiaId, banco }: { materiaId: number; banco: Db }) {
-  const db = useBanco();
-  const { erro, rodar } = useAcao();
-  const [lista, setLista] = useState<mt.Cand[] | null>(null);
-  const [removidas, setRemovidas] = useState<mt.Cand[]>([]);
-  const [verRemovidas, setVerRemovidas] = useState(false);
-  const [textos, setTextos] = useState<Map<number, string>>(new Map());
-  const [termo, setTermo] = useState("");
-  const [achadas, setAchadas] = useState<Awaited<ReturnType<typeof mt.buscarQuestoes>>>([]);
-  const [limite, setLimite] = useState(30);
-  const [aberta, setAberta] = useState<number | null>(null);
-  // Busca só depois de uma pausa na digitação, e ignora respostas atrasadas.
-  useEffect(() => {
-    if (termo.trim().length < 3) { setAchadas([]); return; }
-    let vivo = true;
-    const t = setTimeout(() => void mt.buscarQuestoes(banco, termo).then((r) => vivo && setAchadas(r)), 300);
-    return () => { vivo = false; clearTimeout(t); };
-  }, [termo, banco]);
-
-  const carregar = useCallback(async () => {
-    const [l, r] = await Promise.all([mt.questoesDaMateria(db, banco, materiaId), mt.questoesRemovidas(db, banco, materiaId)]);
-    setLista(l); setRemovidas(r);
-  }, [db, banco, materiaId]);
-  useEffect(() => { void carregar(); }, [carregar]);
-  // Enunciado só das que aparecem na tela.
-  const visiveis = verRemovidas ? removidas : (lista ?? []).slice(0, limite);
-  useEffect(() => {
-    const faltam = visiveis.filter((c) => !textos.has(c.id));
-    if (!faltam.length) return;
-    void banco.select<{ id: number; enunciado: string }>(`SELECT id, substr(enunciado, 1, 220) AS enunciado FROM questoes WHERE id IN (${faltam.map(() => "?").join(",")})`, faltam.map((c) => c.id))
-      .then((r) => setTextos((m) => { const n = new Map(m); for (const x of r) n.set(x.id, x.enunciado); return n; }));
-  }, [visiveis, textos, banco]);
-
-  if (!lista) return <p className="text-sm text-apagado">Carregando…</p>;
-  const linha = (c: mt.Cand, acao: React.ReactNode) => (
-    <li key={c.id} className="py-1.5">
-      {aberta === c.id ? <EditorQuestao banco={banco} id={c.id} aoFechar={async () => { setAberta(null); setTextos(new Map()); await carregar(); }} /> : (
-        <div className="flex items-center gap-3 text-sm">
-          <span className="w-24 shrink-0 text-xs font-semibold">{c.banca || "—"}{c.ano ? ` ${c.ano}` : ""}</span>
-          <button className="min-w-0 flex-1 truncate text-left text-tinta-2 hover:text-tinta" onClick={() => setAberta(c.id)}>{textos.get(c.id) ?? "…"}</button>
-          {acao}
-        </div>
-      )}
-    </li>
-  );
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <Campo className="flex-1" placeholder="Adicionar questões: busque por palavras do enunciado" value={termo}
-          onChange={(e) => setTermo(e.target.value)} />
-        <button onClick={() => setVerRemovidas(!verRemovidas)} className={`text-sm ${verRemovidas ? "font-semibold" : "text-apagado"} hover:text-tinta`}>Removidas ({removidas.length})</button>
-      </div>
-      {achadas.length > 0 && (
-        <ul className="divide-y divide-linha-suave rounded-lg border border-linha p-2">
-          {achadas.map((q) => {
-            const ja = lista.some((c) => c.ref === q.ref);
-            return (
-              <li key={q.id} className="flex items-center gap-3 py-1.5 text-sm">
-                <span className="w-24 shrink-0 text-xs font-semibold">{q.banca ?? "—"}{q.ano ? ` ${q.ano}` : ""}</span>
-                <span className="min-w-0 flex-1 truncate">{q.enunciado}</span>
-                {ja ? <span className="text-xs text-apagado">já está</span> : <Botao variante="secundario" onClick={() => rodar(async () => { await mt.ajustarQuestao(db, materiaId, q.ref, true); await carregar(); })}>Adicionar</Botao>}
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      <Erro mensagem={erro} />
-      <p className="lbl">{verRemovidas ? `${removidas.length} ${removidas.length === 1 ? "removida" : "removidas"} desta matéria` : `${lista.length} ${lista.length === 1 ? "questão" : "questões"} nesta matéria`}</p>
-      <ul className="divide-y divide-linha-suave">
-        {verRemovidas
-          ? removidas.map((c) => linha(c, <Botao variante="secundario" onClick={() => rodar(async () => { await mt.desfazerAjusteQuestao(db, materiaId, c.ref); await carregar(); })}>Devolver</Botao>))
-          : visiveis.map((c) => linha(c, <Botao variante="fantasma" onClick={() => rodar(async () => { await mt.ajustarQuestao(db, materiaId, c.ref, false); await carregar(); })}>Tirar</Botao>))}
-      </ul>
-      {!verRemovidas && lista.length > limite && <Botao variante="fantasma" onClick={() => setLimite(limite + 50)}>Mostrar mais</Botao>}
-    </div>
   );
 }
 

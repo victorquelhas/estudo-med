@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import * as bq from "../db/questoes";
 import type { Questao, ResumoQuestao } from "../db/questoes";
 import type { Db } from "../db/tipos";
-import { useAcao, useBanco } from "../contexto";
+import { useAcao, useBanco, useEscopo } from "../contexto";
 import * as mt from "../db/materias";
 import { Botao, Campo, Erro } from "./ui";
 import { BuscaTema } from "../pages/Importar";
@@ -12,8 +12,15 @@ import { BuscaTema } from "../pages/Importar";
  * o usuário estuda por questões (tema, área, matéria); nos simulados todas continuam valendo.
  * Clicar no texto abre a questão para corrigir, tirar do tema ou pôr em outro.
  */
-export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0 }: { banco: Db; especialidade: string; topico: string; recuo?: number }) {
+export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalhado = false, ehAlvo = null }: {
+  banco: Db; especialidade: string; topico: string; recuo?: number;
+  /** Mostra banca, ano e palavras-chave de cada questão (modo semestre). */
+  detalhado?: boolean;
+  /** Se vier, esconde as questões cuja banca não é alvo nem irmã. */
+  ehAlvo?: ((banca: string | null) => boolean) | null;
+}) {
   const db = useBanco();
+  const escopo = useEscopo();
   const [lista, setLista] = useState<ResumoQuestao[] | null>(null);
   const [fora, setFora] = useState<Set<string>>(new Set());
   const [aberta, setAberta] = useState<number | null>(null);
@@ -21,13 +28,16 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0 }: { ba
   const caminho = `${especialidade} › ${topico}`.normalize("NFC");
   const carregar = useCallback(async () => {
     setLista(await bq.questoesDoTema(banco, especialidade, topico));
-    const f = await mt.foraDoEstudo(db);
+    const f = await mt.foraDoEstudo(db, escopo);
     setFora(new Set([...f].filter((k) => k.startsWith(`${caminho}|`)).map((k) => k.slice(caminho.length + 1))));
-  }, [banco, db, especialidade, topico, caminho]);
+  }, [banco, db, especialidade, topico, caminho, escopo]);
   useEffect(() => { void carregar(); }, [carregar]);
   if (!lista) return <p className="py-2 text-xs text-apagado" style={{ paddingLeft: recuo }}>Carregando questões…</p>;
   const noEstudo = lista.filter((q) => !fora.has(q.ref)).length;
-  const marcar = async (refs: string[], incluir: boolean) => { await mt.definirNoEstudo(db, caminho, refs, incluir); await carregar(); };
+  const marcar = async (refs: string[], incluir: boolean) => { await mt.definirNoEstudo(db, caminho, refs, incluir, escopo); await carregar(); };
+  const visiveis = ehAlvo ? lista.filter((q) => ehAlvo(q.banca)) : lista;
+  const ocultas = lista.filter((q) => !visiveis.includes(q));
+  const ocultasNoEstudo = ocultas.filter((q) => !fora.has(q.ref));
   return (
     <div className="my-1 rounded-lg border border-linha-suave bg-fundo/50 p-2" style={{ marginLeft: recuo }}>
       <div className="mb-1 flex items-center justify-between gap-2 px-1">
@@ -37,27 +47,52 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0 }: { ba
           {noEstudo > 0 && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(lista.map((q) => q.ref), false)}>Desmarcar todas</Botao>}
         </span>
       </div>
-      <p className="mb-1 px-1 text-xs text-apagado">Desmarcadas não aparecem quando você estuda este tema por questões. Nos simulados, todas valem.</p>
+      <p className="mb-1 px-1 text-xs text-apagado">{escopo
+        ? "Desmarcadas não aparecem nas listas nem nos simulados deste semestre."
+        : "Desmarcadas não aparecem quando você estuda este tema por questões. Nos simulados, todas valem."}</p>
+      {ehAlvo && ocultas.length > 0 && (
+        <div className="mb-1 flex items-center justify-between gap-2 rounded-md bg-realce/60 px-2 py-1 text-xs text-tinta-2">
+          <span>{ocultas.length} {ocultas.length === 1 ? "questão oculta" : "questões ocultas"} (de outras bancas ou sem banca){ocultasNoEstudo.length ? `, ${ocultasNoEstudo.length} ainda no estudo` : ""}.</span>
+          {ocultasNoEstudo.length > 0 && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(ocultasNoEstudo.map((q) => q.ref), false)}>Tirar do estudo</Botao>}
+        </div>
+      )}
       <ul className="space-y-1">
-        {lista.slice(0, limite).map((q) => (
+        {visiveis.slice(0, limite).map((q) => (
           <li key={q.id}>
             {aberta === q.id
               ? <EditorQuestao banco={banco} id={q.id} especialidade={especialidade} topico={topico} aoFechar={async () => { setAberta(null); await carregar(); }} />
               : (
                 <div className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-superficie ${fora.has(q.ref) ? "opacity-50" : ""}`}>
                   <input type="checkbox" className="accent-tinta" title="Aparece no estudo por questões" checked={!fora.has(q.ref)} onChange={() => void marcar([q.ref], fora.has(q.ref))} />
+                  {detalhado ? (
+                    <button onClick={() => setAberta(q.id)} className="min-w-0 flex-1 py-1 text-left">
+                      <span className="flex items-center gap-2">
+                        <span className={`shrink-0 rounded px-1.5 text-xs font-semibold ${q.banca ? (ehAlvo?.(q.banca) ? "bg-tinta text-superficie" : "bg-realce") : "bg-realce text-apagado"}`}>{q.banca ?? "Sem banca"}</span>
+                        {q.ano && <span className="num shrink-0 text-xs text-apagado">{q.ano}</span>}
+                        <span className="min-w-0 flex-1 truncate text-tinta-2">{q.enunciado}</span>
+                        {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
+                        {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}
+                      </span>
+                      {q.tags.length > 0 && (
+                        <span className="mt-1 flex flex-wrap gap-1">
+                          {q.tags.map((t) => <span key={t} className="rounded-full border border-linha px-2 text-[11px] text-apagado">{t}</span>)}
+                        </span>
+                      )}
+                    </button>
+                  ) : (
                   <button onClick={() => setAberta(q.id)} className="flex min-w-0 flex-1 gap-2 py-0.5 text-left">
                     <span className="shrink-0 text-xs font-semibold">{q.banca ?? "—"}{q.ano ? ` ${q.ano}` : ""}</span>
                     <span className="min-w-0 flex-1 truncate text-tinta-2">{q.enunciado}</span>
                     {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
                     {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}
                   </button>
+                  )}
                 </div>
               )}
           </li>
         ))}
       </ul>
-      {lista.length > limite && <Botao variante="fantasma" className="mt-1" onClick={() => setLimite(limite + 50)}>Mostrar mais {Math.min(50, lista.length - limite)}</Botao>}
+      {visiveis.length > limite && <Botao variante="fantasma" className="mt-1" onClick={() => setLimite(limite + 50)}>Mostrar mais {Math.min(50, visiveis.length - limite)}</Botao>}
     </div>
   );
 }
