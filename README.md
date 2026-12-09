@@ -25,7 +25,7 @@ O plano completo está no doc "Arquitetura do app de estudo de medicina".
 
 ## Instalar no Mac (sem programar)
 
-1. Em **Actions › Gerar app para Mac e Windows**, abra a execução mais recente e baixe `Estudo-Med-mac`.
+1. Em **Actions › Gerar app para Mac e Windows**, clique em **Run workflow** (os instaladores só são gerados assim, sob pedido). Quando terminar, abra essa execução e baixe `Estudo-Med-mac`.
 2. Abra o `.dmg` e arraste o app para Aplicativos.
 3. Na primeira vez, o macOS bloqueia (o app não é assinado pela Apple). Vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 

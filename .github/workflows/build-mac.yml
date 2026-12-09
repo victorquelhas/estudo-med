@@ -1,5 +1,6 @@
-# Gera os instaladores: .dmg para Mac (Intel e Apple Silicon) e .exe para Windows, a cada push na main
-# ou manualmente em Actions > "Gerar app para Mac e Windows" > Run workflow.
+# Cada push na main só roda os testes (rápido, em Linux).
+# Os instaladores (.dmg para Mac Intel e Apple Silicon, .exe para Windows) só saem quando pedidos:
+# Actions > "Gerar app para Mac e Windows" > Run workflow.
 name: Gerar app para Mac e Windows
 
 on:
@@ -22,6 +23,7 @@ jobs:
 
   mac:
     needs: testes
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
@@ -44,6 +46,7 @@ jobs:
 
   windows:
     needs: testes
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
