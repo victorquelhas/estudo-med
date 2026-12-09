@@ -32,7 +32,10 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
   const { erro, rodar } = useAcao();
   const [baralhos, setBaralhos] = useState<Baralho[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
-  const carregar = useCallback(async () => setBaralhos(await fc.listarBaralhos(db)), [db]);
+  const carregar = useCallback(async () => {
+    await mt.garantirBaralhosDasMaterias(db);
+    setBaralhos(await fc.listarBaralhos(db));
+  }, [db]);
   useEffect(() => { void carregar(); }, [carregar]);
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set(JSON.parse(localStorage.getItem("baralhos-abertos") ?? "[]") as string[]));
   const alternar = (c: string) => setAbertos((s) => {
@@ -99,10 +102,10 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
       {baralhos.length === 0 ? (
         <div className="mt-16 text-center text-apagado">
           <p className="text-lg font-medium text-tinta-2">Nenhum baralho ainda</p>
-          <p className="mt-1 text-sm">Crie um card, importe um baralho do Anki ou ligue os cards de erros em Ajustes.</p>
+          <p className="mt-1 text-sm">Cadastre as matérias do semestre (cada uma ganha um baralho), crie um card ou importe um baralho do Anki.</p>
         </div>
       ) : (
-        <ul className="rounded-xl border border-linha bg-superficie py-1">
+        <ul className="rounded-xl border border-linha bg-superficie">
           {fc.montarArvoreBaralhos(baralhos).map((n) => (
             <LinhaBaralho key={n.caminho} no={n} nivel={0} abertos={abertos} alternar={alternar} ir={ir} exportar={exportar} aoMudar={carregar} />
           ))}
@@ -119,45 +122,80 @@ function LinhaBaralho({ no, nivel, abertos, alternar, ir, exportar, aoMudar }: {
 }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
-  const [editando, setEditando] = useState<"sub" | "mover" | null>(null);
+  const [editando, setEditando] = useState<"sub" | "mover" | "apagar" | null>(null);
+  const [menu, setMenu] = useState(false);
   const [texto, setTexto] = useState("");
   const aberto = abertos.has(no.caminho);
+  const recuo = 12 + nivel * 22;
   const salvar = () => rodar(async () => {
     if (editando === "sub") { await fc.criarSubbaralho(db, no.caminho, texto); if (!aberto) alternar(no.caminho); }
     else await fc.moverRamo(db, no.caminho, texto);
     setEditando(null); await aoMudar();
   });
+  // Um "pai" que só existe pelo nome dos filhos ainda não é baralho: cria antes de pôr o card nele.
+  const novoCard = () => rodar(async () => ir({ tipo: "novo", baralho: no.baralho?.id ?? (await fc.criarBaralho(db, no.caminho)) }));
+  const subs = no.filhos.length;
   return (
-    <li>
-      <div className="group flex items-center gap-3 py-2 pr-4 hover:bg-lateral" style={{ paddingLeft: 12 + nivel * 22 }}>
-        <button className={`w-4 text-apagado ${no.filhos.length ? "" : "invisible"}`} onClick={() => alternar(no.caminho)} aria-label={aberto ? "Fechar" : "Abrir"}>{aberto ? "▾" : "▸"}</button>
-        <button className="min-w-0 flex-1 truncate text-left" onClick={() => (no.baralho ? ir({ tipo: "baralho", id: no.baralho.id }) : alternar(no.caminho))}>
-          <span className={nivel === 0 ? "font-semibold" : "font-medium"}>{no.nome}</span>
-          <span className="ml-2 text-xs text-apagado">{no.total} {no.total === 1 ? "card" : "cards"}{no.filhos.length ? ` · ${no.filhos.length} ${no.filhos.length === 1 ? "sub-baralho" : "sub-baralhos"}` : ""}</span>
+    <li className="border-b border-linha-suave last:border-b-0">
+      <div className="flex items-center gap-2 py-2.5 pr-3 hover:bg-lateral" style={{ paddingLeft: recuo }}>
+        <button className={`w-5 shrink-0 text-apagado ${subs ? "" : "invisible"}`} onClick={() => alternar(no.caminho)} aria-label={aberto ? "Fechar" : "Abrir"}>{aberto ? "▾" : "▸"}</button>
+        <button className="min-w-0 flex-1 text-left" onClick={() => (no.baralho ? ir({ tipo: "baralho", id: no.baralho.id }) : alternar(no.caminho))}>
+          <span className={`block truncate ${nivel === 0 ? "font-semibold" : "font-medium"}`}>{no.nome}</span>
+          <span className="block truncate text-xs text-apagado">
+            {no.total} {no.total === 1 ? "card" : "cards"}{subs ? ` · ${subs} ${subs === 1 ? "sub-baralho" : "sub-baralhos"}` : ""}
+            {no.novos > 0 && <> · <span className="text-acerto">{no.novos} {no.novos === 1 ? "novo" : "novos"}</span></>}
+            {no.vencidos > 0 && <> · <span className="text-acento-texto">{no.vencidos} a revisar</span></>}
+          </span>
         </button>
-        <span className="hidden shrink-0 gap-1 group-hover:flex">
-          <Botao variante="fantasma" className="h-8 text-xs" onClick={() => { setEditando("sub"); setTexto(""); }}>+ Sub-baralho</Botao>
-          <Botao variante="fantasma" className="h-8 text-xs" onClick={() => { setEditando("mover"); setTexto(no.caminho); }}>Renomear ou mover</Botao>
-          <Botao variante="fantasma" className="h-8 text-xs" onClick={() => exportar(no.ids, no.caminho)}>.apkg</Botao>
-          <BotaoApagar aviso={no.filhos.length ? "Apaga os sub-baralhos e todos os cards" : "Apaga todos os cards"} aoConfirmar={() => rodar(async () => { await fc.apagarRamo(db, no.caminho); await aoMudar(); })} />
+        <button onClick={novoCard} title={`Adicionar card em ${no.nome}`}
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-acerto/40 bg-acerto/15 px-3 text-xs font-semibold text-acerto hover:bg-acerto hover:text-white">
+          <span className="text-sm leading-none">+</span> Card
+        </button>
+        <button onClick={() => { setEditando("sub"); setTexto(""); }} title={`Criar sub-baralho dentro de ${no.nome}`}
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-linha px-3 text-xs font-medium text-tinta-2 hover:bg-realce">
+          <span className="text-sm leading-none">+</span> Sub-baralho
+        </button>
+        <button onClick={() => setEditando(editando === "apagar" ? null : "apagar")} title={`Apagar ${no.nome}`} aria-label={`Apagar ${no.nome}`}
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-apagado hover:bg-acento/15 hover:text-acento-texto">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+        </button>
+        <span className="relative shrink-0">
+          <button onClick={() => setMenu((m) => !m)} aria-label="Mais opções" title="Mais opções"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-apagado hover:bg-realce">⋯</button>
+          {menu && (
+            <>
+              <span className="fixed inset-0 z-10" onClick={() => setMenu(false)} />
+              <span className="absolute right-0 z-20 mt-1 flex w-48 flex-col rounded-xl border border-linha bg-superficie py-1 text-sm shadow-lg">
+                <button className="px-3 py-2 text-left hover:bg-lateral" onClick={() => { setMenu(false); setEditando("mover"); setTexto(no.caminho); }}>Renomear ou mover</button>
+                <button className="px-3 py-2 text-left hover:bg-lateral" onClick={() => { setMenu(false); exportar(no.ids, no.caminho); }}>Exportar para o Anki (.apkg)</button>
+              </span>
+            </>
+          )}
         </span>
-        <span className="num w-20 text-right text-sm"><span className="text-acerto">{no.novos}</span> {no.novos === 1 ? "novo" : "novos"}</span>
-        <span className="num w-24 text-right text-sm"><span className="text-acento-texto">{no.vencidos}</span> a revisar</span>
-        <Botao disabled={!no.vencidos && !no.novos} onClick={() => ir({ tipo: "revisar", baralho: no.ids, nome: no.caminho.split("::").join(" › ") })}>Estudar</Botao>
+        <Botao className="ml-1 h-8 text-xs" disabled={!no.vencidos && !no.novos} onClick={() => ir({ tipo: "revisar", baralho: no.ids, nome: no.caminho.split("::").join(" › ") })}>Estudar</Botao>
       </div>
-      {editando && (
-        <div className="flex gap-2 py-1.5 pr-4" style={{ paddingLeft: 40 + nivel * 22 }}>
+      {editando === "apagar" && (
+        <div className="mx-3 mb-2 flex items-center gap-3 rounded-lg bg-acento/10 px-3 py-2 text-sm" style={{ marginLeft: recuo + 28 }}>
+          <span className="flex-1 text-acento-texto">
+            Apagar <b>{no.nome}</b>{subs ? ` e ${subs === 1 ? "o sub-baralho" : `os ${subs} sub-baralhos`}` : ""}, com {no.total} {no.total === 1 ? "card" : "cards"}? Não dá para desfazer.
+          </span>
+          <Botao variante="perigo" className="h-8 text-xs" onClick={() => rodar(async () => { await fc.apagarRamo(db, no.caminho); setEditando(null); await aoMudar(); })}>Apagar</Botao>
+          <Botao variante="fantasma" className="h-8 text-xs" onClick={() => setEditando(null)}>Cancelar</Botao>
+        </div>
+      )}
+      {(editando === "sub" || editando === "mover") && (
+        <div className="flex gap-2 pb-2 pr-3" style={{ paddingLeft: recuo + 28 }}>
           <Campo autoFocus className="flex-1" value={texto} onChange={(e) => setTexto(e.target.value)}
-            placeholder={editando === "sub" ? `Novo sub-baralho em ${no.nome}` : "Caminho completo, ex.: Medicina::Cardiologia"}
+            placeholder={editando === "sub" ? `Nome do sub-baralho dentro de ${no.nome}` : "Caminho completo, ex.: Medicina::Cardiologia"}
             onKeyDown={(e) => { if (e.key === "Enter" && texto.trim()) void salvar(); if (e.key === "Escape") setEditando(null); }} />
           <Botao disabled={!texto.trim()} onClick={salvar}>{editando === "sub" ? "Criar" : "Salvar"}</Botao>
           <Botao variante="fantasma" onClick={() => setEditando(null)}>Cancelar</Botao>
         </div>
       )}
-      {editando === "mover" && <p className="pb-1 text-xs text-apagado" style={{ paddingLeft: 40 + nivel * 22 }}>Para mover, mude o começo do caminho (ex.: "Clínica::{no.nome}"). Os sub-baralhos vão junto.</p>}
+      {editando === "mover" && <p className="pb-2 text-xs text-apagado" style={{ paddingLeft: recuo + 28 }}>Para mover, mude o começo do caminho (ex.: "Clínica::{no.nome}"). Os sub-baralhos vão junto.</p>}
       <Erro mensagem={erro} />
-      {aberto && no.filhos.length > 0 && (
-        <ul>{no.filhos.map((f) => <LinhaBaralho key={f.caminho} no={f} nivel={nivel + 1} abertos={abertos} alternar={alternar} ir={ir} exportar={exportar} aoMudar={aoMudar} />)}</ul>
+      {aberto && subs > 0 && (
+        <ul className="border-t border-linha-suave">{no.filhos.map((f) => <LinhaBaralho key={f.caminho} no={f} nivel={nivel + 1} abertos={abertos} alternar={alternar} ir={ir} exportar={exportar} aoMudar={aoMudar} />)}</ul>
       )}
     </li>
   );

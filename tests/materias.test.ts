@@ -124,3 +124,20 @@ describe("escolha de questões por semestre", () => {
     expect((await mt.foraDoEstudo(db, s1)).size).toBe(0);
   });
 });
+
+describe("baralho de cada matéria", () => {
+  it("cria um baralho por matéria do semestre, uma vez só, e os cards dele contam para a matéria", async () => {
+    const { db, m } = await preparar();
+    expect(await mt.garantirBaralhosDasMaterias(db)).toBe(1);
+    const b = (await f.listarBaralhos(db)).find((x) => x.nome === "2027.1::Cardiologia")!;
+    expect(b).toBeTruthy();
+    expect(await mt.garantirBaralhosDasMaterias(db)).toBe(0);
+    // Sub-baralho criado pelo usuário: os cards dele também entram na revisão da matéria.
+    const sub = await f.criarSubbaralho(db, "2027.1::Cardiologia", "Arritmias");
+    await f.criarCards(db, sub, { frente: "FA: anticoagular?", verso: "CHA2DS2-VASc" });
+    expect((await mt.cardsDaMateria(db, m)).map((c) => c.frente)).toContain("FA: anticoagular?");
+    // Apagado pelo usuário: não volta sozinho.
+    await f.apagarRamo(db, "2027.1::Cardiologia");
+    expect(await mt.garantirBaralhosDasMaterias(db)).toBe(0);
+  });
+});

@@ -1,7 +1,8 @@
 import type { Db } from "./tipos";
 import type { Card } from "./flashcards";
+import { baralhosDoRamo, criarBaralho } from "./flashcards";
 import { listarCandidatas, especialidadeNoApp, refDaQuestao } from "./questoes";
-import { listarTopicosDaMateria, normalizar } from "./repo";
+import { listarMaterias, listarTopicosDaMateria, normalizar, obterSemestreAtual } from "./repo";
 import type { Candidata } from "../simulado/planejar";
 
 export type Cand = Candidata & { ref: string };
@@ -82,9 +83,12 @@ export async function cardsDaMateria(db: Db, materiaId: number): Promise<Card[]>
   const temas = await temasDaMateria(db, materiaId);
   const { fora, dentro } = await ajustes(db, "materia_cards", "card_guid", materiaId);
   const ids = temas.map((t) => t.id);
+  // Também os cards do baralho da matéria (e dos sub-baralhos dele).
+  const ramo = await baralhosDaMateria(db, materiaId);
   const cards = await db.select<Card>(
-    `SELECT * FROM cards WHERE topico_id IN (${ids.map(() => "?").join(",") || "NULL"}) OR guid IN (${[...dentro].map(() => "?").join(",") || "NULL"}) ORDER BY id`,
-    [...ids, ...dentro],
+    `SELECT * FROM cards WHERE topico_id IN (${ids.map(() => "?").join(",") || "NULL"}) OR guid IN (${[...dentro].map(() => "?").join(",") || "NULL"})
+       OR baralho_id IN (${ramo.map(() => "?").join(",") || "NULL"}) ORDER BY id`,
+    [...ids, ...dentro, ...ramo],
   );
   return cards.filter((c) => !fora.has(c.guid));
 }
@@ -181,4 +185,37 @@ export async function cardsDasMaterias(db: Db, materiaIds: number[]): Promise<Ca
   const vistos = new Map<number, Card>();
   for (const id of materiaIds) for (const c of await cardsDaMateria(db, id)) vistos.set(c.id, c);
   return [...vistos.values()];
+}
+
+// ---------- Baralho de cada matéria ----------
+
+async function mapaBaralhos(db: Db): Promise<Record<string, number>> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'baralhos_materias'");
+  return c ? (JSON.parse(c.valor) as Record<string, number>) : {};
+}
+
+/** Ids do baralho da matéria e dos sub-baralhos dele (vazio se ainda não houver). */
+export async function baralhosDaMateria(db: Db, materiaId: number): Promise<number[]> {
+  const id = (await mapaBaralhos(db))[materiaId];
+  if (!id) return [];
+  const [b] = await db.select<{ nome: string }>("SELECT nome FROM baralhos WHERE id = ?", [id]);
+  return b ? (await baralhosDoRamo(db, b.nome)).map((x) => x.id) : [];
+}
+
+/**
+ * Cria, para cada matéria do semestre atual, um baralho "Semestre::Matéria" (só uma vez: se o
+ * usuário renomear, mover ou apagar, o app não recria). Devolve quantos criou.
+ */
+export async function garantirBaralhosDasMaterias(db: Db): Promise<number> {
+  const s = await obterSemestreAtual(db);
+  if (!s) return 0;
+  const mapa = await mapaBaralhos(db);
+  let criados = 0;
+  for (const m of await listarMaterias(db, s.id)) {
+    if (m.id in mapa) continue;
+    mapa[m.id] = await criarBaralho(db, `${s.nome.replace(/::/g, " ")}::${m.nome.replace(/::/g, " ")}`);
+    criados++;
+  }
+  if (criados) await db.execute("INSERT INTO config (chave, valor) VALUES ('baralhos_materias', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor", [JSON.stringify(mapa)]);
+  return criados;
 }
