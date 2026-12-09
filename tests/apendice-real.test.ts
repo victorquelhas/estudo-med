@@ -8,7 +8,7 @@ import * as bq from "../src/db/questoes";
 import type { Db } from "../src/db/tipos";
 
 const BANCO = process.env.BANCO_ANTIGO ?? "/tmp/banco-antigo.sqlite";
-const APENDICE = process.env.APENDICE ?? "/mnt/project-files/banco-questoes/apendices/ineditas-ia-2026-12-09.sqlite";
+const APENDICE = process.env.APENDICE ?? "/mnt/project-files/banco-questoes/apendices/ineditas-ia-2026-12-09-v2.sqlite";
 
 describe.skipIf(!existsSync(BANCO) || !existsSync(APENDICE))("apêndice real num banco antigo", () => {
   it("soma as 100 inéditas", async () => {

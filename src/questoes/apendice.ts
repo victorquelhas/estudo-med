@@ -100,6 +100,16 @@ async function idDoTopico(banco: Db, materia: string, topico: string): Promise<n
   return id;
 }
 
+/** Liga a inédita às questões reais de origem: pelo código; sem código (questão da web), pelo id. */
+async function ligarSementes(banco: Db, id: number, sementes: QuestaoApendice["sementes"]) {
+  for (const s of sementes) {
+    const [alvo] = s.codigo
+      ? await banco.select<{ id: number }>("SELECT id FROM questoes WHERE codigo_ext = ?", [s.codigo])
+      : s.id ? await banco.select<{ id: number }>("SELECT id FROM questoes WHERE id = ?", [s.id]) : [];
+    if (alvo && alvo.id !== id) await banco.execute("INSERT OR IGNORE INTO questao_sementes (questao_id, semente_id) VALUES (?, ?)", [id, alvo.id]);
+  }
+}
+
 const CONFIANCAS = new Set(["arquivo", "tag", "manual", "claude", "similaridade", "automatica"]);
 const AUTORES = new Set(["usuario", "claude", "web"]);
 
@@ -116,7 +126,15 @@ export async function aplicarApendice(banco: Db, a: Apendice): Promise<{ novas: 
   let novas = 0, jaExistiam = 0;
   for (const [n, q] of a.questoes.entries()) {
     const [mesmo] = await banco.select<{ id: number }>("SELECT id FROM questoes WHERE codigo_ext = ?", [q.codigo]);
-    if (mesmo || await acharDuplicada(banco, { enunciado: q.enunciado, codigoExt: q.codigo })) { jaExistiam++; continue; }
+    if (mesmo) {
+      // Versão nova do mesmo apêndice: atualiza as sementes (o resto da questão fica como está).
+      if (q.sementes.length) {
+        await banco.execute("DELETE FROM questao_sementes WHERE questao_id = ?", [mesmo.id]);
+        await ligarSementes(banco, mesmo.id, q.sementes);
+      }
+      jaExistiam++; continue;
+    }
+    if (await acharDuplicada(banco, { enunciado: q.enunciado, codigoExt: q.codigo })) { jaExistiam++; continue; }
     await banco.execute(
       "INSERT INTO questoes (codigo_ext, enunciado, tipo, gabarito, banca, ano, area, tem_imagem, origem, revisada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       [q.codigo, q.enunciado, q.tipo, q.gabarito, q.banca, q.ano, q.area, q.imagens.length ? 1 : q.temImagem, q.origem, q.revisada],
@@ -128,12 +146,7 @@ export async function aplicarApendice(banco: Db, a: Apendice): Promise<{ novas: 
         [id, await idDoTopico(banco, t.materia, t.topico), CONFIANCAS.has(t.confianca) ? t.confianca : "manual"]);
     }
     for (const c of q.comentarios) await banco.execute("INSERT INTO comentarios (questao_id, autor, texto) VALUES (?, ?, ?)", [id, AUTORES.has(c.autor) ? c.autor : "web", c.texto]);
-    for (const s of q.sementes) {
-      const [alvo] = s.codigo
-        ? await banco.select<{ id: number }>("SELECT id FROM questoes WHERE codigo_ext = ?", [s.codigo])
-        : s.id ? await banco.select<{ id: number }>("SELECT id FROM questoes WHERE id = ?", [s.id]) : [];
-      if (alvo) await banco.execute("INSERT OR IGNORE INTO questao_sementes (questao_id, semente_id) VALUES (?, ?)", [id, alvo.id]);
-    }
+    await ligarSementes(banco, id, q.sementes);
     for (const v of q.verificacoes) await banco.execute("INSERT INTO verificacoes (questao_id, metodo, resposta, concordou, confianca, observacao) VALUES (?, ?, ?, ?, ?, ?)", [id, v.metodo, v.resposta, v.concordou, v.confianca, v.observacao]);
     if (colsImg.has("dados")) {
       for (const [k, img] of q.imagens.entries()) {
