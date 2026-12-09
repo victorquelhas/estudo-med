@@ -1,7 +1,8 @@
+import { imagensDoHtml } from "../src/flashcards/html";
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import initSqlJs from "sql.js";
-import { lerApkg } from "../src/anki/importar";
+import { midiasDoApkg, lerApkg } from "../src/anki/importar";
 import { exportarApkg } from "../src/anki/exportar";
 import * as f from "../src/db/flashcards";
 import { bancoDeTeste } from "./banco-teste";
@@ -40,5 +41,15 @@ describe("Anki", () => {
     expect(notas).toHaveLength(2);
     expect(notas.map((n) => n.lacuna)).toEqual([false, true]);
     expect(notas[0]).toMatchObject({ frente: "Droga da eclâmpsia?", verso: "Sulfato de magnésio", baralho: "Obstetrícia", tags: "go" });
+  });
+
+  it("leva e traz as imagens dos cards no .apkg", async () => {
+    const db = bancoDeTeste();
+    const b = await f.criarBaralho(db, "Imagens");
+    await f.criarCards(db, b, { frente: 'Qual o ritmo? <img src="ecg 1.png">', verso: "FA" });
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 7]);
+    const apkg = await exportarApkg(SQL, [{ nome: "Imagens", cards: await f.listarCards(db, b) }], new Date(), [{ nome: "ecg 1.png", bytes: png }]);
+    expect(midiasDoApkg(apkg)).toEqual([{ nome: "ecg 1.png", bytes: png }]);
+    expect(imagensDoHtml(lerApkg(SQL, apkg)[0].frente)).toEqual(["ecg 1.png"]);
   });
 });

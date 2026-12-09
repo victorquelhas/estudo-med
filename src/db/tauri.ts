@@ -53,3 +53,10 @@ export const guardarMaterialBytes = (nome: string, dados: Uint8Array) =>
   invoke<[string, number]>("guardar_material_bytes", dados, { headers: { nome: encodeURIComponent(nome) } });
 /** Figura de questão guardada em imagens/ ao lado do banco de questões. */
 export const lerImagemBanco = async (caminho: string) => new Uint8Array(await invoke<ArrayBuffer>("ler_imagem_banco", { caminho }));
+/** Imagens dos flashcards (pasta de mídia do app, como a collection.media do Anki). */
+export const guardarMidia = (nome: string, dados: Uint8Array) =>
+  invoke<string>("guardar_midia", dados, { headers: { nome: encodeURIComponent(nome) } });
+export const lerMidia = async (nome: string) => new Uint8Array(await invoke<ArrayBuffer>("ler_midia", { nome }));
+export const baixarImagem = async (url: string) => new Uint8Array(await invoke<ArrayBuffer>("baixar_imagem", { url }));
+/** Imagem copiada no sistema (PNG), ou vazio se não houver. */
+export const imagemCopiada = async () => new Uint8Array(await invoke<ArrayBuffer>("imagem_copiada"));

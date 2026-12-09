@@ -182,6 +182,58 @@ fn guardar_material_bytes(app: tauri::AppHandle, request: tauri::ipc::Request) -
     Ok((final_, dados.len() as u64))
 }
 
+fn pasta_midia(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("midia");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+
+/// Guarda uma imagem de flashcard (corpo cru, nome no cabeçalho "nome"). Mesmo nome = mesmo arquivo, como no Anki.
+#[tauri::command]
+fn guardar_midia(app: tauri::AppHandle, request: tauri::ipc::Request) -> Result<String, String> {
+    let tauri::ipc::InvokeBody::Raw(dados) = request.body() else { return Err("Envio inválido.".into()) };
+    let nome_cod = request.headers().get("nome").and_then(|v| v.to_str().ok()).ok_or("Falta o nome do arquivo.")?;
+    let nome = nome_seguro(&percent_decode(nome_cod))?;
+    fs::write(pasta_midia(&app)?.join(&nome), dados).map_err(|e| format!("Não consegui gravar a imagem: {e}"))?;
+    Ok(nome)
+}
+
+/// Lê uma imagem de flashcard.
+#[tauri::command]
+fn ler_midia(app: tauri::AppHandle, nome: String) -> Result<tauri::ipc::Response, String> {
+    let caminho = pasta_midia(&app)?.join(nome_seguro(&nome)?);
+    fs::read(caminho).map(tauri::ipc::Response::new).map_err(|e| format!("Imagem não encontrada: {e}"))
+}
+
+/// Baixa uma imagem da internet (quando se cola só o endereço da imagem, por exemplo do Google).
+#[tauri::command]
+fn baixar_imagem(url: String) -> Result<tauri::ipc::Response, String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) { return Err("Endereço inválido.".into()); }
+    let saida = std::process::Command::new("curl")
+        .args(["-sSfL", "--max-time", "20", "--max-filesize", "20000000", "-A", "Mozilla/5.0", "--", &url])
+        .output()
+        .map_err(|e| format!("Não consegui baixar: {e}"))?;
+    if !saida.status.success() || saida.stdout.is_empty() { return Err("Não consegui baixar a imagem.".into()); }
+    Ok(tauri::ipc::Response::new(saida.stdout))
+}
+
+/// Imagem da área de transferência do sistema, em PNG (quando o colar do navegador vem sem a imagem).
+/// Devolve vazio se não houver imagem copiada.
+#[tauri::command]
+fn imagem_copiada() -> Result<tauri::ipc::Response, String> {
+    let mut cb = arboard::Clipboard::new().map_err(|e| e.to_string())?;
+    let Ok(img) = cb.get_image() else { return Ok(tauri::ipc::Response::new(Vec::new())) };
+    let mut saida = Vec::new();
+    {
+        let mut enc = png::Encoder::new(&mut saida, img.width as u32, img.height as u32);
+        enc.set_color(png::ColorType::Rgba);
+        enc.set_depth(png::BitDepth::Eight);
+        let mut w = enc.write_header().map_err(|e| e.to_string())?;
+        w.write_image_data(&img.bytes).map_err(|e| e.to_string())?;
+    }
+    Ok(tauri::ipc::Response::new(saida))
+}
+
 fn percent_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
@@ -249,7 +301,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes, ler_imagem_banco])
+        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

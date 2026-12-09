@@ -14,7 +14,7 @@ async function checksum(texto: string): Promise<number> {
  * Gera um .apkg com os baralhos dados. Cards de lacuna da mesma nota (mesmo guid) viram uma nota de lacuna.
  * Os cards entram como novos no Anki (o agendamento do FSRS daqui não é levado).
  */
-export async function exportarApkg(SQL: SqlJsStatic, baralhos: { nome: string; cards: Card[] }[], agora = new Date()): Promise<Uint8Array> {
+export async function exportarApkg(SQL: SqlJsStatic, baralhos: { nome: string; cards: Card[] }[], agora = new Date(), midias: { nome: string; bytes: Uint8Array }[] = []): Promise<Uint8Array> {
   const db = new SQL.Database();
   db.run(ESQUEMA_ANKI2);
   const ms = agora.getTime(), seg = Math.floor(ms / 1000);
@@ -46,5 +46,10 @@ export async function exportarApkg(SQL: SqlJsStatic, baralhos: { nome: string; c
     [seg, ms, ms, JSON.stringify(conf), JSON.stringify(modelos(seg, idBasico, idLacuna)), JSON.stringify(decks), JSON.stringify(opcoesDeBaralho(seg)), "{}"]);
   const colecao = db.export();
   db.close();
-  return zipSync({ "collection.anki2": colecao, media: strToU8("{}") });
+  // Mídia: arquivos "0", "1", ... e o índice "media" com o nome de cada um (formato que todo Anki lê).
+  const arquivos: Record<string, Uint8Array> = { "collection.anki2": colecao };
+  const indice: Record<string, string> = {};
+  midias.forEach((m, i) => { arquivos[String(i)] = m.bytes; indice[String(i)] = m.nome; });
+  arquivos.media = strToU8(JSON.stringify(indice));
+  return zipSync(arquivos);
 }

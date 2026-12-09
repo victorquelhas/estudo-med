@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import * as fc from "../db/flashcards";
 import type { Baralho, Card, NoBaralho, Nota } from "../db/flashcards";
@@ -6,12 +6,13 @@ import * as repo from "../db/repo";
 import * as mt from "../db/materias";
 import { useAcao, useBanco } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
-import { carregarSqlJs, salvarArquivo } from "../db/tauri";
-import { lerApkg } from "../anki/importar";
+import { carregarSqlJs, guardarMidia, imagemCopiada, lerMidia, salvarArquivo } from "../db/tauri";
+import { lerApkg, midiasDoApkg } from "../anki/importar";
 import { exportarApkg } from "../anki/exportar";
 import { frenteDaLacuna, numerosDasLacunas, versoDaLacuna } from "../flashcards/lacuna";
-import { htmlSeguro, textoPuro } from "../flashcards/html";
+import { htmlSeguro, imagensDoHtml, textoPuro } from "../flashcards/html";
 import { readFile } from "../importar/arquivo";
+import { guardarImagem, imagemDoHtmlColado, urlDaMidia } from "../flashcards/midia";
 
 /** Baralhos do Anki usam "::" para subbaralhos; na tela, "Medicina › Cardio". */
 const nomeDoBaralho = (n: string) => n.split("::").map((p) => p.trim()).join(" › ");
@@ -45,9 +46,14 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
   const importarAnki = () => rodar(async () => {
     const caminho = await open({ multiple: false, filters: [{ name: "Baralho do Anki", extensions: ["apkg", "colpkg"] }] });
     if (!caminho) return;
-    const notas = lerApkg(await carregarSqlJs(), await readFile(caminho));
+    const bytes = await readFile(caminho);
+    const notas = lerApkg(await carregarSqlJs(), bytes);
+    // Imagens do baralho vão para a pasta de mídia, com o mesmo nome que os cards usam.
+    const usadas = new Set(notas.flatMap((n) => [...imagensDoHtml(n.frente), ...imagensDoHtml(n.verso)]));
+    let imagens = 0;
+    for (const m of midiasDoApkg(bytes)) if (usadas.has(m.nome)) { await guardarMidia(m.nome, m.bytes); imagens++; }
     const r = await fc.importarNotasAnki(db, notas);
-    setAviso(`${r.notas} notas (${r.cards} cards) importadas${r.puladas ? `, ${r.puladas} já existiam` : ""}. Baralhos: ${r.baralhos.join(", ") || "—"}. Imagens e áudio ainda não são mostrados.`);
+    setAviso(`${r.notas} notas (${r.cards} cards) importadas${r.puladas ? `, ${r.puladas} já existiam` : ""}${imagens ? `, com ${imagens} ${imagens === 1 ? "imagem" : "imagens"}` : ""}. Baralhos: ${r.baralhos.join(", ") || "—"}. Áudio ainda não toca no app.`);
     await carregar();
   });
 
@@ -57,7 +63,10 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
     const destino = /\.apkg$/i.test(escolhido) ? escolhido : `${escolhido}.apkg`;
     const lista = [];
     for (const id of ids) lista.push({ nome: baralhos.find((b) => b.id === id)!.nome, cards: await fc.listarCards(db, id) });
-    await salvarArquivo(destino, await exportarApkg(await carregarSqlJs(), lista));
+    const nomes = new Set(lista.flatMap((b) => b.cards.flatMap((c) => [...imagensDoHtml(c.frente), ...imagensDoHtml(c.verso)])));
+    const midias = [];
+    for (const nome of nomes) { try { midias.push({ nome, bytes: await lerMidia(nome) }); } catch { /* imagem sumiu da pasta: o card vai sem ela */ } }
+    await salvarArquivo(destino, await exportarApkg(await carregarSqlJs(), lista, new Date(), midias));
     setAviso(`Exportado para ${destino}. No Anki: Arquivo › Importar.`);
   });
 
@@ -215,8 +224,8 @@ function Revisao({ baralho, nome, materia, aoSair }: { baralho: number | number[
         <Botao variante="fantasma" disabled={!feitos} onClick={async () => { await fc.desfazerUltima(db); setFeitos((x) => Math.max(0, x - 1)); await recarregar(); }}>Desfazer</Botao>
       </div>
       <article className="min-h-64 rounded-xl border border-linha bg-superficie p-8 text-lg leading-relaxed [&_.lacuna]:text-acento-texto [&_hr]:my-3 [&_hr]:border-linha">
-        <div dangerouslySetInnerHTML={{ __html: htmlSeguro(l.frente) }} />
-        {virado && <><hr className="my-5 border-linha" /><div dangerouslySetInnerHTML={{ __html: htmlSeguro(l.verso) }} /></>}
+        <HtmlCard html={l.frente} />
+        {virado && <><hr className="my-5 border-linha" /><HtmlCard html={l.verso} /></>}
       </article>
       <div className="mt-5 flex justify-center gap-3">
         {!virado ? <Botao className="w-56" onClick={() => setVirado(true)}>Mostrar resposta <span className="opacity-60">(espaço)</span></Botao> : (
@@ -292,9 +301,95 @@ function DetalheBaralho({ id, aoVoltar, aoNovo, aoEstudar }: { id: number; aoVol
   );
 }
 
+/** HTML do card (já limpo), com as imagens da pasta de mídia carregadas. */
+function HtmlCard({ html, className = "" }: { html: string; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const limpo = htmlSeguro(html);
+  useEffect(() => {
+    let vivo = true;
+    for (const img of ref.current?.querySelectorAll<HTMLImageElement>("img[data-midia]") ?? []) {
+      img.alt = "Imagem do card";
+      void urlDaMidia(img.dataset.midia!).then((u) => { if (vivo && u) img.src = u; else if (vivo) img.replaceWith(document.createTextNode("[imagem não encontrada]")); });
+    }
+    return () => { vivo = false; };
+  }, [limpo]);
+  return <div ref={ref} className={`card-html ${className}`} dangerouslySetInnerHTML={{ __html: limpo }} />;
+}
+
+const TIPO_POR_EXT: Record<string, string> = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp" };
+
+/**
+ * Campo de frente ou verso. Aceita imagens: botão Imagem, colar (Cmd+V) uma imagem copiada,
+ * inclusive do Google (bytes ou só o endereço da imagem), ou arrastar um arquivo.
+ */
 function AreaTexto({ valor, aoMudar, placeholder, linhas = 3 }: { valor: string; aoMudar: (v: string) => void; placeholder: string; linhas?: number }) {
-  return <textarea value={valor} onChange={(e) => aoMudar(e.target.value)} rows={linhas} placeholder={placeholder}
-    className="w-full rounded-lg border border-borda-campo bg-superficie p-3 text-sm outline-none focus:border-tinta" />;
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const inserir = (tags: string) => {
+    const el = ref.current;
+    const ini = el?.selectionStart ?? valor.length, fim = el?.selectionEnd ?? ini;
+    aoMudar(valor.slice(0, ini) + tags + valor.slice(fim));
+  };
+  const comImagens = async (fn: () => Promise<string[]>) => {
+    setOcupado(true); setErro(null);
+    try { const tags = await fn(); if (tags.length) inserir(tags.join("")); }
+    catch (e) { setErro(`Não deu para usar a imagem: ${e instanceof Error ? e.message : String(e)}`); }
+    finally { setOcupado(false); }
+  };
+  const deArquivos = (fs: File[]) => comImagens(async () => {
+    const tags = [];
+    for (const f of fs) tags.push(await guardarImagem(new Uint8Array(await f.arrayBuffer()), f.type || "image/png"));
+    return tags;
+  });
+  const colar = (e: React.ClipboardEvent) => {
+    const imgs = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+    if (imgs.length) { e.preventDefault(); void deArquivos(imgs); return; }
+    const html = e.clipboardData.getData("text/html");
+    const texto = e.clipboardData.getData("text/plain").trim();
+    const soEndereco = /^https?:\/\/\S+\.(png|jpe?g|gif|webp)(\?\S*)?$/i.test(texto);
+    // Só troca o colar normal quando o que veio é uma imagem (sem texto junto) ou o endereço de uma imagem.
+    // O colar veio sem nada que o navegador entenda (acontece com imagem copiada em alguns apps): pede ao sistema.
+    if (!e.clipboardData.types.length || (!texto && !html)) {
+      e.preventDefault();
+      void comImagens(async () => {
+        const b = await imagemCopiada();
+        return b.length ? [await guardarImagem(b, "image/png")] : [];
+      });
+      return;
+    }
+    if ((/<img/i.test(html) && (!texto || soEndereco)) || soEndereco) {
+      e.preventDefault();
+      void comImagens(async () => {
+        const img = await imagemDoHtmlColado(/<img/i.test(html) ? html : `<img src="${texto}">`);
+        return img ? [await guardarImagem(img.bytes, img.mime)] : [];
+      });
+    }
+  };
+  const escolher = () => comImagens(async () => {
+    const r = await open({ multiple: true, filters: [{ name: "Imagens", extensions: Object.keys(TIPO_POR_EXT) }] });
+    const caminhos = r ? (Array.isArray(r) ? r : [r]) : [];
+    const tags = [];
+    for (const c of caminhos) tags.push(await guardarImagem(await readFile(c), TIPO_POR_EXT[c.split(".").pop()!.toLowerCase()] ?? "image/png"));
+    return tags;
+  });
+  return (
+    <div>
+      <div className="relative">
+        <textarea ref={ref} value={valor} onChange={(e) => aoMudar(e.target.value)} rows={linhas} placeholder={placeholder} onPaste={colar}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => { const fs = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/")); if (fs.length) { e.preventDefault(); void deArquivos(fs); } }}
+          className="w-full rounded-lg border border-borda-campo bg-superficie p-3 pb-10 text-sm outline-none focus:border-tinta" />
+        <button type="button" onClick={() => void escolher()} disabled={ocupado} title="Também dá para colar (Cmd+V) ou arrastar uma imagem"
+          className="absolute bottom-2.5 right-2.5 flex h-7 items-center gap-1.5 rounded-md border border-linha bg-superficie px-2 text-xs text-tinta-2 hover:bg-realce disabled:opacity-50">
+          <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="M21 16l-5-5-8 8" /></svg>
+          {ocupado ? "Guardando…" : "Imagem"}
+        </button>
+      </div>
+      {erro && <p className="mt-1 text-xs text-acento-texto">{erro}</p>}
+      {/<img/i.test(valor) && <HtmlCard html={valor} className="mt-2 rounded-lg border border-linha-suave bg-fundo/40 p-3 text-sm" />}
+    </div>
+  );
 }
 
 function NovoCard({ baralhoInicial, aoVoltar }: { baralhoInicial: number | null; aoVoltar: () => void }) {
@@ -332,6 +427,7 @@ function NovoCard({ baralhoInicial, aoVoltar }: { baralhoInicial: number | null;
         <AreaTexto valor={frente} aoMudar={setFrente} linhas={4} placeholder={"Frente. Para lacuna, marque o trecho: O {{c1::sulfato de magnésio}} previne convulsão."} />
         <AreaTexto valor={verso} aoMudar={setVerso} placeholder={lacunas.length ? "Extra (opcional): explicação ou fonte" : "Verso"} />
         <p className="text-xs text-apagado">
+          Para pôr imagem: botão Imagem, Cmd+V com uma imagem copiada (do Google também) ou arraste o arquivo para o campo.{" "}
           {lacunas.length ? `Card de lacuna: vira ${lacunas.length} ${lacunas.length === 1 ? "card" : "cards"} (c${lacunas.join(", c")}).` : "Card básico. Use {{c1::…}}, {{c2::…}} para lacunas; <b>negrito</b> funciona."}
         </p>
         <Erro mensagem={erro} />

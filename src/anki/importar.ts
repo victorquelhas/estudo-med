@@ -75,8 +75,49 @@ export function lerApkg(SQL: SqlJsStatic, arquivo: Uint8Array): NotaAnki[] {
   }
 }
 
-/** Notas do Anki → arquivo de mídia, se houver (o app ainda não mostra imagens). */
-export const midiasDoApkg = (arquivo: Uint8Array): Record<string, string> => {
-  const m = unzipSync(arquivo)["media"];
-  try { return m && !ehZstd(m) ? JSON.parse(strFromU8(m)) : {}; } catch { return {}; }
-};
+/** Lê o índice de mídia novo (Anki 2.1.50+): protobuf MediaEntries { repeated MediaEntry entries = 1 { string name = 1; ... } }. */
+function nomesDoProtobuf(b: Uint8Array): string[] {
+  const nomes: string[] = [];
+  let i = 0;
+  const varint = () => { let v = 0, m = 1; for (;;) { const x = b[i++]; v += (x & 0x7f) * m; if (x < 0x80) return v; m *= 128; } };
+  while (i < b.length) {
+    const chave = varint(), tipo = chave & 7;
+    if (tipo !== 2) { if (tipo === 0) varint(); else if (tipo === 5) i += 4; else if (tipo === 1) i += 8; else break; continue; }
+    const fim = i + varint();
+    let nome = "";
+    if ((chave >> 3) === 1) {
+      // Dentro de cada entrada, o campo 1 é o nome do arquivo.
+      while (i < fim) {
+        const k = varint(), t = k & 7;
+        if (t === 2) { const n = varint(); if ((k >> 3) === 1) nome = strFromU8(b.subarray(i, i + n)); i += n; }
+        else if (t === 0) varint(); else if (t === 5) i += 4; else if (t === 1) i += 8; else break;
+      }
+    }
+    nomes.push(nome);
+    i = fim;
+  }
+  return nomes;
+}
+
+/**
+ * Imagens e outros arquivos de mídia do .apkg: o índice "media" (JSON nos formatos antigos,
+ * protobuf com zstd no novo) diz o nome de cada arquivo "0", "1", ...
+ */
+export function midiasDoApkg(arquivo: Uint8Array): { nome: string; bytes: Uint8Array }[] {
+  const zip = unzipSync(arquivo);
+  const indice = zip["media"];
+  if (!indice) return [];
+  let mapa: Record<string, string> = {};
+  try {
+    if (ehZstd(indice)) nomesDoProtobuf(decompress(indice)).forEach((n, k) => { if (n) mapa[String(k)] = n; });
+    else mapa = JSON.parse(strFromU8(indice));
+  } catch { return []; }
+  const saida = [];
+  for (const [chave, nome] of Object.entries(mapa)) {
+    let bytes: Uint8Array = zip[chave];
+    if (!bytes || !nome) continue;
+    if (ehZstd(bytes)) bytes = decompress(bytes);
+    saida.push({ nome, bytes });
+  }
+  return saida;
+}

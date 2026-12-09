@@ -93,6 +93,8 @@ export default function App() {
   const [modo, setModo] = useState<Modo | null>(null);
   const [materiaAberta, setMateriaAberta] = useState<number | null>(null);
   const [revisarTudo, setRevisarTudo] = useState(false);
+  // Clicar de novo no item do menu volta a página ao começo (ex.: sair de "Novo card").
+  const [nav, setNav] = useState(0);
   const [semestre, setSemestre] = useState<{ id: number; nome: string } | null>(null);
   const entrar = useCallback((m: Modo) => {
     setModo(m); setPagina("inicio");
@@ -150,7 +152,7 @@ export default function App() {
   if (!modo) return <BancoContexto.Provider value={db}><Entrada aoEntrar={entrar} /></BancoContexto.Provider>;
 
   const limpar = () => { setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); setMaterialAberto(null); setMateriaAberta(null); setRevisarTudo(false); };
-  const ir = (p: Pagina, materia?: number) => { limpar(); setPagina(p); if (materia) setMateriaAberta(materia); };
+  const ir = (p: Pagina, materia?: number) => { limpar(); setPagina(p); setNav((n) => n + 1); if (materia) setMateriaAberta(materia); };
   const itemMenu = (m: { id: Pagina; rotulo: string }) => (
     <button key={m.id} onClick={() => ir(m.id)} aria-current={pagina === m.id ? "page" : undefined}
       className={`flex h-10 items-center gap-3 rounded-lg px-3 text-left ${pagina === m.id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce hover:text-tinta"}`}>
@@ -180,7 +182,7 @@ export default function App() {
           <div className="h-3" />
           {modo === "semestre" ? <SemestreAtual db={db} pagina={pagina} /> : <ProvasAtuais db={db} pagina={pagina} />}
         </nav>
-        <main className="flex-1 overflow-auto">
+        <main key={nav} className="flex-1 overflow-auto">
           {pagina === "inicio" && (modo === "semestre"
             ? <InicioSemestre key="s" ir={(p, m) => ir(p, m)} />
             : <InicioTreino key="t" ir={(p) => ir(p)} />)}
