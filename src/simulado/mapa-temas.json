@@ -1,0 +1,533 @@
+{
+  "_sobre": "Liga os nomes de temas dos guias de incidência (presets) aos temas do banco de questões, quando o nome não bate sozinho. Valor: lista de 'Especialidade › Tópico' do banco, ou só 'Especialidade' para a especialidade inteira.",
+  "Dislipidemia e Estratificação de Risco Cardiovascular": [
+    "Cardiologia › Doença Arterial Coronariana Estáve"
+  ],
+  "Parada Cardiorrespiratória (PCR)": [
+    "Cardiologia › Parada Cardiorrespiratória PCR"
+  ],
+  "Arritmias Cardíacas": [
+    "Cardiologia › Bradiarritmias",
+    "Cardiologia › Taquiarritmias",
+    "Cardiologia › Fibrilação e Flutter Atria",
+    "Cardiologia › Eletrocardiograma"
+  ],
+  "Aterosclerose e Doença Arterial Coronariana": [
+    "Cardiologia › Doença Arterial Coronariana Estáve",
+    "Cardiologia › IAMCSST",
+    "Cardiologia › SCASSST Síndrome Coronária Aguda sem Supra"
+  ],
+  "Hipertensão Arterial Sistêmica (HAS)": [
+    "Cardiologia › HAS Parte I",
+    "Cardiologia › HAS Parte II Tratamento",
+    "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva"
+  ],
+  "Hipertensão arterial sistêmica": [
+    "Cardiologia › HAS Parte I",
+    "Cardiologia › HAS Parte II Tratamento",
+    "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva"
+  ],
+  "Sistema circulatório": [
+    "Cardiologia › Insuficiência Cardíaca Aguda",
+    "Cardiologia › Insuficiência Cardíaca Parte 1 Classificação fisiopatologia diagnostico e exames complemantares",
+    "Cardiologia › IC Parte II Tratamento",
+    "Cardiologia › Valvopatias",
+    "Cardiologia › Doença Arterial Coronariana Estáve"
+  ],
+  "Embolia pulmonar": [
+    "Pneumologia › Pneumologia Intensiva",
+    "Pneumologia › Miscelânea Pneumologia"
+  ],
+  "Tromboembolismo Pulmonar (TEP)": [
+    "Pneumologia › Pneumologia Intensiva",
+    "Pneumologia › Miscelânea Pneumologia"
+  ],
+  "Distúrbios obstrutivos": [
+    "Pneumologia › DPOC",
+    "Pediatria › Asma"
+  ],
+  "Asma": [
+    "Pediatria › Asma",
+    "Pneumologia › Introdução à Pneumologia"
+  ],
+  "Sistema respiratório": [
+    "Pneumologia › DPOC",
+    "Pneumologia › Derrame Pleural",
+    "Pneumologia › Neoplasias Pulmonares",
+    "Pneumologia › Miscelânea Pneumologia"
+  ],
+  "Câncer de Pulmão": [
+    "Pneumologia › Neoplasias Pulmonares"
+  ],
+  "Pneumopatias Intersticiais, Hipertensão Pulmonar, Bronquiectasias e Pneumotórax": [
+    "Pneumologia › Miscelânea Pneumologia",
+    "Pneumologia › Derrame Pleural"
+  ],
+  "Terapia intensiva": [
+    "Cardiologia › Choque",
+    "Infectologia › Sepse",
+    "Pneumologia › Pneumologia Intensiva",
+    "Cardiologia › Parada Cardiorrespiratória PCR"
+  ],
+  "Glomerulopatias e tubulopatias": [
+    "Nefrologia › Doenças Glomerulares",
+    "Nefrologia › TúbuloInterstício Renal"
+  ],
+  "Glomerulopatias": [
+    "Nefrologia › Doenças Glomerulares"
+  ],
+  "Doença Renal Crônica Parte II": [
+    "Nefrologia › Doença Renal Crônica DRC Parte II"
+  ],
+  "Distúrbios Acidobásicos e Hidroeletrolíticos": [
+    "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial",
+    "Nefrologia › Distúrbios do Potássio",
+    "Nefrologia › Distúrbios do Sódio"
+  ],
+  "Infecção do Trato Urinário (ITU)": [
+    "Nefrologia › Infecções do Trato Urinário"
+  ],
+  "Infecções do trato urinário feminino": [
+    "Nefrologia › Infecções do Trato Urinário"
+  ],
+  "Artrites e diagnósticos diferenciais": [
+    "Reumatologia › Artrite Reumatoide",
+    "Reumatologia › Espondiloartrites",
+    "Reumatologia › Artrites infecciosas artropatias",
+    "Reumatologia › Outras Artropatias Inflamatórias"
+  ],
+  "Artrites Microcristalinas": [
+    "Reumatologia › Outras Artropatias Inflamatórias"
+  ],
+  "Artropatias Infecciosas": [
+    "Reumatologia › Artrites infecciosas artropatias"
+  ],
+  "Doenças Inflamatórias do Tecido Conjuntivo Parte I": [
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte I"
+  ],
+  "Doenças Inflamatórias do Tecido Conjuntivo Parte II": [
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte II"
+  ],
+  "Doenças Autoimunes do Tecido Conjuntivo": [
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte I",
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte II",
+    "Reumatologia › Miopatias Autoimunes Sistêmicas"
+  ],
+  "Síndromes Dolorosas Crônicas": [
+    "Reumatologia › Miscelânea reumato"
+  ],
+  "Dermatoses Infecciosas": [
+    "Dermatologia › Derma. infecciosas",
+    "Dermatologia › Hanseníase",
+    "Dermatologia › Leishmaniose teg"
+  ],
+  "Lesões Elementares e Histologia": [
+    "Dermatologia › Lesões Ele. e Hist"
+  ],
+  "Anatomia e Fisiologia da Pele": [
+    "Dermatologia › Lesões Ele. e Hist"
+  ],
+  "Diabetes Mellitus - Complicações Agudas": [
+    "Endocrinologia › DM Complicações Agudas"
+  ],
+  "Diabetes Mellitus - Complicações Crônicas": [
+    "Endocrinologia › DM Complicações Crônicas"
+  ],
+  "Diabetes Mellitus - Insulinoterapia e Cirurgia Metabólica": [
+    "Endocrinologia › Diabetes Mellitus Insulinoterapia e Cirurgia",
+    "Endocrinologia › Cirurgia Bariátrica e Metabólica"
+  ],
+  "Introdução ao Diabetes Mellitus": [
+    "Endocrinologia › Diabetes Mellitus Introdução"
+  ],
+  "Diabetes": [
+    "Endocrinologia › Diabetes Mellitus Introdução",
+    "Endocrinologia › DM Complicações Agudas"
+  ],
+  "Distúrbios Disabsortivos": [
+    "Gastroenterologia › Síndromes Disabsortivas",
+    "Pediatria › Doença Celíaca em Pediatria"
+  ],
+  "Doença Inflamatória Intestinal": [
+    "Gastroenterologia › Doenças Inflamatórias Intestinais"
+  ],
+  "Doença do Refluxo Gastroesofágico, Esofagites e Corpo Estranho": [
+    "Gastroenterologia › DRGE"
+  ],
+  "Hemorragia Digestiva Alta Varicosa": [
+    "Gastroenterologia › HDA Varicosa"
+  ],
+  "Neoplasias Pancreáticas": [
+    "Gastroenterologia › Pancreatites",
+    "Gastroenterologia › Tumores Neuroendócrinos"
+  ],
+  "Pâncreas": [
+    "Gastroenterologia › Pancreatites"
+  ],
+  "Intestinos": [
+    "Gastroenterologia › Anatomia do Intestino e Síndrome do Intestino irritavel",
+    "Gastroenterologia › Doenças Inflamatórias Intestinais",
+    "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel",
+    "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+    "Gastroenterologia › Síndromes Disabsortivas"
+  ],
+  "Intestino": [
+    "Pediatria › Constipação Intestinal",
+    "Pediatria › Doença Celíaca em Pediatria",
+    "Pediatria › Diarréia"
+  ],
+  "Neoplasias do Sistema Digestivo": [
+    "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+    "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+    "Gastroenterologia › Tumores Neuroendócrinos",
+    "Hepatologia › Tumores Hepáticos"
+  ],
+  "Tumores gastrointestinais": [
+    "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+    "Gastroenterologia › Pólipos e Neoplasias Intestinais"
+  ],
+  "Gastroenterologia": [
+    "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+    "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+    "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel",
+    "Gastroenterologia › Hemorragia Digestiva Baixa",
+    "Gastroenterologia › Pancreatites"
+  ],
+  "Hepatologia": [
+    "Hepatologia › Tumores Hepáticos",
+    "Hepatologia › Transplante Hepático e Hepatite Fulminante"
+  ],
+  "Complicações da Insuficiência Hepática": [
+    "Hepatologia › Complicações da Cirrose Hepática",
+    "Hepatologia › Síndrome Hepatorrenal e Síndrome hepatopulmonar",
+    "Gastroenterologia › HDA Varicosa"
+  ],
+  "Afecções benignas das vias biliares": [
+    "Cirurgia › Abdome Agudo Perfurativo",
+    "Hepatologia › Introdução à Hepatologia e Icterícia Não obstrutiva"
+  ],
+  "Vesícula e Vias Biliares": [
+    "Hepatologia › Introdução à Hepatologia e Icterícia Não obstrutiva"
+  ],
+  "Anestesia": [],
+  "Técnica operatória": [
+    "Cirurgia › Cicatrização de Feridas"
+  ],
+  "Complicações Pós-operatórias": [
+    "Cirurgia › Cicatrização de Feridas"
+  ],
+  "Cuidados e complicações pós-operatórias": [
+    "Cirurgia › Cicatrização de Feridas"
+  ],
+  "Cuidados pós-operatórios": [
+    "Cirurgia › Cicatrização de Feridas"
+  ],
+  "Doença arterial periférica": [
+    "Cirurgia › Cirurgia Vascular"
+  ],
+  "Proctologia": [
+    "Gastroenterologia › Hemorragia Digestiva Baixa",
+    "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel"
+  ],
+  "Queimaduras": [
+    "Cirurgia › Cirurgia Plástica"
+  ],
+  "Trauma": [
+    "Cirurgia › Choque",
+    "Cirurgia › Abdome Agudo Hemorrágico",
+    "Cirurgia › Cirurgia Torácica",
+    "Neurologia › Traumatismo Cranioencefálico",
+    "Ortopedia › Politrauma Ortopédico"
+  ],
+  "Trauma - Avaliação Inicial, Vias Aéreas e Trauma Torácico": [
+    "Cirurgia › Choque",
+    "Cirurgia › Cirurgia Torácica"
+  ],
+  "Trauma Abdominal e Pélvico": [
+    "Cirurgia › Abdome Agudo Hemorrágico",
+    "Ortopedia › Politrauma Ortopédico"
+  ],
+  "Trauma abdominal": [
+    "Cirurgia › Abdome Agudo Hemorrágico"
+  ],
+  "Urgências Abdominais": [
+    "Cirurgia › Apendicite Aguda",
+    "Cirurgia › Abdome Agudo Obstrutivo",
+    "Cirurgia › Abdome Agudo Perfurativo",
+    "Cirurgia › Abdome Agudo Vascular",
+    "Cirurgia › Abdome Agudo Hemorrágico"
+  ],
+  "Urologia": [
+    "Nefrologia › Nefrolitíase"
+  ],
+  "Condução do trabalho de parto": [
+    "Obstetrícia › Assistência ao Parto",
+    "Obstetrícia › Mecanismo de Parto e Fases Clínicas do Parto",
+    "Obstetrícia › Partograma e Distocia"
+  ],
+  "Contracepção": [
+    "Ginecologia › Planejamento Familiar"
+  ],
+  "Hepatites virais, HIV/aids e outras infecções na gestação": [
+    "Obstetrícia › Infecções Congênitas",
+    "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas"
+  ],
+  "PALM-COEIN": [
+    "Ginecologia › Sangramento Uterino Anormal"
+  ],
+  "Sofrimento fetal": [
+    "Obstetrícia › Vitalidade Fetal"
+  ],
+  "Tumores do colo uterino": [
+    "Ginecologia › Câncer de Colo Uterino",
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+  ],
+  "Úlceras infecciosas": [
+    "Ginecologia › Úlceras Genitais"
+  ],
+  "Doenças clínicas na gestação": [
+    "Obstetrícia › Diabetes na Gestação",
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+  ],
+  "Doenças Associadas à Gestação": [
+    "Obstetrícia › Diabetes na Gestação",
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação",
+    "Obstetrícia › Aloimunização materna e Doença hemolítica"
+  ],
+  "Sangramento na gestação e puerpério": [
+    "Obstetrícia › Sangramento da primeira metade",
+    "Obstetrícia › Sangramento da Segunda Metade",
+    "Obstetrícia › Hemorragia Pós Parto"
+  ],
+  "Intercorrências Obstétricas": [
+    "Obstetrícia › Prematuridade e Trabalho de Parto Prematuro",
+    "Obstetrícia › Rotura Prematura de Membranas RPM",
+    "Obstetrícia › Gestação Múltipla",
+    "Obstetrícia › Restrição de Crescimento Fetal e Óbito Fetal"
+  ],
+  "Medicina Fetal": [
+    "Obstetrícia › Vitalidade Fetal",
+    "Obstetrícia › Ultrassom em Obstetrícia",
+    "Obstetrícia › Restrição de Crescimento Fetal e Óbito Fetal"
+  ],
+  "Pré-natal": [
+    "Obstetrícia › Pré Natal"
+  ],
+  "Hemorragia Pós-parto (HPP)": [
+    "Obstetrícia › Hemorragia Pós Parto"
+  ],
+  "Mastologia": [
+    "Ginecologia › Câncer de mama",
+    "Ginecologia › Doenças benignas da mama",
+    "Ginecologia › Rastreamento do câncer de mama"
+  ],
+  "Oncologia Ginecológica": [
+    "Ginecologia › CA Corpo Útero",
+    "Ginecologia › Câncer de Colo Uterino",
+    "Ginecologia › Tumores anexiais"
+  ],
+  "Leucemias Crônicas, Linfomas, Mielodisplasias e Mieloproliferações": [
+    "Hematologia › Leucemias Crônicas Linfomas Mielodisplasias e mieloproliferações"
+  ],
+  "Hemoglobinopatias": [
+    "Hematologia › Anemias Hemolíticas"
+  ],
+  "Anemias e hemoglobinopatias": [
+    "Hematologia › Anemias Hemolíticas",
+    "Hematologia › Anemias Microciticas",
+    "Pediatria › Profilaxia de Ferro vitamina D e vitamina A"
+  ],
+  "Onco-hematologia": [
+    "Hematologia › Leucemias Agudas"
+  ],
+  "Hematologia": [],
+  "Raiva, Tétano, Mordedura e Arranhadura Animal": [
+    "Infectologia › Raiva Tétano Mordedura e Arranhadura Animal"
+  ],
+  "HIV/aids": [
+    "Infectologia › HIV"
+  ],
+  "Infecções Sexualmente Transmissíveis": [
+    "Ginecologia › Úlceras Genitais",
+    "Ginecologia › Cervicites",
+    "Ginecologia › DIP",
+    "Infectologia › HIV"
+  ],
+  "Infecções do Sistema Nervoso Central": [
+    "Infectologia › Meningites"
+  ],
+  "Infectologia": [
+    "Pediatria › Doenças Exantemáticas",
+    "Pediatria › Coqueluche",
+    "Pediatria › Febre Sem Sinais Localizatórios",
+    "Pediatria › Tuberculose na Infância",
+    "Pediatria › Sífilis Congênita",
+    "Pediatria › Infecções Congênitas"
+  ],
+  "Aspectos históricos do SUS": [
+    "Medicina Preventiva › História do SUS"
+  ],
+  "SUS: aspectos históricos e evolução": [
+    "Medicina Preventiva › História do SUS"
+  ],
+  "Atenção básica": [
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil",
+    "Medicina Preventiva › Medicina de Família e Comunidade"
+  ],
+  "Epidemias, endemias e pandemias": [
+    "Medicina Preventiva › Processos epidêmicos"
+  ],
+  "Estudos epidemiológicos (análise estatística e aplicação)": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação",
+    "Medicina Preventiva › Estatística Médica",
+    "Medicina Preventiva › Testes Diagnósticos"
+  ],
+  "Estudos epidemiológicos (classificação)": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+  ],
+  "Indicadores de morbimortalidade": [
+    "Medicina Preventiva › Indicadores Mortalidade",
+    "Medicina Preventiva › Medidas de Saúde Coletiva I"
+  ],
+  "Medidas de Saúde Coletiva pt. II": [
+    "Medicina Preventiva › Medidas de Saúde Coletiva Parte II"
+  ],
+  "Níveis de prevenção": [
+    "Medicina Preventiva › Processo Saúde Doença"
+  ],
+  "Perfis e indicadores demográficos": [
+    "Medicina Preventiva › Medidas de Saúde Coletiva Parte III"
+  ],
+  "Processo Saúde-doença": [
+    "Medicina Preventiva › Processo Saúde Doença"
+  ],
+  "Ética Médica": [],
+  "Epidemiologia": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação",
+    "Medicina Preventiva › Medidas de Saúde Coletiva I",
+    "Medicina Preventiva › Medidas de Saúde Coletiva Parte II",
+    "Medicina Preventiva › Medidas de Saúde Coletiva Parte III",
+    "Medicina Preventiva › Testes Diagnósticos",
+    "Medicina Preventiva › Estatística Médica",
+    "Medicina Preventiva › Processos epidêmicos"
+  ],
+  "Sistema Único de Saúde": [
+    "Medicina Preventiva › História do SUS",
+    "Medicina Preventiva › Marcos Legais do SUS",
+    "Medicina Preventiva › Princípios e Diretrizes do SUS",
+    "Medicina Preventiva › Financiamento em Saúde",
+    "Medicina Preventiva › Políticas de Saúde",
+    "Medicina Preventiva › Processos de Descentralização e Regionalização"
+  ],
+  "Sistema Único de Saúde (SUS)": [
+    "Medicina Preventiva › História do SUS",
+    "Medicina Preventiva › Marcos Legais do SUS",
+    "Medicina Preventiva › Princípios e Diretrizes do SUS",
+    "Medicina Preventiva › Financiamento em Saúde",
+    "Medicina Preventiva › Políticas de Saúde",
+    "Medicina Preventiva › Processos de Descentralização e Regionalização"
+  ],
+  "Vigilância epidemiológica": [
+    "Medicina Preventiva › Vigilância em Saúde",
+    "Medicina Preventiva › Sistemas de Informação em Saúde"
+  ],
+  "PRE5 – Intoxicações e Acidentes por Animais Peçonhentos": [
+    "Psiquiatria › Intoxicações Exógenas",
+    "Infectologia › Raiva Tétano Mordedura e Arranhadura Animal"
+  ],
+  "CIR6 – Oncologia 02 (pulmão, tireoide, urológicas, gastrointestinais e hepáticas)": [
+    "Pneumologia › Neoplasias Pulmonares",
+    "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia",
+    "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+    "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+    "Hepatologia › Tumores Hepáticos"
+  ],
+  "Anatomia, Fisiologia e Semiologia Neurológica": [
+    "Neurologia › Anatomia Fisiologia e Semiologia Neurológica"
+  ],
+  "Mielopatias": [
+    "Neurologia › Doenças Neuromusculares 1"
+  ],
+  "Infecções das Vias Aéreas Superiores": [
+    "Otorrinolaringologia › Faringites",
+    "Otorrinolaringologia › Rinossinusites Rinite Alérgica Epistaxe e CE",
+    "Otorrinolaringologia › Otites Laingites e Linfadenites Cervicais"
+  ],
+  "Nódulos de Tireoide, Câncer de Tireoide e Tireoidectomia": [
+    "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia"
+  ],
+  "Corpo Estranho Nasal": [
+    "Otorrinolaringologia › Rinossinusites Rinite Alérgica Epistaxe e CE"
+  ],
+  "Icterícia e Sepse Neonatal": [
+    "Pediatria › Distúrbios Metabólicos do Neonato",
+    "Pediatria › Cuidados Neonatais"
+  ],
+  "Período neonatal: doenças infecciosas": [
+    "Pediatria › Infecções Congênitas",
+    "Pediatria › Sífilis Congênita"
+  ],
+  "Sala de parto": [
+    "Pediatria › Reanimação Neonatal"
+  ],
+  "Terapia intensiva – circulatório": [
+    "Pediatria › Choque em Pediatria",
+    "Pediatria › Emergências Pediátricas"
+  ],
+  "Neonatologia": [
+    "Pediatria › Cuidados Neonatais",
+    "Pediatria › Reanimação Neonatal",
+    "Pediatria › Distúrbios Metabólicos do Neonato",
+    "Pediatria › Distúrbios Respiratórios do Período Neonatal",
+    "Pediatria › Infecções Congênitas",
+    "Pediatria › Sífilis Congênita"
+  ],
+  "Puericultura": [
+    "Pediatria › Aleitamento Materno",
+    "Pediatria › Crescimento",
+    "Pediatria › Desenvolvimento Neuropsicomotor",
+    "Pediatria › Imunizações",
+    "Pediatria › Diagnóstico Nutricional",
+    "Pediatria › Profilaxia de Ferro vitamina D e vitamina A",
+    "Pediatria › Puberdade",
+    "Pediatria › Segurança em Pediatria"
+  ],
+  "Gastroenterologia Pediátrica": [
+    "Pediatria › Constipação Intestinal",
+    "Pediatria › Diarréia",
+    "Pediatria › Doença Celíaca em Pediatria",
+    "Pediatria › Alergia Alimentar"
+  ],
+  "Pneumologia Pediátrica": [
+    "Pediatria › Asma",
+    "Pediatria › Bronquiolite",
+    "Pediatria › Fibrose Cística",
+    "Pediatria › Pneumonias na Infância",
+    "Pediatria › Coqueluche"
+  ],
+  "Pneumologia": [
+    "Pediatria › Asma",
+    "Pediatria › Bronquiolite",
+    "Pediatria › Fibrose Cística",
+    "Pediatria › Pneumonias na Infância"
+  ],
+  "Reumatologia Pediátrica": [
+    "Pediatria › Artrite Idiopática Juvenil",
+    "Pediatria › Febre Reumática",
+    "Pediatria › Púrpura de Henoch Schonleinvasculite por IGA",
+    "Reumatologia › Reumatologia pediatria"
+  ],
+  "Dependência Química": [
+    "Psiquiatria › Intoxicações Exógenas"
+  ],
+  "Psicofarmacologia": [
+    "Psiquiatria › Transtornos de humor",
+    "Psiquiatria › Transtornos Psicóticos"
+  ],
+  "TOC, Transtorno Somático, Dissociativos e Estresse": [
+    "Psiquiatria › TOC"
+  ],
+  "Transtornos de Ansiedade": [
+    "Psiquiatria › TOC"
+  ]
+}

@@ -60,3 +60,11 @@ export const lerMidia = async (nome: string) => new Uint8Array(await invoke<Arra
 export const baixarImagem = async (url: string) => new Uint8Array(await invoke<ArrayBuffer>("baixar_imagem", { url }));
 /** Imagem copiada no sistema (PNG), ou vazio se não houver. */
 export const imagemCopiada = async () => new Uint8Array(await invoke<ArrayBuffer>("imagem_copiada"));
+
+// ---------- Atualização do banco de questões ----------
+/** Texto de um link (o arquivo de versão do banco). */
+export const lerTextoUrl = (url: string) => invoke<string>("ler_texto_url", { url });
+/** Baixa o banco novo; ele substitui o atual quando o app reinicia. Devolve o tamanho. */
+export const baixarBanco = (url: string) => invoke<number>("baixar_banco", { url });
+export const bancoBaixadoAteAgora = () => invoke<number>("banco_baixado_ate_agora");
+export const reiniciarApp = () => invoke<void>("reiniciar_app");

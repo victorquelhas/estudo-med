@@ -17,12 +17,12 @@ import { guardarImagem, imagemDoHtmlColado, urlDaMidia } from "../flashcards/mid
 /** Baralhos do Anki usam "::" para subbaralhos; na tela, "Medicina › Cardio". */
 const nomeDoBaralho = (n: string) => n.split("::").map((p) => p.trim()).join(" › ");
 
-type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] } } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
+type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] } } | { tipo: "baralho"; id: number; guid?: string } | { tipo: "novo"; baralho: number | null };
 
-export function PaginaFlashcards({ materia = null, revisarTudo = false }: { materia?: { materiaId: number; nome: string; materiaIds?: number[] } | null; revisarTudo?: boolean }) {
-  const [tela, setTela] = useState<Tela>(materia ? { tipo: "revisar", baralho: null, materia } : revisarTudo ? { tipo: "revisar", baralho: null } : { tipo: "lista" });
+export function PaginaFlashcards({ materia = null, revisarTudo = false, card = null }: { materia?: { materiaId: number; nome: string; materiaIds?: number[] } | null; revisarTudo?: boolean; card?: { baralho: number; guid: string } | null }) {
+  const [tela, setTela] = useState<Tela>(materia ? { tipo: "revisar", baralho: null, materia } : revisarTudo ? { tipo: "revisar", baralho: null } : card ? { tipo: "baralho", id: card.baralho, guid: card.guid } : { tipo: "lista" });
   if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} nome={tela.nome} materia={tela.materia} aoSair={() => setTela({ tipo: "lista" })} />;
-  if (tela.tipo === "baralho") return <DetalheBaralho id={tela.id} aoVoltar={() => setTela({ tipo: "lista" })} aoNovo={() => setTela({ tipo: "novo", baralho: tela.id })} aoEstudar={() => setTela({ tipo: "revisar", baralho: tela.id })} />;
+  if (tela.tipo === "baralho") return <DetalheBaralho id={tela.id} destaque={tela.guid} aoVoltar={() => setTela({ tipo: "lista" })} aoNovo={() => setTela({ tipo: "novo", baralho: tela.id })} aoEstudar={() => setTela({ tipo: "revisar", baralho: tela.id })} />;
   if (tela.tipo === "novo") return <NovoCard baralhoInicial={tela.baralho} aoVoltar={() => setTela(tela.baralho ? { tipo: "baralho", id: tela.baralho } : { tipo: "lista" })} />;
   return <Lista ir={setTela} />;
 }
@@ -242,7 +242,7 @@ function Revisao({ baralho, nome, materia, aoSair }: { baralho: number | number[
   );
 }
 
-function DetalheBaralho({ id, aoVoltar, aoNovo, aoEstudar }: { id: number; aoVoltar: () => void; aoNovo: () => void; aoEstudar: () => void }) {
+function DetalheBaralho({ id, destaque, aoVoltar, aoNovo, aoEstudar }: { id: number; destaque?: string; aoVoltar: () => void; aoNovo: () => void; aoEstudar: () => void }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [cards, setCards] = useState<Card[]>([]);
@@ -255,6 +255,10 @@ function DetalheBaralho({ id, aoVoltar, aoNovo, aoEstudar }: { id: number; aoVol
   }, [db, id]);
   useEffect(() => { void carregar(); }, [carregar]);
   const notas = [...new Map(cards.map((c) => [c.guid, c])).values()];
+  // Card aberto pela busca geral: rola até ele e o destaca.
+  useEffect(() => {
+    if (destaque && cards.length) document.getElementById(`nota-${destaque}`)?.scrollIntoView({ block: "center" });
+  }, [destaque, cards.length]);
   return (
     <div className="mx-auto max-w-4xl p-8">
       <div className="mb-4"><Botao variante="fantasma" onClick={aoVoltar}>← Flashcards</Botao></div>
@@ -272,7 +276,7 @@ function DetalheBaralho({ id, aoVoltar, aoNovo, aoEstudar }: { id: number; aoVol
       <Erro mensagem={erro} />
       <ul className="divide-y divide-linha-suave rounded-xl border border-linha bg-superficie">
         {notas.map((c) => (
-          <li key={c.guid} className="px-5 py-3 text-sm">
+          <li key={c.guid} id={`nota-${c.guid}`} className={`px-5 py-3 text-sm ${c.guid === destaque ? "bg-acento/10" : ""}`}>
             {editando === c.guid ? (
               <div className="space-y-2">
                 <AreaTexto valor={form.frente} aoMudar={(v) => setForm({ ...form, frente: v })} placeholder="Frente" />

@@ -292,6 +292,76 @@ fn apagar_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
     Ok(())
 }
 
+// ---------- Atualização do banco de questões pela internet ----------
+// O banco novo é baixado ao lado do atual (questoes.db.baixando), conferido e guardado como
+// questoes.db.pendente. Na próxima abertura do app, antes de qualquer conexão, ele substitui o atual.
+
+/// Lê um arquivo de texto pequeno da internet (a versão do banco).
+#[tauri::command]
+async fn ler_texto_url(url: String) -> Result<String, String> {
+    if !url.starts_with("https://") { return Err("O link precisa começar com https://".into()); }
+    tauri::async_runtime::spawn_blocking(move || {
+        let saida = std::process::Command::new("curl")
+            .args(["-sSfL", "--max-time", "20", "--max-filesize", "100000", "--", &url])
+            .output()
+            .map_err(|e| format!("Não consegui acessar o link: {e}"))?;
+        if !saida.status.success() { return Err("Não consegui ler a versão. Confira o link e a internet.".to_string()); }
+        Ok(String::from_utf8_lossy(&saida.stdout).into_owned())
+    }).await.map_err(|e| e.to_string())?
+}
+
+/// Baixa o banco novo. Devolve o tamanho em bytes. Só fica valendo quando o app reinicia.
+#[tauri::command]
+async fn baixar_banco(app: tauri::AppHandle, url: String) -> Result<u64, String> {
+    if !url.starts_with("https://") { return Err("O link precisa começar com https://".into()); }
+    let destino = caminho_banco(&app)?;
+    let baixando = destino.with_extension("db.baixando");
+    let pendente = destino.with_extension("db.pendente");
+    tauri::async_runtime::spawn_blocking(move || {
+        let _ = fs::remove_file(&baixando);
+        let saida = std::process::Command::new("curl")
+            .args(["-sSfL", "--retry", "2", "--max-time", "3600", "-o"])
+            .arg(&baixando)
+            .args(["--", &url])
+            .output()
+            .map_err(|e| format!("Não consegui baixar: {e}"))?;
+        if !saida.status.success() {
+            let _ = fs::remove_file(&baixando);
+            return Err(format!("O download falhou: {}", String::from_utf8_lossy(&saida.stderr).trim()));
+        }
+        let mut cab = [0u8; 16];
+        let ok = fs::File::open(&baixando).and_then(|mut f| f.read_exact(&mut cab)).is_ok() && &cab == b"SQLite format 3\0";
+        if !ok {
+            let _ = fs::remove_file(&baixando);
+            return Err("O link não devolveu um banco SQLite. No Drive, o arquivo precisa estar compartilhado com \"qualquer pessoa com o link\".".into());
+        }
+        let n = fs::metadata(&baixando).map(|m| m.len()).unwrap_or(0);
+        fs::rename(&baixando, &pendente).map_err(|e| format!("Falha ao gravar: {e}"))?;
+        Ok(n)
+    }).await.map_err(|e| e.to_string())?
+}
+
+/// Quantos bytes do banco já chegaram (para mostrar o andamento do download).
+#[tauri::command]
+fn banco_baixado_ate_agora(app: tauri::AppHandle) -> Result<u64, String> {
+    let baixando = caminho_banco(&app)?.with_extension("db.baixando");
+    Ok(fs::metadata(baixando).map(|m| m.len()).unwrap_or(0))
+}
+
+/// Põe o banco baixado no lugar do atual. Roda ao abrir o app, antes de o banco ser aberto.
+fn aplicar_banco_pendente(app: &tauri::AppHandle) {
+    let Ok(destino) = caminho_banco(app) else { return };
+    let pendente = destino.with_extension("db.pendente");
+    if !pendente.exists() { return; }
+    for resto in ["db-wal", "db-shm"] { let _ = fs::remove_file(destino.with_extension(resto)); }
+    if let Err(e) = fs::rename(&pendente, &destino) { eprintln!("não consegui aplicar o banco novo: {e}"); }
+}
+
+#[tauri::command]
+fn reiniciar_app(app: tauri::AppHandle) {
+    app.restart();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -301,7 +371,8 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada])
+        .setup(|app| { aplicar_banco_pendente(app.handle()); Ok(()) })
+        .invoke_handler(tauri::generate_handler![ler_texto_url, baixar_banco, banco_baixado_ate_agora, reiniciar_app, banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

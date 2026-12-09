@@ -28,4 +28,6 @@ export interface PerfilProva {
   notas: string[];
   /** Peso nacional de cada especialidade, para dividir o que o guia da prova não detalha. */
   pesoBase?: Record<string, number>;
+  /** Simulado de várias provas: os perfis originais, para os pesos por tema. */
+  componentes?: PerfilProva[];
 }

@@ -15,6 +15,7 @@ import { escolherQuestoes, montarSimulado, perfilCombinado, type Candidata } fro
 import { BuscaTema, Importar } from "./Importar";
 import presets from "../db/presets-provas.json";
 import type { PerfilProva } from "../simulado/perfil";
+import { MarcadorFrequencia, useFrequencia } from "../questoes/Frequencia";
 
 type Modo = "tema" | "area" | "tudo" | "simulado";
 type Cand = Candidata & { ref: string };
@@ -33,7 +34,7 @@ const NACIONAL = (presets.presets as unknown as PerfilProva[]).find((p) => p.id 
 /** Prática de uma matéria, ou de várias (o semestre inteiro) quando materiaIds vem preenchido. */
 export type MateriaPratica = { materiaId: number; nome: string; materiaIds?: number[] };
 
-export function PaginaQuestoes({ temasIniciais = [], materia = null }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null }) {
+export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = null }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null; questao?: number | null }) {
   const [estado, setEstado] = useState<"verificando" | "faltando" | Db>("verificando");
   const { erro, rodar } = useAcao();
 
@@ -58,10 +59,10 @@ export function PaginaQuestoes({ temasIniciais = [], materia = null }: { temasIn
       </div>
     );
   }
-  return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} />;
+  return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} questaoInicial={questao} />;
 }
 
-function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasIniciais: { especialidade: string; topico: string }[]; materiaInicial: MateriaPratica | null }) {
+function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }: { banco: Db; temasIniciais: { especialidade: string; topico: string }[]; materiaInicial: MateriaPratica | null; questaoInicial?: number | null }) {
   const db = useBanco();
   const escopo = useEscopo();
   const { modo: modoApp, semestreId, semestreNome } = useModo();
@@ -147,6 +148,17 @@ function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasInic
       setSessao({ modo, questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos });
     }
   });
+
+  // Questão aberta pela busca geral: sessão de uma questão só.
+  useEffect(() => {
+    if (!questaoInicial) return;
+    void bq.obterQuestao(banco, questaoInicial).then((q) => {
+      if (!q) return;
+      const caminho = q.topicos[0] ?? q.area ?? "";
+      setSessao({ modo: "tema", segundos: null, porOrigem: { propria: 0, irmas: 0, outras: 1 },
+        questoes: [{ id: q.id, ref: q.ref, banca: q.banca ?? "", ano: q.ano, especialidade: caminho.split(" › ")[0], caminho }] });
+    });
+  }, [banco, questaoInicial]);
 
   if (sessao) return <Sessao banco={banco} {...sessao} aoSair={() => setSessao(null)} />;
   if (importando) return <Importar banco={banco} aoVoltar={() => { setImportando(false); void bq.contarPorEspecialidade(banco).then(setContagem); }} />;
@@ -241,6 +253,10 @@ function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasInic
               </div>
             )}
             {tipoSim === "tema" && <BuscaTema temas={temasSim} setTemas={setTemasSim} />}
+            <p className="text-xs text-apagado">
+              Dentro de cada especialidade, o sorteio segue o guia de incidência da prova: temas com mais % da prova, acima da média nacional
+              ou entre os mais cobrados saem mais vezes; os pouco cobrados, menos. Nas questões, esses temas aparecem com o marcador "Alta frequência".
+            </p>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="accent-tinta" checked={cronometro} onChange={(e) => setCronometro(e.target.checked)} />
               Cronômetro
@@ -276,6 +292,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
   const atual = questoes[i];
   const [restante, setRestante] = useState(segundos);
   const figuras = useFiguras(banco, fim ? null : atual.id);
+  const freq = useFrequencia(banco);
   const [esgotou, setEsgotou] = useState(false);
 
   useEffect(() => {
@@ -313,18 +330,23 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
     if (simulado) setI(i + 1);
   };
 
+  const acertos = respostas.filter((r) => r.acertou).length;
   if (fim) return <Resultado cardsAuto={cardsAuto && simulado} respostas={respostas} total={questoes.length} esgotou={esgotou} porOrigem={porOrigem} aoSair={aoSair} />;
   const revelar = !simulado && escolha !== null;
 
   return (
-    <div className="mx-auto max-w-3xl p-8">
-      <div className="mb-4 flex items-center gap-3">
+    <div className="mx-auto max-w-6xl p-8">
+      <header className="mb-3 flex flex-wrap items-center gap-3">
         <Botao variante="fantasma" onClick={aoSair}>← Sair</Botao>
-        <span className="num text-sm text-apagado">{i + 1} de {questoes.length}</span>
-        <span className="h-1.5 flex-1 rounded-full bg-linha-suave"><span className="block h-1.5 rounded-full bg-grafite" style={{ width: `${(i / questoes.length) * 100}%` }} /></span>
+        <div className="flex-1">
+          <p className="lbl">{simulado ? "Simulado" : "Sessão de questões"}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Questão <span className="num">{i + 1}</span> <span className="font-normal text-apagado">de {questoes.length}</span></h1>
+        </div>
         {restante !== null && <span className={`num rounded-full px-3 py-1 text-sm font-semibold ${restante < 300 ? "bg-acento/15 text-acento-texto" : "bg-linha-suave"}`}>{relogio(restante)}</span>}
         {simulado && <Botao variante="secundario" onClick={() => setI(questoes.length)}>Encerrar</Botao>}
-      </div>
+      </header>
+      <Trilha total={questoes.length} respostas={respostas} atual={i} simulado={simulado} />
+      <div className="mt-6 grid grid-cols-[1fr_260px] items-start gap-6">
       {!q ? <p className="text-apagado">Carregando…</p> : (
         <article className="rounded-xl border border-linha bg-superficie p-6">
           <header className="mb-4 flex flex-wrap items-center gap-2">
@@ -332,6 +354,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
               {q.banca ?? "Banca não informada"}{q.ano ? ` · ${q.ano}` : ""}
             </span>
             {(q.topicos.length ? q.topicos : [atual.caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
+            <MarcadorFrequencia f={(q.topicos.length ? q.topicos : [atual.caminho]).map(freq).filter((f) => f !== null).sort((a, b) => b.peso - a.peso)[0] ?? null} />
           </header>
           <p className="whitespace-pre-line leading-relaxed">{q.enunciado}</p>
           <Figuras figuras={figuras} />
@@ -372,6 +395,47 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
           )}
         </article>
       )}
+      <aside className="flex flex-col gap-4">
+        <div className="rounded-xl border border-linha bg-superficie p-5">
+          <p className="lbl mb-3">Esta sessão</p>
+          {simulado ? (
+            <div className="grid grid-cols-2 gap-2">
+              <div><div className="num text-[22px] font-semibold">{respostas.length}</div><div className="text-xs text-apagado">respondidas</div></div>
+              <div><div className="num text-[22px] font-semibold">{questoes.length - respostas.length}</div><div className="text-xs text-apagado">faltam</div></div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-2">
+              <div><div className="num text-[22px] font-semibold">{acertos}</div><div className="text-xs text-apagado">acertos</div></div>
+              <div><div className="num text-[22px] font-semibold">{respostas.length - acertos}</div><div className="text-xs text-apagado">erros</div></div>
+              <div><div className="num text-[22px] font-semibold">{respostas.length ? `${Math.round((acertos / respostas.length) * 100)}%` : "—"}</div><div className="text-xs text-apagado">acerto</div></div>
+            </div>
+          )}
+          <div className="mt-3 border-t border-linha-suave pt-3 text-[13px] text-tinta-2">
+            {simulado ? "No simulado o gabarito só aparece no fim." : "Os erros podem virar flashcards na hora, no baralho \"Erros de questões\"."}
+          </div>
+          <label className="mt-2 flex items-center justify-between gap-2 text-[13px]">
+            {simulado ? "Gerar cards dos erros no fim" : "Gerar cards dos erros"}
+            <input type="checkbox" className="h-4 w-4 accent-[#1D1D1B]" checked={cardsAuto}
+              onChange={(e) => { setCardsAuto(e.target.checked); void repo.salvarAjustes(db, { cardsDosErros: e.target.checked }); }} />
+          </label>
+        </div>
+      </aside>
+      </div>
+    </div>
+  );
+}
+
+/** Uma barrinha por questão: preta = acerto, laranja-escuro = erro, laranja = atual, cinza = por vir. No simulado não revela acertos. */
+function Trilha({ total, respostas, atual, simulado }: { total: number; respostas: Resposta[]; atual: number; simulado: boolean }) {
+  const cor = (k: number) => {
+    if (k < respostas.length) return simulado ? "bg-tinta-2" : respostas[k].acertou ? "bg-tinta" : "bg-acento-texto";
+    if (k === atual) return "bg-acento";
+    return "bg-linha";
+  };
+  const acertos = respostas.filter((r) => r.acertou).length;
+  return (
+    <div className="flex gap-[3px]" role="img" aria-label={simulado ? `${respostas.length} de ${total} respondidas` : `${acertos} acertos e ${respostas.length - acertos} erros em ${respostas.length} respondidas, de ${total}`}>
+      {Array.from({ length: total }, (_, k) => <div key={k} className={`h-1 min-w-[2px] flex-1 rounded-sm ${cor(k)}`} />)}
     </div>
   );
 }

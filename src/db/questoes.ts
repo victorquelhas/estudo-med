@@ -234,3 +234,9 @@ export async function colocarNoTema(banco: Db, questaoId: number, especialidade:
   const t = await idDoTopicoNoBanco(banco, especialidade, topico);
   await banco.execute("INSERT OR IGNORE INTO questao_topicos (questao_id, topico_id, confianca) VALUES (?, ?, 'manual')", [questaoId, t]);
 }
+
+/** Todos os temas do banco, como "Especialidade › Tópico" (para os marcadores de frequência). */
+export async function temasDoBanco(banco: Db): Promise<{ especialidade: string; caminho: string }[]> {
+  const linhas = await banco.select<{ materia: string; topico: string }>("SELECT m.nome AS materia, t.nome AS topico FROM topicos t JOIN materias m ON m.id = t.materia_id");
+  return linhas.map((l) => { const e = especialidadeNoApp(l.materia); return { especialidade: e, caminho: `${e} › ${l.topico}` }; });
+}

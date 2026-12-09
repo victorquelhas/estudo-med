@@ -359,9 +359,14 @@ export interface Ajustes {
   modo: Modo | null;
   /** Em Tópicos (modo semestre), mostrar só as questões das bancas-alvo e irmãs. */
   soBancasAlvoNosTopicos: boolean;
+  /** Link do banco de questões na internet (Drive, GitHub ou link direto) e do arquivo com a versão. */
+  bancoLinkArquivo: string;
+  bancoLinkVersao: string;
+  /** Versão do banco instalada pelo app (null: instalada à mão, versão desconhecida). */
+  bancoVersao: string | null;
 }
 export type Modo = "semestre" | "treino";
-const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, soBancasAlvoNosTopicos: false };
+const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, soBancasAlvoNosTopicos: false, bancoLinkArquivo: "", bancoLinkVersao: "", bancoVersao: null };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");

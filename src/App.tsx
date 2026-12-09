@@ -12,6 +12,9 @@ import { PaginaAjustes } from "./pages/Ajustes";
 import { PaginaFlashcards } from "./pages/Flashcards";
 import { Entrada } from "./pages/Entrada";
 import { InicioSemestre, InicioTreino } from "./pages/Inicio";
+import { PaginaMateria } from "./pages/Materia";
+import { BuscaGeral } from "./components/BuscaGeral";
+import { AvisoBancoNovo } from "./components/AtualizarBanco";
 
 type Pagina = "inicio" | "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "materiais" | "ajustes";
 
@@ -93,6 +96,9 @@ export default function App() {
   const [modo, setModo] = useState<Modo | null>(null);
   const [materiaAberta, setMateriaAberta] = useState<number | null>(null);
   const [revisarTudo, setRevisarTudo] = useState(false);
+  const [questaoAberta, setQuestaoAberta] = useState<number | null>(null);
+  const [cardAberto, setCardAberto] = useState<{ baralho: number; guid: string } | null>(null);
+  const [buscaAberta, setBuscaAberta] = useState(false);
   // Clicar de novo no item do menu volta a página ao começo (ex.: sair de "Novo card").
   const [nav, setNav] = useState(0);
   const [semestre, setSemestre] = useState<{ id: number; nome: string } | null>(null);
@@ -107,17 +113,26 @@ export default function App() {
   const [materialAberto, setMaterialAberto] = useState<number | null>(null);
 
   useEffect(() => {
-    const ir = (e: Event) => { setMateriaPratica(null); setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
-    const irMateria = (e: Event) => { setMateriaPratica((e as CustomEvent).detail); setPagina("questoes"); };
+    const ir = (e: Event) => { setMateriaPratica(null); setQuestaoAberta(null); setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
+    const irMateria = (e: Event) => { setQuestaoAberta(null); setMateriaPratica((e as CustomEvent).detail); setPagina("questoes"); };
     const revisar = (e: Event) => { setMateriaRevisao((e as CustomEvent).detail); setPagina("flashcards"); };
     const abrirMat = (e: Event) => { setMaterialAberto((e as CustomEvent).detail); setPagina("materiais"); };
     const revisarTodos = () => { setMateriaRevisao(null); setRevisarTudo(true); setPagina("flashcards"); };
+    const abrirMateria = (e: Event) => { setMateriaAberta((e as CustomEvent).detail); setPagina("semestres"); };
+    window.addEventListener("abrir-materia", abrirMateria);
+    const abrirQuestao = (e: Event) => { setTemasIniciais([]); setMateriaPratica(null); setQuestaoAberta((e as CustomEvent).detail); setPagina("questoes"); };
+    const abrirCard = (e: Event) => { setMateriaRevisao(null); setRevisarTudo(false); setCardAberto((e as CustomEvent).detail); setPagina("flashcards"); };
+    window.addEventListener("abrir-questao", abrirQuestao);
+    window.addEventListener("abrir-card", abrirCard);
+    // Cmd+K (Ctrl+K fora do Mac) abre a busca geral de qualquer tela.
+    const atalho = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setBuscaAberta((a) => !a); } };
+    window.addEventListener("keydown", atalho);
     window.addEventListener("revisar-tudo", revisarTodos);
     window.addEventListener("abrir-material", abrirMat);
     window.addEventListener("praticar", ir);
     window.addEventListener("praticar-materia", irMateria);
     window.addEventListener("revisar-materia", revisar);
-    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); window.removeEventListener("abrir-material", abrirMat); window.removeEventListener("revisar-tudo", revisarTodos); };
+    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); window.removeEventListener("abrir-material", abrirMat); window.removeEventListener("revisar-tudo", revisarTodos); window.removeEventListener("abrir-materia", abrirMateria); window.removeEventListener("abrir-questao", abrirQuestao); window.removeEventListener("abrir-card", abrirCard); window.removeEventListener("keydown", atalho); };
   }, []);
 
   useEffect(() => {
@@ -151,7 +166,7 @@ export default function App() {
 
   if (!modo) return <BancoContexto.Provider value={db}><Entrada aoEntrar={entrar} /></BancoContexto.Provider>;
 
-  const limpar = () => { setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); setMaterialAberto(null); setMateriaAberta(null); setRevisarTudo(false); };
+  const limpar = () => { setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); setMaterialAberto(null); setMateriaAberta(null); setRevisarTudo(false); setQuestaoAberta(null); setCardAberto(null); };
   const ir = (p: Pagina, materia?: number) => { limpar(); setPagina(p); setNav((n) => n + 1); if (materia) setMateriaAberta(materia); };
   const itemMenu = (m: { id: Pagina; rotulo: string }) => (
     <button key={m.id} onClick={() => ir(m.id)} aria-current={pagina === m.id ? "page" : undefined}
@@ -176,6 +191,10 @@ export default function App() {
                 className={`h-7 rounded-md ${modo === m ? "bg-superficie text-tinta shadow-sm" : "text-apagado hover:text-tinta"}`}>{NOME_DO_MODO[m]}</button>
             ))}
           </div>
+          <button onClick={() => setBuscaAberta(true)} className="mb-2 flex h-9 items-center gap-2.5 rounded-lg border border-linha bg-superficie px-3 text-left text-[13px] text-apagado hover:text-tinta">
+            <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></svg>
+            <span className="flex-1">Buscar</span><kbd className="font-sans text-[11px]">{/Mac/i.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd>
+          </button>
           {MENUS[modo].map(itemMenu)}
           <div className="flex-1" />
           {itemMenu({ id: "ajustes", rotulo: "Ajustes" })}
@@ -186,15 +205,17 @@ export default function App() {
           {pagina === "inicio" && (modo === "semestre"
             ? <InicioSemestre key="s" ir={(p, m) => ir(p, m)} />
             : <InicioTreino key="t" ir={(p) => ir(p)} />)}
-          {pagina === "semestres" && <PaginaSemestres key={materiaAberta ?? 0} materiaInicial={materiaAberta} />}
+          {pagina === "semestres" && (materiaAberta ? <PaginaMateria key={materiaAberta} materiaId={materiaAberta} aoVoltar={() => setMateriaAberta(null)} /> : <PaginaSemestres />)}
           {pagina === "topicos" && <PaginaTopicos />}
           {pagina === "provas" && <PaginaProvas />}
-          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify([temasIniciais, materiaPratica])} temasIniciais={temasIniciais} materia={materiaPratica} />}
+          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify([temasIniciais, materiaPratica, questaoAberta])} temasIniciais={temasIniciais} materia={materiaPratica} questao={questaoAberta} />}
           {pagina === "ajustes" && <PaginaAjustes />}
           {pagina === "materiais" && <PaginaBiblioteca key={materialAberto ?? 0} inicial={materialAberto} />}
-          {pagina === "flashcards" && <PaginaFlashcards key={`${materiaRevisao?.materiaId ?? 0}-${revisarTudo}`} materia={materiaRevisao} revisarTudo={revisarTudo} />}
+          {pagina === "flashcards" && <PaginaFlashcards key={`${materiaRevisao?.materiaId ?? 0}-${revisarTudo}-${cardAberto?.guid ?? ""}`} materia={materiaRevisao} revisarTudo={revisarTudo} card={cardAberto} />}
         </main>
       </div>
+      <BuscaGeral aberta={buscaAberta} aoFechar={() => setBuscaAberta(false)} />
+      <AvisoBancoNovo />
       </ModoContexto.Provider>
     </BancoContexto.Provider>
   );

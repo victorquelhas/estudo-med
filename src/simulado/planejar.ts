@@ -1,4 +1,5 @@
 import type { PerfilProva } from "./perfil";
+import mapaTemas from "./mapa-temas.json";
 
 /** Questão candidata a entrar no simulado (vem do banco de questões, etapa 2). */
 export interface Candidata {
@@ -81,29 +82,124 @@ export function cotas(pesos: Record<string, number>, total: number): Record<stri
   return res;
 }
 
-/** Quanto o tema da questão pesa dentro da especialidade, segundo o perfil. */
-export function pesoDoTema(perfil: PerfilProva, q: Candidata): number {
+/** Sinal de incidência que o perfil da prova dá para o tema de uma questão. */
+export interface SinalTema {
+  tipo: "tema" | "top" | "incidencia" | "acimaMedia" | "menosIncidente";
+  nome: string;        // nome no guia
+  valor: number;       // tema: % da área; incidencia/menosIncidente: % da prova; acimaMedia: % acima da média; top: 0
+  prova: string;       // nome da prova
+}
+
+// Nomes do guia que não batem sozinhos com os temas do banco (revisado à mão).
+const MAPA = Object.fromEntries(Object.entries(mapaTemas as Record<string, string[] | string>)
+  .filter(([k]) => !k.startsWith("_"))
+  .map(([k, v]) => [norm(k), (v as string[]).map(norm)]));
+
+/** O nome do guia corresponde ao tema da questão? Primeiro pelo mapa revisado; senão, pelo nome. */
+function nomeBate(nome: string, q: Pick<Candidata, "especialidade" | "caminho">): boolean | null {
   const c = norm(q.caminho);
-  const bate = (nome: string) => {
-    const n = norm(nome);
-    return n.length > 2 && (c.includes(n) || c.split(" › ").some((p) => p.length > 3 && n.includes(p)));
-  };
-  let peso = 1;
+  const mapa = MAPA[norm(nome)];
+  if (mapa) return mapa.some((m) => m === c || m === norm(q.especialidade));
+  const n = norm(nome);
+  return n.length > 2 && (c.includes(n) || c.split(" › ").some((p) => p.length > 3 && n.includes(p)));
+}
+
+/** Tudo o que o guia de incidência da prova diz sobre o tema desta questão. */
+export function sinaisDoTema(perfil: PerfilProva, q: Pick<Candidata, "especialidade" | "caminho">): SinalTema[] {
+  if (perfil.componentes?.length) return perfil.componentes.flatMap((p) => sinaisDoTema(p, q));
+  const c = norm(q.caminho);
+  const sinais: SinalTema[] = [];
+  const prova = perfil.nome;
   for (const a of perfil.areas) {
-    if (!a.especialidades.includes(q.especialidade)) continue;
-    for (const t of a.temas) if (bate(t.nome)) peso = Math.max(peso, 1 + t.percentual / 10);
-    if (a.assuntosTop.some(bate)) peso *= 2;
+    const daArea = a.especialidades.includes(q.especialidade);
+    for (const t of a.temas) {
+      const m = MAPA[norm(t.nome)];
+      if ((m || daArea) && nomeBate(t.nome, q)) sinais.push({ tipo: "tema", nome: t.nome, valor: t.percentual, prova });
+    }
+    for (const t of a.assuntosTop) {
+      const m = MAPA[norm(t)];
+      if ((m || daArea) && nomeBate(t, q)) sinais.push({ tipo: "top", nome: t, valor: 0, prova });
+    }
   }
   for (const d of perfil.destaques) {
-    if (d.especialidade !== q.especialidade) continue;
     const todos = d.palavras.length === 1 && d.palavras[0] === "";
-    if (todos || !d.palavras.some((p) => p && c.includes(norm(p)))) continue;
-    if (d.tipo === "incidencia") peso *= 1 + d.valor / 2;
-    else if (d.tipo === "acimaMedia") peso *= 1 + d.valor / 100;
+    if (todos) continue; // especialidade inteira: já entra na cota da especialidade
+    const m = MAPA[norm(d.nome)];
+    const bate = m ? m.includes(c) : d.especialidade === q.especialidade && d.palavras.some((p) => p && c.includes(norm(p)));
+    if (bate) sinais.push({ tipo: d.tipo, nome: d.nome, valor: d.valor, prova });
+  }
+  return sinais;
+}
+
+/**
+ * Quanto o tema da questão pesa no sorteio, segundo o guia da prova (1 = neutro).
+ * A chance de um tema sair já acompanha quantas vezes ele caiu nas provas (o banco é feito de provas reais);
+ * o guia multiplica por cima:
+ * - tema da lista da área com p% da área: × (1 + p/10)       (ex.: 35% → ×4,5)
+ * - entre os assuntos mais cobrados: × 2
+ * - tema em destaque com p% da prova: × (1 + p/2)             (ex.: 5,5% → ×3,7)
+ * - tema acima da média nacional em p%: × (1 + p/100)         (ex.: +124% → ×2,2)
+ * - tema pouco cobrado: × 0,3
+ * Com várias provas-alvo, vale a prova em que o tema pesa mais.
+ */
+export function pesoDoTema(perfil: PerfilProva, q: Pick<Candidata, "especialidade" | "caminho">): number {
+  if (perfil.componentes?.length) return Math.max(...perfil.componentes.map((p) => pesoDoTema(p, q)));
+  let peso = 1, top = false, temaPct = 0;
+  for (const s of sinaisDoTema(perfil, q)) {
+    if (s.tipo === "tema") temaPct = Math.max(temaPct, s.valor);
+    else if (s.tipo === "top") top = true;
+    else if (s.tipo === "incidencia") peso *= 1 + s.valor / 2;
+    else if (s.tipo === "acimaMedia") peso *= 1 + s.valor / 100;
     else peso *= 0.3;
   }
+  if (temaPct) peso *= 1 + temaPct / 10;
+  if (top) peso *= 2;
   return peso;
 }
+
+export type NivelFrequencia = "alta" | "acima" | "baixa";
+export interface Frequencia { nivel: NivelFrequencia; motivo: string; peso: number }
+
+/** Frase com o sinal mais forte do guia para o tema (para o marcador). */
+function motivoDe(sinais: SinalTema[]): string {
+  const fmt = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const maior = (t: SinalTema["tipo"]) => sinais.filter((s) => s.tipo === t).sort((a, b) => b.valor - a.valor)[0];
+  const inc = maior("incidencia"); if (inc) return `${inc.prova}: ${fmt(inc.valor)}% da prova (${inc.nome})`;
+  const ac = maior("acimaMedia"); if (ac) return `${ac.prova}: ${fmt(ac.valor)}% acima da média nacional (${ac.nome})`;
+  const tema = maior("tema"); if (tema) return `${tema.prova}: ${fmt(tema.valor)}% das questões da área (${tema.nome})`;
+  const top = maior("top"); if (top) return `${top.prova}: entre os assuntos mais cobrados (${top.nome})`;
+  const baixo = maior("menosIncidente"); if (baixo) return `${baixo.prova}: só ${fmt(baixo.valor)}% da prova (${baixo.nome})`;
+  return "";
+}
+
+/**
+ * Marcador de frequência para cada tema do banco, comparando os temas entre si:
+ * "alta" = o peso do tema (pesoDoTema, na prova-alvo em que pesa mais) está entre os 20% maiores
+ * e é pelo menos o dobro do neutro; "acima" = acima da média nacional sem chegar a alta;
+ * "baixa" = o guia diz que é pouco cobrado.
+ */
+export function mapaDeFrequencia(perfis: PerfilProva[], temas: Pick<Candidata, "especialidade" | "caminho">[]): Map<string, Frequencia> {
+  const res = new Map<string, Frequencia>();
+  if (!perfis.length) return res;
+  const linhas = temas.map((t) => {
+    const sinais = perfis.flatMap((p) => sinaisDoTema(p, t));
+    return { t, sinais, peso: Math.max(...perfis.map((p) => pesoDoTema(p, t))) };
+  });
+  const pesos = linhas.map((l) => l.peso).filter((p) => p > 1).sort((a, b) => a - b);
+  const p80 = pesos.length ? pesos[Math.floor(pesos.length * 0.8)] : Infinity;
+  const corte = Math.max(2, p80);
+  for (const l of linhas) {
+    if (!l.sinais.length) continue;
+    const nivel: NivelFrequencia | null = l.peso >= corte ? "alta"
+      : l.sinais.some((s) => s.tipo === "acimaMedia") && l.peso > 1 ? "acima"
+      : l.peso < 1 ? "baixa" : null;
+    if (nivel) res.set(norm(l.t.caminho), { nivel, motivo: motivoDe(l.sinais), peso: l.peso });
+  }
+  return res;
+}
+
+/** Procura o marcador de um caminho ("Cardiologia › Síncope") no mapa. */
+export const frequenciaNoMapa = (mapa: Map<string, Frequencia>, caminho: string) => mapa.get(norm(caminho)) ?? null;
 
 /** De onde vem a questão: da própria banca, de uma banca irmã (com similaridade) ou de outra. */
 export function pesoDaBanca(perfil: PerfilProva, banca: string): { origem: "propria" | "irmas" | "outras"; peso: number } {
@@ -225,8 +321,10 @@ export function perfilCombinado(perfis: PerfilProva[]): PerfilProva | null {
     siglasNoBanco: perfis.flatMap((p) => p.siglasNoBanco),
     fontes: perfis.flatMap((p) => p.fontes),
     areas: Object.entries(pesos).map(([e, w]) => ({ area: e, peso: w * 100, especialidades: [e], temas: [], assuntosTop: [] })),
-    destaques: perfis.flatMap((p) => p.destaques.filter((d) => d.palavras.some((x) => x !== ""))),
+    destaques: [],
     bancasIrmas: [...irmas.values()].filter((b) => !perfis.some((p) => p.siglasNoBanco.includes(b.sigla))),
     notas: [],
+    // Os temas e destaques de cada prova continuam valendo no sorteio (pesoDoTema usa o maior).
+    componentes: perfis,
   };
 }

@@ -5,6 +5,7 @@ import { useAcao, useBanco, useBancoQuestoes, useModo } from "../contexto";
 import type { Materia, TopicoDaMateria } from "../db/tipos";
 import { pesoDaBancaParaProvas } from "../simulado/planejar";
 import { QuestoesDoTema } from "../components/QuestoesDoTema";
+import { MarcadorFrequencia, useFrequencia } from "../questoes/Frequencia";
 import type { Db } from "../db/tipos";
 import { Botao, BotaoApagar, Campo, Erro } from "../components/ui";
 
@@ -22,6 +23,7 @@ export function PaginaTopicos() {
 function TopicosDoSemestre({ aoVerArvore }: { aoVerArvore: () => void }) {
   const db = useBanco();
   const banco = useBancoQuestoes();
+  const freq = useFrequencia(banco);
   const { semestreId, semestreNome } = useModo();
   const [materias, setMaterias] = useState<{ materia: Materia; temas: TopicoDaMateria[] }[] | null>(null);
   const [perfis, setPerfis] = useState<repo.ProvaAlvo["perfil"][]>([]);
@@ -82,6 +84,7 @@ function TopicosDoSemestre({ aoVerArvore }: { aoVerArvore: () => void }) {
                         <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-lateral" onClick={() => setAberto(aberto === chave ? null : chave)}>
                           <span className="w-4 text-apagado">{aberto === chave ? "▾" : "▸"}</span>
                           <span className="flex-1">{top}</span>
+                          <MarcadorFrequencia f={freq(t.caminho)} compacto />
                           <span className="text-xs text-apagado">{esp}</span>
                         </button>
                         {aberto === chave && banco && <QuestoesDoTema banco={banco} especialidade={esp} topico={top} recuo={28} detalhado ehAlvo={ehAlvo} />}

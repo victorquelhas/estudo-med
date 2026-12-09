@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import * as repo from "../db/repo";
 import type { Ajustes } from "../db/repo";
 import { useBanco } from "../contexto";
+import { SecaoBanco } from "../components/AtualizarBanco";
 
 export function PaginaAjustes() {
   const db = useBanco();
@@ -48,6 +49,7 @@ export function PaginaAjustes() {
             onChange={async (e) => setA(await repo.salvarAjustes(db, { novosPorDia: Math.max(0, Math.min(500, Number(e.target.value) || 0)) }))} />
         </label>
       </section>
+      <SecaoBanco />
     </div>
   );
 }

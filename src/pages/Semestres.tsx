@@ -169,7 +169,7 @@ function DetalheSemestre({ semestre, ehAtual, aoMudar, materiaInicial }: { semes
 
 type Aba = "temas" | "cards" | "materiais";
 
-function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }: { materia: Materia; especialidades: Topico[]; aberta: boolean; aoAlternar: () => void; aoMudar: () => Promise<void> }) {
+export function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }: { materia: Materia; especialidades: Topico[]; aberta: boolean; aoAlternar: () => void; aoMudar: () => Promise<void> }) {
   const db = useBanco();
   const banco = useBancoQuestoes();
   const { erro, rodar } = useAcao();
@@ -190,13 +190,15 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
 
   return (
     <article className="rounded-xl border border-linha bg-superficie">
-      <button onClick={aoAlternar} className="flex w-full items-center justify-between px-5 py-4 text-left">
-        <span>
-          <span className="text-[15px] font-semibold">{materia.nome}</span>
+      <div className="flex w-full items-center justify-between gap-3 px-5 py-4">
+        <button className="min-w-0 text-left" title="Abrir a página da matéria" onClick={() => window.dispatchEvent(new CustomEvent("abrir-materia", { detail: materia.id }))}>
+          <span className="text-[15px] font-semibold hover:underline">{materia.nome}</span>
           {materia.especialidade_nome && <span className="ml-2 rounded-full border border-contorno px-2 py-0.5 text-xs text-tinta-2">{materia.especialidade_nome}</span>}
-        </span>
-        <span className="num text-xs text-apagado">{materia.total_topicos} {materia.total_topicos === 1 ? "tema" : "temas"} {aberta ? "▴" : "▾"}</span>
-      </button>
+        </button>
+        <button onClick={aoAlternar} className="num shrink-0 rounded-md px-2 py-1 text-xs text-apagado hover:bg-realce" title={aberta ? "Fechar" : "Organizar temas, cards e materiais aqui"}>
+          {materia.total_topicos} {materia.total_topicos === 1 ? "tema" : "temas"} {aberta ? "▴" : "▾"}
+        </button>
+      </div>
       {aberta && (
         <div className="space-y-3 border-t border-linha-suave px-5 py-4">
           <div className="flex gap-1">
