@@ -255,7 +255,8 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }:
             {tipoSim === "tema" && <BuscaTema temas={temasSim} setTemas={setTemasSim} />}
             <p className="text-xs text-apagado">
               Dentro de cada especialidade, o sorteio segue o guia de incidência da prova: temas com mais % da prova, acima da média nacional
-              ou entre os mais cobrados saem mais vezes; os pouco cobrados, menos. Nas questões, esses temas aparecem com o marcador "Alta frequência".
+              ou entre os mais cobrados saem mais vezes; os pouco cobrados, menos. Um quarto das questões de cada especialidade vem dos outros temas,
+              sorteados por igual, para cobrir o que varia de um ano para outro. Nas questões, os temas mais cobrados aparecem com o marcador "Alta frequência".
             </p>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="accent-tinta" checked={cronometro} onChange={(e) => setCronometro(e.target.checked)} />

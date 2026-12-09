@@ -36,6 +36,22 @@ describe("incidência por tema", () => {
     expect(cirrose).toBeLessThan(40); // peso 0,3 contra 1: espera ~23
   });
 
+  it("simulado: parte da cota vai para temas fora dos mais cobrados, espalhada entre eles", () => {
+    const banco: Candidata[] = [];
+    let id = 1;
+    for (let i = 0; i < 300; i++) banco.push({ id: id++, banca: "USP RP", ...tema("Cirurgia", "Cirurgia Vascular") });
+    const pequenos = ["Apendicite Aguda", "Cirurgia Plástica", "Cirurgia Torácica", "Cicatrização de Feridas", "Abdome Agudo Obstrutivo"];
+    for (const t of pequenos) for (let i = 0; i < 15; i++) banco.push({ id: id++, banca: "USP RP", ...tema("Cirurgia", t) });
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const soCir: PerfilProva = { ...rp, areas: [{ area: "Cirurgia", peso: 100, especialidades: ["Cirurgia"], temas: [], assuntosTop: [] }] };
+    const r = montarSimulado(soCir, banco, { total: 20, aleatorio: rnd });
+    const fora = r.questoes.filter((q) => !q.caminho.endsWith("Cirurgia Vascular"));
+    expect(r.questoes.length).toBe(20);
+    expect(fora.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(fora.map((q) => q.caminho)).size).toBeGreaterThanOrEqual(3);
+  });
+
   it("marcador: alta, acima da média e pouco cobrado", () => {
     const temas = [tema("Cirurgia", "Cirurgia Vascular"), tema("Hematologia", "Hemostasia II Doenças Hemostáticas"), tema("Hepatologia", "Cirrose Hepática"), tema("Cardiologia", "Síncope")];
     const m = mapaDeFrequencia([rp], temas);

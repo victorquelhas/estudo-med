@@ -243,6 +243,11 @@ export function sortearPorOrigem<T extends { origem: Origem; peso: number }>(poo
   return saida;
 }
 
+/** Parte de cada cota reservada aos temas fora dos mais cobrados (que variam de um ano para outro). */
+export const PARTE_VARIAVEL = 0.25;
+/** Tema com peso a partir disso conta como "mais cobrado" (o resto entra na parte variável). */
+const TEMA_PRINCIPAL = 2;
+
 /** Monta um simulado: cotas por especialidade, sorteio com peso por tema, banca e ineditismo. */
 export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: OpcoesSimulado): ResultadoSimulado {
   const rnd = op.aleatorio ?? Math.random;
@@ -251,7 +256,8 @@ export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: Opco
   const disponiveis = banco
     .map((q) => {
       const b = pesoDaBanca(perfil, q.banca);
-      return { q, origem: b.origem, peso: b.peso * pesoDoTema(perfil, q) * (q.jaFeita ? 0.25 : 1) };
+      const tema = pesoDoTema(perfil, q);
+      return { q, origem: b.origem, tema, peso: b.peso * tema * (q.jaFeita ? 0.25 : 1) };
     })
     .filter((x) => completar || x.origem !== "outras");
 
@@ -262,8 +268,19 @@ export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: Opco
     for (const x of escolha) { usadas.add(x.q.id); escolhidas.push(x); }
   };
 
-  // 1) Cada especialidade com a sua cota.
-  for (const [esp, n] of Object.entries(planejadas)) sortear(disponiveis.filter((x) => x.q.especialidade === esp), n);
+  // 1) Cada especialidade com a sua cota. Uma parte da cota (PARTE_VARIAVEL) vai para os temas fora dos
+  //    mais cobrados, sorteando o tema por igual (e não pelo tamanho), para cobrir o que muda de ano para ano.
+  for (const [esp, n] of Object.entries(planejadas)) {
+    const daEsp = disponiveis.filter((x) => x.q.especialidade === esp);
+    const nVar = n >= 3 ? Math.max(1, Math.round(n * PARTE_VARIAVEL)) : 0;
+    if (nVar) {
+      const variaveis = daEsp.filter((x) => x.tema < TEMA_PRINCIPAL);
+      const porTema = new Map<string, number>();
+      for (const x of variaveis) porTema.set(x.q.caminho, (porTema.get(x.q.caminho) ?? 0) + x.peso / x.tema);
+      sortear(variaveis.map((x) => ({ ...x, peso: x.peso / x.tema / (porTema.get(x.q.caminho) || 1) })), nVar);
+    }
+    sortear(daEsp, n - escolhidas.filter((x) => x.q.especialidade === esp).length);
+  }
   // 2) Se faltou questão em alguma especialidade, completa com o que houver, mantendo os pesos.
   const falta = op.total - escolhidas.length;
   if (falta > 0) sortear(disponiveis.filter((x) => x.q.especialidade in planejadas), falta);
