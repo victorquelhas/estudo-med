@@ -89,3 +89,23 @@ Disciplina: Obstetrícia
     expect(r.map((s) => s.nome).sort()).toEqual(["Cardiologia", "Obstetrícia", "Pneumologia"]);
   });
 });
+
+describe("questões do tema no estudo", () => {
+  it("tira e devolve questões de um tema sem afetar outros temas", async () => {
+    const { bancoDeTeste } = await import("./banco-teste");
+    const mt = await import("../src/db/materias");
+    const db = bancoDeTeste();
+    const cands = [
+      { ref: "q1", caminho: "Cardiologia › Bradiarritmias" },
+      { ref: "q1", caminho: "Cardiologia › Síncope" },
+      { ref: "q2", caminho: "Cardiologia › Bradiarritmias" },
+    ];
+    await mt.definirNoEstudo(db, "Cardiologia › Bradiarritmias", ["q1"], false);
+    expect(await mt.soAsDoEstudo(db, cands)).toEqual(cands.slice(1));
+    await mt.definirNoEstudo(db, "Cardiologia › Bradiarritmias", ["q1"], true);
+    expect(await mt.soAsDoEstudo(db, cands)).toEqual(cands);
+    // Nome do tema em outra forma Unicode bate do mesmo jeito.
+    await mt.definirNoEstudo(db, "Cardiologia › Síncope".normalize("NFD"), ["q1"], false);
+    expect((await mt.soAsDoEstudo(db, cands)).map((c) => c.caminho)).not.toContain("Cardiologia › Síncope");
+  });
+});

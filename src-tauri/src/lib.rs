@@ -40,6 +40,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "ajustes de questoes e cards por materia",
         sql: include_str!("../migrations/0005_materia_ajustes.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 6,
+        description: "questoes tiradas do estudo de um tema",
+        sql: include_str!("../migrations/0006_tema_questoes.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 

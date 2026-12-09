@@ -286,6 +286,38 @@ export async function listarProvas(db: Db): Promise<ProvaAlvo[]> {
   return linhas.map((l) => ({ ...l, perfil: JSON.parse(l.perfil) as PerfilProva }));
 }
 
+/** Grava um preset do usuário (novo ou importado). Mesmo id = atualiza o que já existe. */
+export async function salvarProvaUsuario(db: Db, perfil: PerfilProva): Promise<{ id: number; novo: boolean }> {
+  const chave = `usuario-${perfil.id}`;
+  const [ja] = await db.select<{ id: number }>("SELECT id FROM provas_alvo WHERE chave = ?", [chave]);
+  if (ja) {
+    await db.execute("UPDATE provas_alvo SET nome = ?, instituicao = ?, perfil = ? WHERE id = ?", [perfil.nome, perfil.instituicao, JSON.stringify(perfil), ja.id]);
+    return { id: ja.id, novo: false };
+  }
+  const r = await db.execute("INSERT INTO provas_alvo (chave, nome, instituicao, origem, perfil) VALUES (?, ?, ?, 'usuario', ?)", [chave, perfil.nome, perfil.instituicao, JSON.stringify(perfil)]);
+  const id = await idInserido(db, r);
+  for (const f of perfil.fontes) await db.execute("INSERT INTO analises_incidencia (prova_id, titulo, periodo, arquivo) VALUES (?, ?, ?, ?)", [id, f.titulo, f.periodo, f.arquivo]);
+  return { id, novo: true };
+}
+
+/** Id livre para um preset novo do usuário ("minha-prova", "minha-prova-2"…). */
+export async function idLivreDePreset(db: Db, base: string): Promise<string> {
+  const usados = new Set((await db.select<{ chave: string }>("SELECT chave FROM provas_alvo")).map((l) => l.chave.replace(/^usuario-/, "")));
+  let id = base, n = 2;
+  while (usados.has(id)) id = `${base}-${n++}`;
+  return id;
+}
+
+/** Apaga um preset criado pelo usuário (os do app não podem ser apagados). */
+export async function apagarProva(db: Db, id: number): Promise<void> {
+  const [p] = await db.select<{ origem: string }>("SELECT origem FROM provas_alvo WHERE id = ?", [id]);
+  if (!p) return;
+  if (p.origem !== "usuario") throw new Error("Os presets do app não podem ser apagados.");
+  const alvos = (await obterProvasAlvo(db)).map((x) => x.id).filter((x) => x !== id);
+  await db.execute("DELETE FROM provas_alvo WHERE id = ?", [id]);
+  await definirProvasAlvo(db, alvos);
+}
+
 /** As provas-alvo escolhidas. Lista vazia = "não tenho preferência". */
 export async function obterProvasAlvo(db: Db): Promise<ProvaAlvo[]> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'provas_alvo'");

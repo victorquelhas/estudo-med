@@ -2,7 +2,32 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import * as repo from "../db/repo";
 import type { ProvaAlvo } from "../db/repo";
 import { useAcao, useBanco } from "../contexto";
-import { Botao, Erro } from "../components/ui";
+import { Botao, BotaoApagar, Erro } from "../components/ui";
+import { EditorPreset } from "../components/EditorPreset";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { readFile } from "../importar/arquivo";
+import { salvarArquivo } from "../db/tauri";
+import { arquivoDePresets, lerArquivoPresets } from "../provas/arquivo";
+import type { PerfilProva } from "../simulado/perfil";
+
+type Edicao = { base: PerfilProva | null; idExistente?: string } | null;
+
+/** Escolhe um arquivo .json de presets e grava os presets dele. Devolve um resumo para mostrar. */
+async function importarArquivo(db: ReturnType<typeof useBanco>): Promise<{ texto: string; avisos: string[]; primeiro: number | null } | null> {
+  const arq = await open({ multiple: false, directory: false, filters: [{ name: "Preset de prova", extensions: ["json"] }] });
+  if (!arq) return null;
+  const conteudo = new TextDecoder().decode(await readFile(arq));
+  const esps = (await repo.listarEspecialidades(db)).map((e) => e.nome);
+  const { presets, avisos } = lerArquivoPresets(conteudo, esps);
+  let novos = 0, atualizados = 0, primeiro: number | null = null;
+  for (const p of presets) {
+    const r = await repo.salvarProvaUsuario(db, p);
+    primeiro ??= r.id;
+    if (r.novo) novos++; else atualizados++;
+  }
+  const partes = [novos && `${novos} ${novos === 1 ? "preset novo" : "presets novos"}`, atualizados && `${atualizados} ${atualizados === 1 ? "atualizado" : "atualizados"}`].filter(Boolean);
+  return { texto: `Importado: ${partes.join(" e ")} (${presets.map((p) => p.nome).join(", ")}).`, avisos, primeiro };
+}
 import { cotas, pesosPorEspecialidade } from "../simulado/planejar";
 
 const TIPO = { incidencia: "da prova", acimaMedia: "acima da média nacional", menosIncidente: "da prova (pouco cobrado)" } as const;
@@ -13,6 +38,8 @@ export function PaginaProvas() {
   const [provas, setProvas] = useState<ProvaAlvo[]>([]);
   const [alvos, setAlvos] = useState<number[]>([]);
   const [aberta, setAberta] = useState<number | null>(null);
+  const [edicao, setEdicao] = useState<Edicao>(null);
+  const [aviso, setAviso] = useState<{ texto: string; avisos: string[] } | null>(null);
 
   const carregar = useCallback(async () => {
     const ps = await repo.listarProvas(db);
@@ -28,12 +55,27 @@ export function PaginaProvas() {
   return (
     <div className="mx-auto max-w-5xl p-8">
       <header className="mb-6">
-        <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Provas-alvo</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Provas-alvo</h1>
+          <div className="flex gap-2">
+            <Botao variante="secundario" onClick={() => rodar(async () => { const r = await importarArquivo(db); if (!r) return; setAviso(r); await carregar(); if (r.primeiro) { setAberta(r.primeiro); setEdicao(null); } })}>Importar preset</Botao>
+            <Botao variante="secundario" onClick={() => setEdicao({ base: null })}>Novo preset</Botao>
+          </div>
+        </div>
         <p className="text-sm text-apagado">
           A prova-alvo direciona os simulados: quantas questões de cada especialidade, quais temas puxar mais e de quais bancas irmãs completar quando faltar questão da própria banca.
         </p>
       </header>
       <Erro mensagem={erro} />
+      {aviso && (
+        <div className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-linha bg-superficie p-4 text-sm">
+          <div>
+            <p className="font-medium">{aviso.texto}</p>
+            {aviso.avisos.length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-apagado">{aviso.avisos.map((a) => <li key={a}>{a}</li>)}</ul>}
+          </div>
+          <Botao variante="fantasma" onClick={() => setAviso(null)}>Fechar</Botao>
+        </div>
+      )}
       <div className="mb-6 rounded-xl border border-linha bg-superficie p-4">
         <p className="lbl mb-2">Minhas provas-alvo</p>
         <div className="flex flex-wrap gap-2">
@@ -52,24 +94,37 @@ export function PaginaProvas() {
         <ul className="w-56 shrink-0 space-y-1">
           {provas.map((p) => (
             <li key={p.id}>
-              <button onClick={() => setAberta(p.id)}
+              <button onClick={() => { setAberta(p.id); setEdicao(null); }}
                 className={`flex h-10 w-full items-center gap-2 rounded-lg px-3 text-left ${aberta === p.id ? "bg-superficie font-semibold shadow-sm ring-1 ring-linha" : "text-tinta-2 hover:bg-realce"}`}>
                 {p.nome}
+                {p.origem === "usuario" && <span className="text-[10px] font-normal text-apagado">seu</span>}
                 {alvos.includes(p.id) && <span className="ml-auto rounded-full bg-acento px-2 py-0.5 text-[10px] font-semibold text-white">Alvo</span>}
               </button>
             </li>
           ))}
         </ul>
-        {prova && (
+        {edicao ? (
+          <EditorPreset key={`${edicao.idExistente ?? ""}-${edicao.base?.id ?? "novo"}`} base={edicao.base} idExistente={edicao.idExistente}
+            aoCancelar={() => setEdicao(null)}
+            aoSalvar={async (id) => { setEdicao(null); await carregar(); setAberta(id); }} />
+        ) : prova && (
           <Detalhe prova={prova} ehAlvo={alvos.includes(prova.id)}
-            aoAlvo={() => rodar(async () => { await repo.alternarProvaAlvo(db, prova.id); await carregar(); })} />
+            aoAlvo={() => rodar(async () => { await repo.alternarProvaAlvo(db, prova.id); await carregar(); })}
+            aoEditar={() => setEdicao(prova.origem === "usuario" ? { base: prova.perfil, idExistente: prova.perfil.id } : { base: prova.perfil })}
+            aoExportar={() => rodar(async () => {
+              const destino = await save({ defaultPath: `${prova.nome.replace(/[\/:*?"<>|]/g, "-")}.json`, filters: [{ name: "Preset de prova", extensions: ["json"] }] });
+              if (!destino) return;
+              await salvarArquivo(destino.endsWith(".json") ? destino : `${destino}.json`, new TextEncoder().encode(arquivoDePresets([prova.perfil])));
+              setAviso({ texto: `Preset ${prova.nome} exportado.`, avisos: [] });
+            })}
+            aoApagar={prova.origem === "usuario" ? () => rodar(async () => { await repo.apagarProva(db, prova.id); setAberta(null); await carregar(); }) : undefined} />
         )}
       </div>
     </div>
   );
 }
 
-function Detalhe({ prova, ehAlvo, aoAlvo }: { prova: ProvaAlvo; ehAlvo: boolean; aoAlvo: () => void }) {
+function Detalhe({ prova, ehAlvo, aoAlvo, aoEditar, aoExportar, aoApagar }: { prova: ProvaAlvo; ehAlvo: boolean; aoAlvo: () => void; aoEditar: () => void; aoExportar: () => void; aoApagar?: () => void }) {
   const p = prova.perfil;
   const pesos = useMemo(() => Object.entries(pesosPorEspecialidade(p)).sort((a, b) => b[1] - a[1]), [p]);
   const plano100 = useMemo(() => cotas(Object.fromEntries(pesos), 100), [pesos]);
@@ -79,14 +134,21 @@ function Detalhe({ prova, ehAlvo, aoAlvo }: { prova: ProvaAlvo; ehAlvo: boolean;
     <section className="min-w-0 flex-1 space-y-5">
       <div className="flex items-start justify-between gap-4 rounded-xl border border-linha bg-superficie p-5">
         <div>
-          <p className="lbl">{ehAlvo ? "Uma das suas provas-alvo" : "Preset"}</p>
+          <p className="lbl">{ehAlvo ? "Uma das suas provas-alvo" : prova.origem === "usuario" ? "Seu preset" : "Preset do app"}</p>
           <h2 className="text-2xl font-semibold tracking-tight">{p.nome}</h2>
           <p className="text-sm text-apagado">{p.instituicao}</p>
           <ul className="mt-2 space-y-0.5 text-xs text-apagado">
             {p.fontes.map((f) => <li key={f.titulo}>{f.titulo} · {f.periodo}</li>)}
           </ul>
         </div>
-        <Botao className="shrink-0 whitespace-nowrap" variante={ehAlvo ? "secundario" : "acento"} onClick={aoAlvo}>{ehAlvo ? "Tirar das provas-alvo" : "Adicionar às provas-alvo"}</Botao>
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          <Botao className="whitespace-nowrap" variante={ehAlvo ? "secundario" : "acento"} onClick={aoAlvo}>{ehAlvo ? "Tirar das provas-alvo" : "Adicionar às provas-alvo"}</Botao>
+          <div className="flex gap-1">
+            <Botao variante="fantasma" onClick={aoEditar}>{prova.origem === "usuario" ? "Editar" : "Duplicar e editar"}</Botao>
+            <Botao variante="fantasma" onClick={aoExportar}>Exportar</Botao>
+            {aoApagar && <BotaoApagar aoConfirmar={aoApagar} />}
+          </div>
+        </div>
       </div>
 
       <div className="rounded-xl border border-linha bg-superficie p-5">

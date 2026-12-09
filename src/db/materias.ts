@@ -138,3 +138,28 @@ export async function topicoPorCaminho(db: Db, caminho: string): Promise<number 
     "SELECT t.id, t.nome, p.nome AS pai FROM topicos t JOIN topicos p ON p.id = t.pai_id");
   return linhas.find((l) => normalizar(l.pai) === normalizar(esp) && normalizar(l.nome) === normalizar(top))?.id ?? null;
 }
+
+// ---------- Questões do tema que entram no estudo ----------
+
+const chaveTema = (caminho: string, ref: string) => `${caminho.normalize("NFC")}|${ref}`;
+
+/** Questões tiradas do estudo, por tema ("caminho|ref"). */
+export async function foraDoEstudo(db: Db): Promise<Set<string>> {
+  const l = await db.select<{ caminho: string; questao_ref: string }>("SELECT caminho, questao_ref FROM tema_questoes_fora");
+  return new Set(l.map((x) => chaveTema(x.caminho, x.questao_ref)));
+}
+
+/** Liga ou desliga questões de um tema no estudo (não muda os simulados). */
+export async function definirNoEstudo(db: Db, caminho: string, refs: string[], incluir: boolean): Promise<void> {
+  const c = caminho.normalize("NFC");
+  for (const ref of refs) {
+    if (incluir) await db.execute("DELETE FROM tema_questoes_fora WHERE caminho = ? AND questao_ref = ?", [c, ref]);
+    else await db.execute("INSERT INTO tema_questoes_fora (caminho, questao_ref) VALUES (?, ?) ON CONFLICT DO NOTHING", [c, ref]);
+  }
+}
+
+/** Tira das candidatas as que o usuário desligou no tema delas (para estudo por tema, área, tudo ou matéria). */
+export async function soAsDoEstudo<T extends { ref: string; caminho: string }>(db: Db, cands: T[]): Promise<T[]> {
+  const fora = await foraDoEstudo(db);
+  return fora.size ? cands.filter((c) => !fora.has(chaveTema(c.caminho, c.ref))) : cands;
+}

@@ -2,33 +2,57 @@ import { useCallback, useEffect, useState } from "react";
 import * as bq from "../db/questoes";
 import type { Questao, ResumoQuestao } from "../db/questoes";
 import type { Db } from "../db/tipos";
-import { useAcao } from "../contexto";
+import { useAcao, useBanco } from "../contexto";
+import * as mt from "../db/materias";
 import { Botao, Campo, Erro } from "./ui";
 import { BuscaTema } from "../pages/Importar";
 
-/** Lista as questões de um tema (fim da árvore) e permite corrigir, tirar do tema ou pôr em outro. */
+/**
+ * Lista as questões de um tema (fim da árvore). A caixa de cada uma diz se ela aparece quando
+ * o usuário estuda por questões (tema, área, matéria); nos simulados todas continuam valendo.
+ * Clicar no texto abre a questão para corrigir, tirar do tema ou pôr em outro.
+ */
 export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0 }: { banco: Db; especialidade: string; topico: string; recuo?: number }) {
+  const db = useBanco();
   const [lista, setLista] = useState<ResumoQuestao[] | null>(null);
+  const [fora, setFora] = useState<Set<string>>(new Set());
   const [aberta, setAberta] = useState<number | null>(null);
   const [limite, setLimite] = useState(20);
-  const carregar = useCallback(async () => setLista(await bq.questoesDoTema(banco, especialidade, topico)), [banco, especialidade, topico]);
+  const caminho = `${especialidade} › ${topico}`.normalize("NFC");
+  const carregar = useCallback(async () => {
+    setLista(await bq.questoesDoTema(banco, especialidade, topico));
+    const f = await mt.foraDoEstudo(db);
+    setFora(new Set([...f].filter((k) => k.startsWith(`${caminho}|`)).map((k) => k.slice(caminho.length + 1))));
+  }, [banco, db, especialidade, topico, caminho]);
   useEffect(() => { void carregar(); }, [carregar]);
   if (!lista) return <p className="py-2 text-xs text-apagado" style={{ paddingLeft: recuo }}>Carregando questões…</p>;
+  const noEstudo = lista.filter((q) => !fora.has(q.ref)).length;
+  const marcar = async (refs: string[], incluir: boolean) => { await mt.definirNoEstudo(db, caminho, refs, incluir); await carregar(); };
   return (
     <div className="my-1 rounded-lg border border-linha-suave bg-fundo/50 p-2" style={{ marginLeft: recuo }}>
-      <p className="lbl mb-1 px-1">{lista.length} {lista.length === 1 ? "questão" : "questões"} neste tema</p>
+      <div className="mb-1 flex items-center justify-between gap-2 px-1">
+        <p className="lbl">{noEstudo} de {lista.length} {lista.length === 1 ? "questão" : "questões"} no seu estudo</p>
+        <span className="flex gap-1">
+          {noEstudo < lista.length && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(lista.map((q) => q.ref), true)}>Marcar todas</Botao>}
+          {noEstudo > 0 && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(lista.map((q) => q.ref), false)}>Desmarcar todas</Botao>}
+        </span>
+      </div>
+      <p className="mb-1 px-1 text-xs text-apagado">Desmarcadas não aparecem quando você estuda este tema por questões. Nos simulados, todas valem.</p>
       <ul className="space-y-1">
         {lista.slice(0, limite).map((q) => (
           <li key={q.id}>
             {aberta === q.id
               ? <EditorQuestao banco={banco} id={q.id} especialidade={especialidade} topico={topico} aoFechar={async () => { setAberta(null); await carregar(); }} />
               : (
-                <button onClick={() => setAberta(q.id)} className="flex w-full gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-superficie">
-                  <span className="shrink-0 text-xs font-semibold">{q.banca ?? "—"}{q.ano ? ` ${q.ano}` : ""}</span>
-                  <span className="line-clamp-1 flex-1 text-tinta-2">{q.enunciado}</span>
-                  {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
-                  {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}
-                </button>
+                <div className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-superficie ${fora.has(q.ref) ? "opacity-50" : ""}`}>
+                  <input type="checkbox" className="accent-tinta" title="Aparece no estudo por questões" checked={!fora.has(q.ref)} onChange={() => void marcar([q.ref], fora.has(q.ref))} />
+                  <button onClick={() => setAberta(q.id)} className="flex min-w-0 flex-1 gap-2 py-0.5 text-left">
+                    <span className="shrink-0 text-xs font-semibold">{q.banca ?? "—"}{q.ano ? ` ${q.ano}` : ""}</span>
+                    <span className="min-w-0 flex-1 truncate text-tinta-2">{q.enunciado}</span>
+                    {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
+                    {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}
+                  </button>
+                </div>
               )}
           </li>
         ))}
@@ -60,17 +84,17 @@ export function EditorQuestao({ banco, id, especialidade, topico, aoFechar }: { 
       </div>
       <textarea value={form.enunciado} rows={5} onChange={(e) => setForm({ ...form, enunciado: e.target.value })}
         className="w-full rounded-lg border border-borda-campo bg-superficie p-2 outline-none focus:border-tinta" />
-      {form.alternativas.map((a, i) => (
+      {form.alternativas.filter((a) => a.texto.trim()).map((a) => (
         <div key={a.letra} className="flex items-center gap-2">
           <button title="Marcar como gabarito" onClick={() => setForm({ ...form, gabarito: a.letra })}
             className={`h-7 w-7 shrink-0 rounded-full text-xs font-semibold ${form.gabarito === a.letra ? "bg-acerto text-white" : "border border-borda-campo"}`}>{a.letra}</button>
-          <Campo className="flex-1" value={a.texto} placeholder="(sem alternativa)" onChange={(e) => setForm({ ...form, alternativas: form.alternativas.map((x, k) => (k === i ? { ...x, texto: e.target.value } : x)) })} />
+          <p className="flex-1 rounded-lg bg-fundo/60 px-3 py-1.5 text-tinta-2">{a.texto}</p>
         </div>
       ))}
       <Erro mensagem={erro} />
       <div className="flex flex-wrap items-center gap-2">
         <Botao onClick={() => rodar(async () => {
-          await bq.editarQuestao(banco, id, { enunciado: form.enunciado, alternativas: form.alternativas.filter((a) => a.texto.trim()), gabarito: form.gabarito, banca: form.banca.trim() || null, ano: form.ano ? Number(form.ano) : null });
+          await bq.editarQuestao(banco, id, { enunciado: form.enunciado, alternativas: q.alternativas, gabarito: form.gabarito, banca: form.banca.trim() || null, ano: form.ano ? Number(form.ano) : null });
           aoFechar();
         })}>Salvar correção</Botao>
         {especialidade && topico && <Botao variante="secundario" onClick={() => rodar(async () => { await bq.tirarDoTema(banco, id, especialidade, topico); aoFechar(); })}>Tirar deste tema</Botao>}

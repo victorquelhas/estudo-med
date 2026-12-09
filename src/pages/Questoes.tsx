@@ -101,7 +101,7 @@ function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasInic
     const feitas = await bq.questoesFeitas(db);
     if (materia) {
       // Questões da matéria: os temas dela, menos as que o usuário tirou, mais as que adicionou.
-      const cands = (await mt.questoesDaMateria(db, banco, materia.materiaId)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
+      const cands = (await mt.soAsDoEstudo(db, await mt.questoesDaMateria(db, banco, materia.materiaId))).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
       if (cands.length === 0) { setErro("Essa matéria ainda não tem questões. Escolha temas para ela em Semestres."); return; }
       const r = escolherQuestoes(priorizar ? perfis : [], cands, n);
       setSessao({ modo: "tema", questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos: null });
@@ -109,7 +109,9 @@ function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasInic
     }
     const filtro = modo === "tema" ? { topicos } : modo === "area" ? { especialidades }
       : modo === "simulado" && tipoSim === "tema" ? { topicos: temasSim } : {};
-    const cands = (await bq.listarCandidatas(banco, filtro)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
+    // Fora dos simulados, valem só as questões que o usuário deixou marcadas em cada tema.
+    const todas = await bq.listarCandidatas(banco, filtro);
+    const cands = (modo === "simulado" ? todas : await mt.soAsDoEstudo(db, todas)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
     if (cands.length === 0) { setErro("Nenhuma questão com esse filtro."); return; }
     const segundos = modo === "simulado" && cronometro ? Math.max(1, Number(minutos) || 0) * 60 : null;
     if (modo === "simulado" && tipoSim !== "tema") {
