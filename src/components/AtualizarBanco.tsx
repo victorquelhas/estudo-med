@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useBanco, useBancoQuestoes } from "../contexto";
 import * as repo from "../db/repo";
 import { bancoBaixadoAteAgora, bancoInstalado, baixarBanco, carregarSqlJs, lerTextoUrl, reiniciarApp, trocarBancoPorArquivo } from "../db/tauri";
-import { aplicarApendice, apendicesDoBanco, guardarApendice, lerApendice, reaplicarApendices } from "../questoes/apendice";
+import { aplicarApendice, apendicesDoBanco, guardarApendice, lerApendice, reaplicarApendices, removerApendice } from "../questoes/apendice";
 import { readFile } from "../importar/arquivo";
 import { open } from "@tauri-apps/plugin-dialog";
 import { ehMaisNova, lerVersao, linkDireto } from "../questoes/atualizar";
@@ -145,6 +145,19 @@ function Apendices() {
   const [ocupado, setOcupado] = useState(false);
   const carregar = useCallback(async () => { if (banco) setLista(await apendicesDoBanco(banco)); }, [banco]);
   useEffect(() => { void carregar(); }, [carregar]);
+  const [removendo, setRemovendo] = useState<string | null>(null);
+  const remover = async (nome: string) => {
+    if (!banco) return;
+    setOcupado(true); setMsg(null);
+    try {
+      const n = await removerApendice(db, banco, nome);
+      setMsg(`"${nome}" removido: ${n} ${n === 1 ? "questão saiu" : "questões saíram"} do banco.`);
+      setRemovendo(null);
+      await carregar();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    } finally { setOcupado(false); }
+  };
   const adicionar = async () => {
     if (!banco) return;
     const caminho = await open({ multiple: false, filters: [{ name: "Apêndice do banco", extensions: ["sqlite", "db"] }] });
@@ -175,10 +188,20 @@ function Apendices() {
       {lista.length > 0 && (
         <ul className="mt-3 divide-y divide-linha-suave rounded-lg border border-linha text-sm">
           {lista.map((x) => (
-            <li key={`${x.nome}-${x.versao}`} className="flex items-center gap-3 px-3 py-2">
-              <span className="font-medium">{x.nome}</span>
-              <span className="text-apagado">versão {x.versao} · {x.questoes} questões</span>
-              {x.descricao && <span className="min-w-0 flex-1 truncate text-xs text-apagado">{x.descricao}</span>}
+            <li key={`${x.nome}-${x.versao}`} className="px-3 py-2">
+              <div className="flex items-center gap-3">
+                <span className="font-medium">{x.nome}</span>
+                <span className="text-apagado">versão {x.versao} · {x.questoes} questões</span>
+                <span className="min-w-0 flex-1 truncate text-xs text-apagado">{x.descricao}</span>
+                <button className="text-xs text-apagado hover:text-acento-texto hover:underline" onClick={() => setRemovendo(removendo === x.nome ? null : x.nome)}>Remover</button>
+              </div>
+              {removendo === x.nome && (
+                <div className="mt-2 flex items-center gap-3 rounded-lg bg-acento/10 px-3 py-2">
+                  <span className="flex-1 text-acento-texto">Tirar do banco as questões de <b>{x.nome}</b>? Seu histórico de respostas continua. Para usar de novo, é só adicionar o arquivo outra vez.</span>
+                  <Botao variante="perigo" disabled={ocupado} onClick={() => void remover(x.nome)}>Remover</Botao>
+                  <Botao variante="fantasma" onClick={() => setRemovendo(null)}>Cancelar</Botao>
+                </div>
+              )}
             </li>
           ))}
         </ul>

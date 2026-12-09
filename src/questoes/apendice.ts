@@ -189,3 +189,34 @@ export async function reaplicarApendices(db: Db, banco: Db): Promise<number> {
   for (const a of guardados) if (!ja.has(`${a.nome}|${a.versao}`)) n += (await aplicarApendice(banco, a)).novas;
   return n;
 }
+
+/**
+ * Tira do banco as questões que o apêndice acrescentou (todas as versões com esse nome) e o esquece,
+ * para não voltar na próxima atualização. Questões que já estavam no banco antes ficam. O histórico
+ * de respostas (no estudo.db) não é apagado. Devolve quantas questões saíram.
+ */
+export async function removerApendice(db: Db, banco: Db, nome: string): Promise<number> {
+  const fontes = (await banco.select<{ id: number }>("SELECT id FROM fontes WHERE arquivo = ?", [`apendice:${nome}`])).map((f) => f.id);
+  let n = 0;
+  if (fontes.length) {
+    const marcas = fontes.map(() => "?").join(",");
+    // Só as que vieram apenas do apêndice (nenhuma outra fonte).
+    const ids = (await banco.select<{ questao_id: number }>(
+      `SELECT questao_id FROM questao_fontes WHERE fonte_id IN (${marcas})
+         AND questao_id NOT IN (SELECT questao_id FROM questao_fontes WHERE fonte_id NOT IN (${marcas}))`, [...fontes, ...fontes],
+    )).map((r) => r.questao_id);
+    const tabelas = new Set((await banco.select<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table'")).map((t) => t.name));
+    for (const id of ids) {
+      for (const t of ["alternativas", "questao_topicos", "comentarios", "verificacoes", "imagens", "questao_fontes", "questao_tags", "questao_banca_inferida"])
+        if (tabelas.has(t)) await banco.execute(`DELETE FROM ${t} WHERE questao_id = ?`, [id]);
+      if (tabelas.has("questao_sementes")) await banco.execute("DELETE FROM questao_sementes WHERE questao_id = ? OR semente_id = ?", [id, id]);
+      await banco.execute("DELETE FROM questoes WHERE id = ?", [id]);
+      n++;
+    }
+    await banco.execute(`DELETE FROM questao_fontes WHERE fonte_id IN (${marcas})`, fontes);
+    await banco.execute(`DELETE FROM fontes WHERE id IN (${marcas})`, fontes);
+  }
+  await banco.execute("DELETE FROM apendices WHERE nome = ?", [nome]).catch(() => undefined);
+  await removerApendiceGuardado(db, nome);
+  return n;
+}

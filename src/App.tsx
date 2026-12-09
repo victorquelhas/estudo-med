@@ -38,6 +38,7 @@ const MENUS: Record<Modo, { id: Pagina; rotulo: string }[]> = {
     { id: "materiais", rotulo: "Biblioteca" },
     { id: "questoes", rotulo: "Questões" },
     { id: "flashcards", rotulo: "Flashcards" },
+    { id: "provas", rotulo: "Provas-alvo" },
     { id: "topicos", rotulo: "Tópicos" },
   ],
   treino: [

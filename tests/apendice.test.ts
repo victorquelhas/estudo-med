@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import initSqlJs from "sql.js";
-import { aplicarApendice, apendicesDoBanco, guardarApendice, lerApendice, reaplicarApendices } from "../src/questoes/apendice";
+import { aplicarApendice, apendicesDoBanco, apendicesGuardados, guardarApendice, lerApendice, reaplicarApendices, removerApendice } from "../src/questoes/apendice";
 import * as bq from "../src/db/questoes";
 import { bancoQuestoes } from "./banco-questoes-teste";
 import { bancoDeTeste } from "./banco-teste";
@@ -54,5 +54,20 @@ describe("apêndice do banco de questões", () => {
     const bancoNovo = bancoQuestoes();
     expect(await reaplicarApendices(db, bancoNovo)).toBe(1);
     expect(await reaplicarApendices(db, bancoNovo)).toBe(0);
+  });
+
+  it("remove só as questões que o apêndice trouxe, e ele não volta", async () => {
+    const db = bancoDeTeste();
+    const banco = bancoQuestoes();
+    const antes = (await bq.listarCandidatas(banco)).length;
+    const a = lerApendice(arquivo());
+    await aplicarApendice(banco, a);
+    await guardarApendice(db, a);
+    expect(await removerApendice(db, banco, a.nome)).toBe(1);
+    expect(await bq.listarCandidatas(banco, { ineditas: "so" })).toEqual([]);
+    expect((await bq.listarCandidatas(banco)).length).toBe(antes);   // a questão 1, que já existia, fica
+    expect(await apendicesDoBanco(banco)).toEqual([]);
+    expect(await apendicesGuardados(db)).toEqual([]);
+    expect(await reaplicarApendices(db, banco)).toBe(0);
   });
 });
