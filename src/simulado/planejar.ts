@@ -9,6 +9,8 @@ export interface Candidata {
   caminho: string;        // "Pediatria › Imunizações"
   ano?: number | null;
   jaFeita?: boolean;
+  /** Grande área como vem no banco ("Clínica Médica", "Psiquiatria/Otorrino/Ortopedia/Oftalmo"…). */
+  area?: string | null;
 }
 
 export interface OpcoesSimulado {
@@ -17,6 +19,8 @@ export interface OpcoesSimulado {
   completarComOutras?: boolean;
   /** Gerador aleatório (0..1); permite testes determinísticos. */
   aleatorio?: () => number;
+  /** Ajustar a divisão por especialidade às provas reais da banca no banco (padrão: sim). */
+  calibrar?: boolean | { anos?: number; ateAno?: number; forcaDoGuia?: number };
 }
 
 export interface ResultadoSimulado {
@@ -69,6 +73,70 @@ export function pesosPorEspecialidade(perfil: PerfilProva): Record<string, numbe
   const total = Object.values(pesos).reduce((s, v) => s + v, 0) || 1;
   for (const e of Object.keys(pesos)) pesos[e] /= total;
   return pesos;
+}
+
+/** Grande área (como o banco agrupa as provas) de cada especialidade. */
+export function grandeArea(especialidade: string): string {
+  if (["Cirurgia", "Pediatria", "Ginecologia", "Obstetrícia", "Medicina Preventiva"].includes(especialidade)) return especialidade;
+  if (["Psiquiatria", "Otorrinolaringologia", "Ortopedia", "Oftalmologia"].includes(especialidade)) return "Psiquiatria/Otorrino/Ortopedia/Oftalmo";
+  return "Clínica Médica";
+}
+/** Grande área da questão: a que o banco dá ou, sem ela, a da especialidade do tema. */
+export const areaDaQuestao = (q: Pick<Candidata, "area" | "especialidade">) =>
+  q.area ? (norm(q.area) === "obstetricia" ? "Obstetrícia" : q.area) : q.especialidade ? grandeArea(q.especialidade) : null;
+
+/**
+ * Provas completas da banca no banco: anos com 80 a 160 questões e pelo menos 6 grandes áreas.
+ * (Anos com poucas questões estão incompletos; com muitas, misturam outras provas da instituição.)
+ */
+export function provasCompletas(perfil: PerfilProva, banco: Candidata[], op: { anos?: number; ateAno?: number } = {}): Candidata[] {
+  const siglas = new Set(perfil.siglasNoBanco.map(siglaNorm));
+  const proprias = banco.filter((q) => siglas.has(siglaNorm(q.banca)) && q.ano && (!op.ateAno || q.ano <= op.ateAno));
+  const porAno = new Map<number, Candidata[]>();
+  for (const q of proprias) porAno.set(q.ano!, [...(porAno.get(q.ano!) ?? []), q]);
+  const anos = [...porAno.entries()]
+    .filter(([, qs]) => qs.length >= 80 && qs.length <= 160 && new Set(qs.map(areaDaQuestao)).size >= 6)
+    .map(([a]) => a).sort((a, b) => b - a).slice(0, op.anos ?? 3);
+  return proprias.filter((q) => anos.includes(q.ano!));
+}
+
+/**
+ * Pesos por especialidade ajustados às provas reais da própria banca que estão no banco
+ * (últimas 3 provas completas). Mistura com o guia como se o guia valesse `forcaDoGuia` questões:
+ * com poucas provas no banco, o guia pesa mais. Primeiro acerta o tamanho de cada grande área
+ * (pela área que o banco dá a todas as questões); depois divide a área entre as especialidades.
+ */
+export function pesosCalibrados(perfil: PerfilProva, banco: Candidata[], op: { anos?: number; ateAno?: number; forcaDoGuia?: number } = {}): Record<string, number> {
+  if (perfil.componentes?.length) {
+    const m: Record<string, number> = {};
+    for (const c of perfil.componentes) for (const [e, w] of Object.entries(pesosCalibrados(c, banco, op))) m[e] = (m[e] ?? 0) + w / perfil.componentes.length;
+    return m;
+  }
+  const guia = pesosPorEspecialidade(perfil);
+  const reais = provasCompletas(perfil, banco, op);
+  if (!reais.length) return guia;
+  const k = op.forcaDoGuia ?? 100;
+  // Especialidades: só as questões já classificadas em tema.
+  const classif = reais.filter((q) => q.especialidade);
+  const conta: Record<string, number> = {};
+  for (const q of classif) conta[q.especialidade] = (conta[q.especialidade] ?? 0) + 1;
+  const res: Record<string, number> = {};
+  for (const e of new Set([...Object.keys(guia), ...Object.keys(conta)])) res[e] = ((conta[e] ?? 0) + k * (guia[e] ?? 0)) / (classif.length + k);
+  // Grandes áreas: todas as questões das provas.
+  const areaReal: Record<string, number> = {};
+  for (const q of reais) { const a = areaDaQuestao(q); if (a) areaReal[a] = (areaReal[a] ?? 0) + 1; }
+  const nArea = Object.values(areaReal).reduce((s, v) => s + v, 0);
+  const areaGuia: Record<string, number> = {}, areaAtual: Record<string, number> = {};
+  for (const [e, w] of Object.entries(guia)) areaGuia[grandeArea(e)] = (areaGuia[grandeArea(e)] ?? 0) + w;
+  for (const [e, w] of Object.entries(res)) areaAtual[grandeArea(e)] = (areaAtual[grandeArea(e)] ?? 0) + w;
+  for (const e of Object.keys(res)) {
+    const a = grandeArea(e);
+    const alvo = ((areaReal[a] ?? 0) + k * (areaGuia[a] ?? 0)) / (nArea + k);
+    if (areaAtual[a] > 0) res[e] *= alvo / areaAtual[a];
+  }
+  const soma = Object.values(res).reduce((s, v) => s + v, 0) || 1;
+  for (const e of Object.keys(res)) res[e] /= soma;
+  return res;
 }
 
 /** Divide `total` questões pelas especialidades (maiores restos). */
@@ -142,7 +210,16 @@ export function sinaisDoTema(perfil: PerfilProva, q: Pick<Candidata, "especialid
  * - tema pouco cobrado: × 0,3
  * Com várias provas-alvo, vale a prova em que o tema pesa mais.
  */
+const memoPeso = new WeakMap<PerfilProva, Map<string, number>>();
 export function pesoDoTema(perfil: PerfilProva, q: Pick<Candidata, "especialidade" | "caminho">): number {
+  let m = memoPeso.get(perfil);
+  if (!m) { m = new Map(); memoPeso.set(perfil, m); }
+  const chave = `${q.especialidade}|${q.caminho}`;
+  let v = m.get(chave);
+  if (v === undefined) { v = pesoDoTemaSemCache(perfil, q); m.set(chave, v); }
+  return v;
+}
+function pesoDoTemaSemCache(perfil: PerfilProva, q: Pick<Candidata, "especialidade" | "caminho">): number {
   if (perfil.componentes?.length) return Math.max(...perfil.componentes.map((p) => pesoDoTema(p, q)));
   let peso = 1, top = false, temaPct = 0;
   for (const s of sinaisDoTema(perfil, q)) {
@@ -252,7 +329,8 @@ const TEMA_PRINCIPAL = 2;
 export function montarSimulado(perfil: PerfilProva, banco: Candidata[], op: OpcoesSimulado): ResultadoSimulado {
   const rnd = op.aleatorio ?? Math.random;
   const completar = op.completarComOutras ?? true;
-  const planejadas = cotas(pesosPorEspecialidade(perfil), op.total);
+  const calib = op.calibrar ?? true;
+  const planejadas = cotas(calib ? pesosCalibrados(perfil, banco, typeof calib === "object" ? calib : {}) : pesosPorEspecialidade(perfil), op.total);
   const disponiveis = banco
     .map((q) => {
       const b = pesoDaBanca(perfil, q.banca);

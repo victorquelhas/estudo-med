@@ -67,7 +67,7 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
     const atual = porId.get(l.id);
     if (atual) { if (passa && !atual.passa) Object.assign(atual, { especialidade: e, caminho: `${e} › ${l.topico}`, passa }); continue; }
     porId.set(l.id, {
-      id: l.id, ref: refDaQuestao(l), banca: l.banca ?? "", ano: l.ano, especialidade: e,
+      id: l.id, ref: refDaQuestao(l), banca: l.banca ?? "", ano: l.ano, especialidade: e, area: l.area,
       caminho: l.topico ? `${e} › ${l.topico}` : e, passa,
     });
   }

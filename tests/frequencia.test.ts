@@ -63,3 +63,22 @@ describe("incidência por tema", () => {
     expect(mapaDeFrequencia([], temas).size).toBe(0);
   });
 });
+
+describe("calibragem com provas reais", () => {
+  it("usa só anos completos e puxa as áreas para o que a banca cobra", async () => {
+    const { pesosCalibrados, provasCompletas, grandeArea } = await import("../src/simulado/planejar");
+    const banco: Candidata[] = [];
+    let id = 1;
+    const areas = ["Clínica Médica", "Cirurgia", "Pediatria", "Ginecologia", "Obstetrícia", "Medicina Preventiva"];
+    for (const ano of [2022, 2023]) for (let i = 0; i < 100; i++) {
+      const area = i < 50 ? "Clínica Médica" : areas[1 + (i % 5)];
+      banco.push({ id: id++, banca: "USP RP", ano, area, especialidade: area === "Clínica Médica" ? "Cardiologia" : area, caminho: "x" });
+    }
+    for (let i = 0; i < 20; i++) banco.push({ id: id++, banca: "USP RP", ano: 2024, area: "Cirurgia", especialidade: "Cirurgia", caminho: "x" });
+    expect(new Set(provasCompletas(rp, banco).map((q) => q.ano))).toEqual(new Set([2022, 2023]));
+    const w = pesosCalibrados(rp, banco);
+    const clinica = Object.entries(w).filter(([e]) => grandeArea(e) === "Clínica Médica").reduce((s, [, v]) => s + v, 0);
+    expect(clinica).toBeGreaterThan(0.38); // guia ~0,26; provas 0,50
+    expect(Object.values(w).reduce((s, v) => s + v, 0)).toBeCloseTo(1);
+  });
+});
