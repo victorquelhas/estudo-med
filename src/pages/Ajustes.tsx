@@ -9,7 +9,7 @@ export function PaginaAjustes() {
   useEffect(() => { void repo.obterAjustes(db).then(setA); }, [db]);
   if (!a) return null;
   return (
-    <div className="mx-auto max-w-3xl p-8">
+    <div className="mx-auto max-w-4xl p-8">
       <h1 className="mb-6 text-[32px] font-semibold leading-tight tracking-tight">Ajustes</h1>
       <section className="mb-5 rounded-xl border border-linha bg-superficie p-5">
         <p className="lbl mb-3">Tela de entrada</p>

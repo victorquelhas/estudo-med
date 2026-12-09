@@ -13,6 +13,9 @@ import { frenteDaLacuna, numerosDasLacunas, versoDaLacuna } from "../flashcards/
 import { htmlSeguro, textoPuro } from "../flashcards/html";
 import { readFile } from "../importar/arquivo";
 
+/** Baralhos do Anki usam "::" para subbaralhos; na tela, "Medicina › Cardio". */
+const nomeDoBaralho = (n: string) => n.split("::").map((p) => p.trim()).join(" › ");
+
 type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | null; materia?: { materiaId: number; nome: string } } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
 
 export function PaginaFlashcards({ materia = null }: { materia?: { materiaId: number; nome: string } | null }) {
@@ -77,10 +80,10 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
           {baralhos.map((b) => (
             <li key={b.id} className="flex items-center gap-4 px-5 py-3">
               <button className="flex-1 text-left" onClick={() => ir({ tipo: "baralho", id: b.id })}>
-                <span className="font-medium">{b.nome}</span>
-                <span className="ml-2 text-xs text-apagado">{b.total} cards</span>
+                <span className="font-medium">{nomeDoBaralho(b.nome)}</span>
+                <span className="ml-2 text-xs text-apagado">{b.total} {b.total === 1 ? "card" : "cards"}</span>
               </button>
-              <span className="num w-20 text-right text-sm"><span className="text-acerto">{b.novos}</span> novos</span>
+              <span className="num w-20 text-right text-sm"><span className="text-acerto">{b.novos}</span> {b.novos === 1 ? "novo" : "novos"}</span>
               <span className="num w-24 text-right text-sm"><span className="text-acento-texto">{b.vencidos}</span> a revisar</span>
               <Botao variante="fantasma" onClick={() => exportar([b.id], b.nome)}>.apkg</Botao>
               <Botao disabled={!b.vencidos && !b.novos} onClick={() => ir({ tipo: "revisar", baralho: b.id })}>Estudar</Botao>
@@ -190,7 +193,7 @@ function DetalheBaralho({ id, aoVoltar, aoNovo, aoEstudar }: { id: number; aoVol
       <header className="mb-5 flex items-end justify-between">
         <div>
           <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{b?.nome}</h1>
-          <p className="text-sm text-apagado">{notas.length} notas · {cards.length} cards</p>
+          <p className="text-sm text-apagado">{notas.length} {notas.length === 1 ? "nota" : "notas"} · {cards.length} {cards.length === 1 ? "card" : "cards"}</p>
         </div>
         <div className="flex gap-2">
           <BotaoApagar rotulo="Apagar baralho" aviso="Apaga todos os cards" aoConfirmar={() => rodar(async () => { await fc.apagarBaralho(db, id); aoVoltar(); })} />
@@ -262,7 +265,7 @@ function NovoCard({ baralhoInicial, aoVoltar }: { baralhoInicial: number | null;
         <div className="flex items-center gap-2">
           <span className="lbl">Baralho</span>
           <Selecao value={baralho || "novo"} onChange={(e) => setBaralho(e.target.value)}>
-            {baralhos.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
+            {baralhos.map((b) => <option key={b.id} value={b.id}>{nomeDoBaralho(b.nome)}</option>)}
             <option value="novo">Novo baralho…</option>
           </Selecao>
           {(baralho === "novo" || !baralho) && <Campo placeholder="Nome do baralho" value={novoBaralho} onChange={(e) => setNovoBaralho(e.target.value)} />}
