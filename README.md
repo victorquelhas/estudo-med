@@ -15,7 +15,7 @@ O plano completo está no doc "Arquitetura do app de estudo de medicina".
 | 1b | Várias provas-alvo (ou "não tenho preferência") com presets (ENAMED, USP-SP, USP-RP, Unicamp, Unifesp), sorteio de simulado por incidência com bancas irmãs | Pronta (falta o banco de questões para rodar o simulado) |
 | 2 | Banco de questões com banca e ano visíveis em cada questão; modo residência (uma área, tudo, mix, simulado geral, de uma prova ou de um tema, com cronômetro opcional) puxando primeiro as provas-alvo escolhidas e as bancas irmãs, ou sem preferência; tela **Importar questões** (arrastar PDF, colar questão, formulário manual ou print lido pelo Claude; entra com origem `usuario`, sem duplicar por id e sha256) | Pronta, menos ler print (precisa do Claude com chave da API) e as imagens das questões |
 | 3 | Flashcards com FSRS: revisão diária, cards básicos e de lacuna, cards dos erros nas questões, importar e exportar .apkg do Anki | Pronta (imagens e áudio dos baralhos do Anki ainda não aparecem) |
-| 4 | Materiais e sumários | — |
+| 4 | Biblioteca: PDFs e outros arquivos guardados no Mac (abrem no app padrão, com busca no texto dos PDFs), resumos escritos no app com Markdown simples (títulos, negrito, destaque, listas, tabelas) e links; tudo ligado a matérias e temas, com a aba Materiais em cada matéria | Pronta |
 | 5 | Atualização do banco e extras | — |
 
 ## Instalar no Mac (sem programar)

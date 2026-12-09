@@ -6,6 +6,8 @@ import type { Card } from "../db/flashcards";
 import { textoPuro } from "../flashcards/html";
 import { EditorQuestao } from "../components/QuestoesDoTema";
 import { ImportarPlano } from "../components/ImportarPlano";
+import * as bb from "../db/biblioteca";
+import { LinhaMaterial, adicionarArquivos, escolherArquivos } from "./Biblioteca";
 import { useAcao, useBanco, useBancoQuestoes } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao, dataBr } from "../components/ui";
 import { SeletorTopico } from "../components/SeletorTopico";
@@ -166,7 +168,7 @@ function DetalheSemestre({ semestre, ehAtual, aoMudar }: { semestre: Semestre; e
   );
 }
 
-type Aba = "temas" | "questoes" | "cards";
+type Aba = "temas" | "questoes" | "cards" | "materiais";
 
 function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }: { materia: Materia; especialidades: Topico[]; aberta: boolean; aoAlternar: () => void; aoMudar: () => Promise<void> }) {
   const db = useBanco();
@@ -199,13 +201,13 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
       {aberta && (
         <div className="space-y-3 border-t border-linha-suave px-5 py-4">
           <div className="flex gap-1">
-            {([["temas", "Temas"], ["questoes", "Questões"], ["cards", "Cards"]] as [Aba, string][]).map(([id, r]) => (
+            {([["temas", "Temas"], ["questoes", "Questões"], ["cards", "Cards"], ["materiais", "Materiais"]] as [Aba, string][]).map(([id, r]) => (
               <button key={id} onClick={() => setAba(id)} aria-pressed={aba === id}
                 className={`h-8 rounded-full px-3.5 text-sm ${aba === id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce"}`}>{r}</button>
             ))}
             <div className="flex-1" />
-            <Botao variante="secundario" disabled={!topicos.length && aba === "temas"} onClick={() => praticarMateria(materia.id, materia.nome)}>Fazer questões</Botao>
-            <Botao variante="secundario" onClick={() => revisarMateria(materia.id, materia.nome)}>Revisar cards</Botao>
+            <Botao variante="secundario" className="whitespace-nowrap" onClick={() => praticarMateria(materia.id, materia.nome)}title="Fazer questões só desta matéria">Praticar</Botao>
+            <Botao variante="secundario" className="whitespace-nowrap" onClick={() => revisarMateria(materia.id, materia.nome)}title="Revisar os flashcards desta matéria">Revisar cards</Botao>
           </div>
           <Erro mensagem={erro} />
 
@@ -241,6 +243,7 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
           )}
           {aba === "questoes" && (banco ? <QuestoesDaMateria materiaId={materia.id} banco={banco} /> : <p className="text-sm text-apagado">Instale o banco de questões na tela Questões.</p>)}
           {aba === "cards" && <CardsDaMateria materiaId={materia.id} />}
+          {aba === "materiais" && <MateriaisDaMateria materiaId={materia.id} />}
 
           <div className="flex items-center justify-end gap-1 border-t border-linha-suave pt-2">
             {editando ? (
@@ -442,6 +445,30 @@ function CardsDaMateria({ materiaId }: { materiaId: number }) {
           ? notas(removidos).map((c) => linha(c, <Botao variante="secundario" onClick={() => rodar(async () => { await mt.desfazerAjusteCard(db, materiaId, c.guid); await carregar(); })}>Devolver</Botao>))
           : notas(lista).map((c) => linha(c, <Botao variante="fantasma" onClick={() => rodar(async () => { await mt.ajustarCard(db, materiaId, c.guid, false); await carregar(); })}>Tirar</Botao>))}
       </ul>
+    </div>
+  );
+}
+
+/** Materiais da Biblioteca ligados à matéria ou a algum tema dela. */
+function MateriaisDaMateria({ materiaId }: { materiaId: number }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [lista, setLista] = useState<bb.Material[] | null>(null);
+  const carregar = useCallback(async () => setLista(await bb.listarMateriais(db, { materiaId })), [db, materiaId]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  const abrir = (id: number) => window.dispatchEvent(new CustomEvent("abrir-material", { detail: id }));
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <p className="lbl">{lista ? `${lista.length} ${lista.length === 1 ? "material" : "materiais"}` : "Carregando…"}</p>
+        <div className="flex gap-2">
+          <Botao variante="secundario" onClick={() => rodar(async () => { const id = await bb.criarMaterial(db, { titulo: "Resumo sem título", tipo: "resumo", conteudo: "" }); await bb.ligarMateria(db, id, materiaId); abrir(id); })}>Novo resumo</Botao>
+          <Botao variante="secundario" onClick={() => rodar(async () => { const cs = await escolherArquivos(); if (cs.length) { await adicionarArquivos(db, cs, { materiaId }); await carregar(); } })}>Adicionar arquivos</Botao>
+        </div>
+      </div>
+      <Erro mensagem={erro} />
+      {lista && !lista.length && <p className="text-sm text-apagado">Nenhum material ainda. Materiais ligados à matéria ou a um dos temas dela aparecem aqui.</p>}
+      <ul className="divide-y divide-linha-suave">{lista?.map((m) => <LinhaMaterial key={m.id} m={m} abrir={() => abrir(m.id)} />)}</ul>
     </div>
   );
 }

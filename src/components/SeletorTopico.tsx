@@ -7,7 +7,7 @@ import { Botao, Campo } from "./ui";
 type Resultado = Topico & { caminho: string };
 
 /** Busca na árvore de tópicos; se não achar, oferece criar um tópico novo com o texto digitado. */
-export function SeletorTopico({ aoEscolher, aoCriar, jaLigados }: { aoEscolher: (t: Resultado) => void; aoCriar: (nome: string) => void; jaLigados: Set<number> }) {
+export function SeletorTopico({ aoEscolher, aoCriar, jaLigados }: { aoEscolher: (t: Resultado) => void; aoCriar?: (nome: string) => void; jaLigados: Set<number> }) {
   const db = useBanco();
   const [termo, setTermo] = useState("");
   const [resultados, setResultados] = useState<Resultado[]>([]);
@@ -39,10 +39,10 @@ export function SeletorTopico({ aoEscolher, aoCriar, jaLigados }: { aoEscolher: 
               className="block w-full px-3 py-1.5 text-left text-sm hover:bg-realce disabled:text-apagado/60 disabled:hover:bg-superficie"
             >
               {r.caminho}
-              {jaLigados.has(r.id) && <span className="ml-2 text-xs">(já está na matéria)</span>}
+              {jaLigados.has(r.id) && <span className="ml-2 text-xs">(já ligado)</span>}
             </button>
           ))}
-          {!exato && (
+          {!exato && aoCriar && (
             <div className="border-t border-linha-suave p-2">
               <Botao variante="secundario" className="w-full" onClick={() => { aoCriar(termo); setTermo(""); }}>
                 Criar tópico novo “{termo.trim()}”

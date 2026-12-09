@@ -41,3 +41,13 @@ export function carregarSqlJs() {
   })();
   return sqlJs;
 }
+
+/** Copia um arquivo para a biblioteca do app; devolve [nome guardado, tamanho]. */
+export const guardarMaterial = (origem: string) => invoke<[string, number]>("guardar_material", { origem });
+export const lerMaterial = async (nome: string) => new Uint8Array(await invoke<ArrayBuffer>("ler_material", { nome }));
+export const abrirMaterial = (nome: string) => invoke<void>("abrir_material", { nome });
+export const apagarArquivoMaterial = (nome: string) => invoke<void>("apagar_material", { nome });
+export const abrirLink = (url: string) => invoke<void>("abrir_link", { url });
+/** Guarda na biblioteca um arquivo arrastado (sem caminho, só os bytes). */
+export const guardarMaterialBytes = (nome: string, dados: Uint8Array) =>
+  invoke<[string, number]>("guardar_material_bytes", dados, { headers: { nome: encodeURIComponent(nome) } });

@@ -7,6 +7,7 @@ import { PaginaSemestres } from "./pages/Semestres";
 import { PaginaTopicos } from "./pages/Topicos";
 import { PaginaProvas } from "./pages/Provas";
 import { PaginaQuestoes, type MateriaPratica } from "./pages/Questoes";
+import { PaginaBiblioteca } from "./pages/Biblioteca";
 import { PaginaAjustes } from "./pages/Ajustes";
 import { PaginaFlashcards } from "./pages/Flashcards";
 import { Entrada } from "./pages/Entrada";
@@ -29,7 +30,7 @@ const MENU: { id: Pagina; rotulo: string; etapa?: number }[] = [
   { id: "provas", rotulo: "Provas-alvo" },
   { id: "questoes", rotulo: "Questões" },
   { id: "flashcards", rotulo: "Flashcards" },
-  { id: "materiais", rotulo: "Biblioteca", etapa: 4 },
+  { id: "materiais", rotulo: "Biblioteca" },
   { id: "ajustes", rotulo: "Ajustes" },
 ];
 
@@ -69,15 +70,18 @@ export default function App() {
 
   const [materiaPratica, setMateriaPratica] = useState<MateriaPratica | null>(null);
   const [materiaRevisao, setMateriaRevisao] = useState<MateriaPratica | null>(null);
+  const [materialAberto, setMaterialAberto] = useState<number | null>(null);
 
   useEffect(() => {
     const ir = (e: Event) => { setMateriaPratica(null); setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
     const irMateria = (e: Event) => { setMateriaPratica((e as CustomEvent).detail); setPagina("questoes"); };
     const revisar = (e: Event) => { setMateriaRevisao((e as CustomEvent).detail); setPagina("flashcards"); };
+    const abrirMat = (e: Event) => { setMaterialAberto((e as CustomEvent).detail); setPagina("materiais"); };
+    window.addEventListener("abrir-material", abrirMat);
     window.addEventListener("praticar", ir);
     window.addEventListener("praticar-materia", irMateria);
     window.addEventListener("revisar-materia", revisar);
-    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); };
+    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); window.removeEventListener("abrir-material", abrirMat); };
   }, []);
 
   useEffect(() => {
@@ -114,7 +118,7 @@ export default function App() {
             <span className="text-[15px] font-semibold tracking-tight">Estudo Med</span>
           </div>
           {MENU.map((m) => (
-            <button key={m.id} onClick={() => { setPagina(m.id); setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); }} aria-current={pagina === m.id ? "page" : undefined}
+            <button key={m.id} onClick={() => { setPagina(m.id); setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); setMaterialAberto(null); }} aria-current={pagina === m.id ? "page" : undefined}
               className={`flex h-10 items-center gap-3 rounded-lg px-3 text-left ${pagina === m.id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce hover:text-tinta"}`}>
               <svg className="i" viewBox="0 0 24 24" aria-hidden="true">{ICONES[m.id]}</svg>
               {m.rotulo}
@@ -130,6 +134,7 @@ export default function App() {
           {pagina === "provas" && <PaginaProvas />}
           {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify([temasIniciais, materiaPratica])} temasIniciais={temasIniciais} materia={materiaPratica} />}
           {pagina === "ajustes" && <PaginaAjustes />}
+          {pagina === "materiais" && <PaginaBiblioteca key={materialAberto ?? 0} inicial={materialAberto} />}
           {pagina === "flashcards" && <PaginaFlashcards key={materiaRevisao?.materiaId ?? 0} materia={materiaRevisao} />}
           {item.etapa && (
             <div className="mx-auto mt-24 max-w-md text-center text-apagado">

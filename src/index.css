@@ -27,3 +27,19 @@ input, select, button { font: inherit; }
 .lbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-apagado); font-weight: 500; }
 .num { font-variant-numeric: tabular-nums; }
 svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Resumos da Biblioteca */
+.resumo { line-height: 1.65; font-size: 15px; }
+.resumo h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0.2em 0 0.5em; }
+.resumo h2 { font-size: 18px; font-weight: 600; margin: 1.2em 0 0.4em; }
+.resumo h3 { font-size: 15px; font-weight: 600; margin: 1em 0 0.3em; }
+.resumo p { margin: 0.5em 0; }
+.resumo ul { list-style: disc; padding-left: 1.4em; margin: 0.4em 0; }
+.resumo ol { list-style: decimal; padding-left: 1.4em; margin: 0.4em 0; }
+.resumo blockquote { border-left: 3px solid var(--color-linha); padding-left: 0.9em; color: var(--color-tinta-2); margin: 0.6em 0; }
+.resumo code { font-family: ui-monospace, monospace; font-size: 0.9em; background: var(--color-realce); padding: 0.1em 0.3em; border-radius: 4px; }
+.resumo mark { background: color-mix(in srgb, var(--color-acento) 22%, transparent); color: inherit; padding: 0 0.15em; border-radius: 3px; }
+.resumo a { text-decoration: underline; }
+.resumo table { border-collapse: collapse; margin: 0.6em 0; font-size: 14px; }
+.resumo th, .resumo td { border: 1px solid var(--color-linha); padding: 0.35em 0.7em; text-align: left; }
+.resumo th { background: var(--color-realce); font-weight: 600; }

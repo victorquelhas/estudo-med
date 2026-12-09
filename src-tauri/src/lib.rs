@@ -46,6 +46,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "questoes tiradas do estudo de um tema",
         sql: include_str!("../migrations/0006_tema_questoes.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 7,
+        description: "biblioteca de materiais e resumos",
+        sql: include_str!("../migrations/0007_biblioteca.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 
@@ -91,6 +97,114 @@ fn salvar_arquivo(caminho: String, dados: Vec<u8>) -> Result<(), String> {
     fs::write(&caminho, dados).map_err(|e| format!("Não consegui salvar: {e}"))
 }
 
+fn pasta_biblioteca(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?.join("biblioteca");
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir)
+}
+
+/// Só o nome do arquivo, sem pastas (o front nunca manda um caminho para dentro da biblioteca).
+fn nome_seguro(nome: &str) -> Result<String, String> {
+    let n = std::path::Path::new(nome).file_name().and_then(|x| x.to_str()).ok_or("Nome de arquivo inválido.")?;
+    if n.is_empty() || n.starts_with('.') { return Err("Nome de arquivo inválido.".into()); }
+    Ok(n.to_string())
+}
+
+/// Copia um arquivo para a biblioteca do app. Devolve o nome guardado e o tamanho.
+#[tauri::command]
+fn guardar_material(app: tauri::AppHandle, origem: String) -> Result<(String, u64), String> {
+    let dir = pasta_biblioteca(&app)?;
+    let base = nome_seguro(&origem)?;
+    let mut nome = base.clone();
+    let mut n = 2;
+    while dir.join(&nome).exists() {
+        let p = std::path::Path::new(&base);
+        let stem = p.file_stem().and_then(|x| x.to_str()).unwrap_or("arquivo");
+        nome = match p.extension().and_then(|x| x.to_str()) { Some(ext) => format!("{stem} ({n}).{ext}"), None => format!("{stem} ({n})") };
+        n += 1;
+    }
+    let bytes = fs::copy(&origem, dir.join(&nome)).map_err(|e| format!("Não consegui copiar: {e}"))?;
+    Ok((nome, bytes))
+}
+
+/// Guarda na biblioteca um arquivo arrastado para a janela (bytes crus; nome no cabeçalho "nome", em URI encoding).
+#[tauri::command]
+fn guardar_material_bytes(app: tauri::AppHandle, request: tauri::ipc::Request) -> Result<(String, u64), String> {
+    let tauri::ipc::InvokeBody::Raw(dados) = request.body() else { return Err("Envio inválido.".into()) };
+    let nome_cod = request.headers().get("nome").and_then(|v| v.to_str().ok()).ok_or("Falta o nome do arquivo.")?;
+    let nome = percent_decode(nome_cod);
+    let dir = pasta_biblioteca(&app)?;
+    let base = nome_seguro(&nome)?;
+    let mut final_ = base.clone();
+    let mut n = 2;
+    while dir.join(&final_).exists() {
+        let p = std::path::Path::new(&base);
+        let stem = p.file_stem().and_then(|x| x.to_str()).unwrap_or("arquivo");
+        final_ = match p.extension().and_then(|x| x.to_str()) { Some(ext) => format!("{stem} ({n}).{ext}"), None => format!("{stem} ({n})") };
+        n += 1;
+    }
+    fs::write(dir.join(&final_), dados).map_err(|e| format!("Não consegui gravar: {e}"))?;
+    Ok((final_, dados.len() as u64))
+}
+
+fn percent_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) { out.push(v); i += 3; continue; }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Lê um arquivo da biblioteca (para extrair o texto de PDFs).
+#[tauri::command]
+fn ler_material(app: tauri::AppHandle, nome: String) -> Result<tauri::ipc::Response, String> {
+    let caminho = pasta_biblioteca(&app)?.join(nome_seguro(&nome)?);
+    fs::read(caminho).map(tauri::ipc::Response::new).map_err(|e| format!("Não consegui ler: {e}"))
+}
+
+/// Abre o arquivo no app padrão do Mac (Preview para PDF, etc.).
+#[tauri::command]
+fn abrir_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
+    let caminho = pasta_biblioteca(&app)?.join(nome_seguro(&nome)?);
+    if !caminho.exists() { return Err("O arquivo não está mais na biblioteca.".into()); }
+    #[cfg(target_os = "macos")]
+    let prog = "open";
+    #[cfg(target_os = "windows")]
+    let prog = "explorer";
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let prog = "xdg-open";
+    std::process::Command::new(prog).arg(&caminho).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
+    Ok(())
+}
+
+/// Abre um link no navegador padrão.
+#[tauri::command]
+fn abrir_link(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) { return Err("Link inválido.".into()); }
+    #[cfg(target_os = "macos")]
+    let prog = "open";
+    #[cfg(target_os = "windows")]
+    let prog = "explorer";
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    let prog = "xdg-open";
+    std::process::Command::new(prog).arg(&url).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
+    Ok(())
+}
+
+/// Apaga o arquivo da biblioteca.
+#[tauri::command]
+fn apagar_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
+    let caminho = pasta_biblioteca(&app)?.join(nome_seguro(&nome)?);
+    if caminho.exists() { fs::remove_file(caminho).map_err(|e| e.to_string())?; }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -100,7 +214,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo])
+        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }
