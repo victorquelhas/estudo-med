@@ -86,7 +86,7 @@ export const areaDaQuestao = (q: Pick<Candidata, "area" | "especialidade">) =>
   q.area ? (norm(q.area) === "obstetricia" ? "Obstetrícia" : q.area) : q.especialidade ? grandeArea(q.especialidade) : null;
 
 /**
- * Provas completas da banca no banco: anos com 80 a 160 questões e pelo menos 6 grandes áreas.
+ * Provas completas da banca no banco: anos com 80 a 250 questões (até duas aplicações) 5 ou mais grandes áreas com 5% ou mais e nenhuma com mais de 40%.
  * (Anos com poucas questões estão incompletos; com muitas, misturam outras provas da instituição.)
  */
 export function provasCompletas(perfil: PerfilProva, banco: Candidata[], op: { anos?: number; ateAno?: number } = {}): Candidata[] {
@@ -95,7 +95,15 @@ export function provasCompletas(perfil: PerfilProva, banco: Candidata[], op: { a
   const porAno = new Map<number, Candidata[]>();
   for (const q of proprias) porAno.set(q.ano!, [...(porAno.get(q.ano!) ?? []), q]);
   const anos = [...porAno.entries()]
-    .filter(([, qs]) => qs.length >= 80 && qs.length <= 160 && new Set(qs.map(areaDaQuestao)).size >= 6)
+    .filter(([, qs]) => {
+      if (qs.length < 80 || qs.length > 250) return false;
+      // Prova geral: pelo menos 5 grandes áreas com 5% ou mais (exclui provas de uma área só, como R+ de GO).
+      const conta = new Map<string, number>();
+      for (const q of qs) { const a = areaDaQuestao(q); if (a) conta.set(a, (conta.get(a) ?? 0) + 1); }
+      const n = [...conta.values()].reduce((a, b) => a + b, 0);
+      // e nenhuma área com mais de 40% (prova de uma área só misturada no mesmo ano).
+      return [...conta.values()].filter((x) => x >= n * 0.05).length >= 5 && Math.max(...conta.values()) <= n * 0.4;
+    })
     .map(([a]) => a).sort((a, b) => b - a).slice(0, op.anos ?? 3);
   return proprias.filter((q) => anos.includes(q.ano!));
 }

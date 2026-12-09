@@ -352,7 +352,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
         <article className="rounded-xl border border-linha bg-superficie p-6">
           <header className="mb-4 flex flex-wrap items-center gap-2">
             <span className={`rounded-full px-3 py-1 text-sm font-semibold ${q.banca ? "bg-tinta text-superficie" : "bg-linha-suave text-apagado"}`}>
-              {q.banca ?? "Banca não informada"}{q.ano ? ` · ${q.ano}` : ""}
+              {q.banca ?? (q.bancaProvavel ? `${q.bancaProvavel.banca} (provável)` : "Banca não informada")}{q.ano ? ` · ${q.ano}` : q.bancaProvavel ? ` · ${q.bancaProvavel.ano}` : ""}
             </span>
             {(q.topicos.length ? q.topicos : [atual.caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
             <MarcadorFrequencia f={(q.topicos.length ? q.topicos : [atual.caminho]).map(freq).filter((f) => f !== null).sort((a, b) => b.peso - a.peso)[0] ?? null} />

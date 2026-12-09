@@ -76,8 +76,9 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
                   {detalhado ? (
                     <button onClick={() => setAberta(q.id)} className="min-w-0 flex-1 py-1 text-left">
                       <span className="flex items-center gap-2">
-                        <span className={`shrink-0 rounded px-1.5 text-xs font-semibold ${q.banca ? (ehAlvo?.(q.banca) ? "bg-tinta text-superficie" : "bg-realce") : "bg-realce text-apagado"}`}>{q.banca ?? "Sem banca"}</span>
+                        <span className={`shrink-0 rounded px-1.5 text-xs font-semibold ${q.banca ? (ehAlvo?.(q.banca) ? "bg-tinta text-superficie" : "bg-realce") : "bg-realce text-apagado"}`}>{q.banca ?? (q.bancaProvavel ? `${q.bancaProvavel}?` : "Sem banca")}</span>
                         {q.ano && <span className="num shrink-0 text-xs text-apagado">{q.ano}</span>}
+                        {!q.banca && q.bancaProvavel && <span className="shrink-0 text-[11px] text-apagado" title="Banca deduzida pela posição da questão no banco (acerta 97% das vezes)">provável{q.anoProvavel ? ` · ${q.anoProvavel}` : ""}</span>}
                         {ehOculta(q) && <span className="shrink-0 text-[11px] text-apagado">fora das bancas-alvo</span>}
                         <span className="min-w-0 flex-1 truncate text-tinta-2">{q.enunciado}</span>
                         {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
@@ -91,7 +92,7 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
                     </button>
                   ) : (
                   <button onClick={() => setAberta(q.id)} className="flex min-w-0 flex-1 gap-2 py-0.5 text-left">
-                    <span className="shrink-0 text-xs font-semibold">{q.banca ?? "—"}{q.ano ? ` ${q.ano}` : ""}</span>
+                    <span className="shrink-0 text-xs font-semibold">{q.banca ?? (q.bancaProvavel ? `${q.bancaProvavel} (provável)` : "—")}{q.ano ? ` ${q.ano}` : ""}</span>
                     <span className="min-w-0 flex-1 truncate text-tinta-2">{q.enunciado}</span>
                     {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
                     {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}

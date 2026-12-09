@@ -28,6 +28,19 @@ export interface Questao {
   tem_imagem: number;
   alternativas: { letra: string; texto: string }[];
   topicos: string[];                   // "Cardiologia › Síncope"
+  /** Sem banca oficial: banca e ano deduzidos pelo banco (tabela questao_banca_inferida), mostrados como "provável". */
+  bancaProvavel?: { banca: string; ano: number } | null;
+}
+
+const temInferida = new WeakMap<Db, Promise<boolean>>();
+/** O banco tem a tabela de bancas prováveis (questao_banca_inferida)? */
+function bancoTemInferida(banco: Db): Promise<boolean> {
+  let p = temInferida.get(banco);
+  if (!p) {
+    p = banco.select<{ n: number }>("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'questao_banca_inferida'").then((r) => r[0]?.n > 0).catch(() => false);
+    temInferida.set(banco, p);
+  }
+  return p;
 }
 
 export interface Filtro {
@@ -84,7 +97,9 @@ export async function obterQuestao(banco: Db, id: number): Promise<Questao | nul
     "SELECT m.nome AS materia, t.nome AS topico FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id WHERE qt.questao_id = ?", [id],
   );
   const { codigo_ext, ...resto } = q;
-  return { ...resto, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => `${especialidadeNoApp(t.materia)} › ${t.topico}`) };
+  const [prov] = !q.banca && (await bancoTemInferida(banco))
+    ? await banco.select<{ banca: string; ano: number }>("SELECT banca, ano FROM questao_banca_inferida WHERE questao_id = ?", [id]) : [];
+  return { ...resto, bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => `${especialidadeNoApp(t.materia)} › ${t.topico}`) };
 }
 
 /** Quantas questões o banco tem por especialidade (para os filtros). */
@@ -197,13 +212,15 @@ export async function importarQuestoes(
 
 // ---------- Ver e corrigir as questões de um tema ----------
 
-export interface ResumoQuestao { id: number; ref: string; banca: string | null; ano: number | null; enunciado: string; gabarito: string | null; origem: string; revisada: number; tags: string[] }
+export interface ResumoQuestao { id: number; ref: string; banca: string | null; ano: number | null; enunciado: string; gabarito: string | null; origem: string; revisada: number; tags: string[]; bancaProvavel?: string | null; anoProvavel?: number | null }
 
 /** Questões de um tema ("Especialidade", "Tópico"), mais recentes primeiro. */
 export async function questoesDoTema(banco: Db, especialidade: string, topico: string): Promise<ResumoQuestao[]> {
   const materia = NOME_NO_BANCO[especialidade] ?? especialidade;
+  const inf = await bancoTemInferida(banco);
   const linhas = await banco.select<Omit<ResumoQuestao, "tags"> & { codigo_ext: string | null; topico: string; tags: string | null }>(
     `SELECT q.id, q.codigo_ext, q.banca, q.ano, q.enunciado, q.gabarito, q.origem, q.revisada, t.nome AS topico,
+            ${inf ? "(SELECT i.banca FROM questao_banca_inferida i WHERE i.questao_id = q.id AND q.banca IS NULL) AS bancaProvavel, (SELECT i.ano FROM questao_banca_inferida i WHERE i.questao_id = q.id AND q.banca IS NULL) AS anoProvavel," : ""}
             (SELECT group_concat(tg.nome, '|') FROM questao_tags x JOIN tags tg ON tg.id = x.tag_id WHERE x.questao_id = q.id) AS tags
        FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id JOIN questoes q ON q.id = qt.questao_id
       WHERE m.nome = ? ORDER BY q.ano DESC, q.id`, [materia]);
