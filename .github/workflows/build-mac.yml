@@ -55,7 +55,8 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - run: npm ci
+      # better-sqlite3 (só dos testes) não compila com o Visual Studio do runner; o app não precisa dele.
+      - run: npm ci --ignore-scripts
       - run: npx tauri build --bundles nsis
       - uses: actions/upload-artifact@v4
         with:
