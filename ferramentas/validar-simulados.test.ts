@@ -1,4 +1,9 @@
 import { it } from "vitest";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+
+// Roda só onde houver o banco instalado. Caminho: variável BANCO ou a pasta do app no Linux/Mac.
+const BANCO = process.env.BANCO ?? [`${homedir()}/.config/med.estudo.app/questoes.db`, `${homedir()}/Library/Application Support/med.estudo.app/questoes.db`].find(existsSync) ?? "";
 import BetterSqlite3 from "better-sqlite3";
 import { listarCandidatas } from "../src/db/questoes";
 import presets from "../src/db/presets-provas.json";
@@ -8,8 +13,8 @@ import { montarSimulado, pesosPorEspecialidade, grandeArea, provasCompletas, are
 
 const grande = (e: string) => grandeArea(e);
 
-it("valida", { timeout: 900000 }, async () => {
-  const s = new BetterSqlite3("/root/.config/med.estudo.app/questoes.db", { readonly: true });
+it.skipIf(!BANCO)("simulados x prova real mais recente", { timeout: 900000 }, async () => {
+  const s = new BetterSqlite3(BANCO, { readonly: true });
   const db = { execute: async () => ({ rowsAffected: 0 }), select: async (q: string, p: unknown[] = []) => s.prepare(q).all(...p) } as never;
   const cands = await listarCandidatas(db);
   for (const p of (presets as { presets: PerfilProva[] }).presets) {
