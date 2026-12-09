@@ -15,7 +15,7 @@ function ehDuplicado(e: unknown): boolean {
   return /UNIQUE constraint failed/i.test(String(e instanceof Error ? e.message : e));
 }
 
-async function idInserido(db: Db, r: { lastInsertId?: number }): Promise<number> {
+export async function idInserido(db: Db, r: { lastInsertId?: number }): Promise<number> {
   if (r.lastInsertId) return r.lastInsertId;
   const [{ id }] = await db.select<{ id: number }>("SELECT last_insert_rowid() AS id");
   return id;
@@ -364,9 +364,11 @@ export interface Ajustes {
   bancoLinkVersao: string;
   /** Versão do banco instalada pelo app (null: instalada à mão, versão desconhecida). */
   bancoVersao: string | null;
+  /** Endereço secreto da Google Agenda no formato iCal (.ics), para mostrar as aulas no Início. */
+  calendarioIcs: string;
 }
 export type Modo = "semestre" | "treino";
-const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, soBancasAlvoNosTopicos: false, bancoLinkArquivo: "", bancoLinkVersao: "", bancoVersao: null };
+const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, soBancasAlvoNosTopicos: false, bancoLinkArquivo: "", bancoLinkVersao: "", bancoVersao: null, calendarioIcs: "" };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");

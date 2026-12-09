@@ -3,6 +3,7 @@ import * as repo from "../db/repo";
 import type { Ajustes } from "../db/repo";
 import { useBanco } from "../contexto";
 import { SecaoBanco } from "../components/AtualizarBanco";
+import { salvarTema, temaSalvo, type Tema } from "../tema";
 
 export function PaginaAjustes() {
   const db = useBanco();
@@ -12,6 +13,7 @@ export function PaginaAjustes() {
   return (
     <div className="mx-auto max-w-4xl p-8">
       <h1 className="mb-6 text-[32px] font-semibold leading-tight tracking-tight">Ajustes</h1>
+      <Aparencia />
       <section className="mb-5 rounded-xl border border-linha bg-superficie p-5">
         <p className="lbl mb-3">Tela de entrada</p>
         <label className="flex items-center gap-3 px-2 text-sm">
@@ -60,5 +62,28 @@ function Opcao({ marcada, aoMudar, titulo, texto }: { marcada: boolean; aoMudar:
       <input type="radio" className="mt-1 accent-tinta" checked={marcada} onChange={aoMudar} />
       <span><span className="block font-medium">{titulo}</span><span className="text-sm text-apagado">{texto}</span></span>
     </label>
+  );
+}
+
+function Aparencia() {
+  const [tema, setTema] = useState<Tema>(temaSalvo());
+  const opcoes: [Tema, string, string][] = [["claro", "Claro", "Fundo cinza claro"], ["escuro", "Escuro", "Melhor à noite"], ["sistema", "Igual ao sistema", "Segue o Mac ou o Windows"]];
+  return (
+    <section className="mb-5 rounded-xl border border-linha bg-superficie p-5">
+      <p className="lbl mb-3">Aparência</p>
+      <div role="radiogroup" aria-label="Aparência" className="grid grid-cols-3 gap-3">
+        {opcoes.map(([id, nome, dica]) => (
+          <button key={id} role="radio" aria-checked={tema === id} onClick={() => { salvarTema(id); setTema(id); }}
+            className={`rounded-xl border p-3 text-left ${tema === id ? "border-tinta ring-1 ring-tinta" : "border-linha hover:bg-lateral"}`}>
+            <span className={`mb-2 flex h-14 overflow-hidden rounded-lg border border-linha`}>
+              {id !== "escuro" && <span className="flex flex-1 items-end gap-1 bg-[#E9E8E3] p-2"><span className="h-6 w-3 rounded bg-[#FAFAF8]" /><span className="h-3 flex-1 rounded bg-[#1D1D1B]" /></span>}
+              {id !== "claro" && <span className="flex flex-1 items-end gap-1 bg-[#191917] p-2"><span className="h-6 w-3 rounded bg-[#252523]" /><span className="h-3 flex-1 rounded bg-[#ECEAE4]" /></span>}
+            </span>
+            <span className="block text-sm font-medium">{nome}</span>
+            <span className="block text-xs text-apagado">{dica}</span>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }

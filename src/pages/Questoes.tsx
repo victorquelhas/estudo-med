@@ -417,7 +417,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
           </div>
           <label className="mt-2 flex items-center justify-between gap-2 text-[13px]">
             {simulado ? "Gerar cards dos erros no fim" : "Gerar cards dos erros"}
-            <input type="checkbox" className="h-4 w-4 accent-[#1D1D1B]" checked={cardsAuto}
+            <input type="checkbox" className="h-4 w-4 accent-[var(--color-tinta)]" checked={cardsAuto}
               onChange={(e) => { setCardsAuto(e.target.checked); void repo.salvarAjustes(db, { cardsDosErros: e.target.checked }); }} />
           </label>
         </div>

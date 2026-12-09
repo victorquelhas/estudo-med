@@ -21,6 +21,26 @@
   --color-acerto: #2F7D4F;
 }
 
+/* Modo escuro: os mesmos nomes de cor, em tons de grafite quente. */
+html.escuro {
+  color-scheme: dark;
+  --color-fundo: #191917;
+  --color-lateral: #1F1F1D;
+  --color-superficie: #252523;
+  --color-linha: #393834;
+  --color-linha-suave: #2E2E2B;
+  --color-realce: #34332F;
+  --color-borda-campo: #46443F;
+  --color-contorno: #57554F;
+  --color-tinta: #ECEAE4;
+  --color-tinta-2: #CFCDC5;
+  --color-apagado: #9D9A92;
+  --color-grafite: #2D2C29;
+  --color-acento: #E8692A;
+  --color-acento-texto: #F2915C;
+  --color-acerto: #5CB585;
+}
+
 html, body, #root { height: 100%; }
 body { @apply bg-fundo text-tinta antialiased text-sm; line-height: 1.5; }
 input, select, button { font: inherit; }

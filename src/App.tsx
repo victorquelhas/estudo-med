@@ -10,6 +10,7 @@ import { PaginaQuestoes, type MateriaPratica } from "./pages/Questoes";
 import { PaginaBiblioteca } from "./pages/Biblioteca";
 import { PaginaAjustes } from "./pages/Ajustes";
 import { PaginaFlashcards } from "./pages/Flashcards";
+import { escuroAgora, salvarTema } from "./tema";
 import { Entrada } from "./pages/Entrada";
 import { InicioSemestre, InicioTreino } from "./pages/Inicio";
 import { PaginaMateria } from "./pages/Materia";
@@ -184,7 +185,8 @@ export default function App() {
         <nav aria-label="Principal" className="flex w-56 shrink-0 flex-col gap-1 border-r border-linha bg-lateral px-4 py-6">
           <div className="flex items-center gap-2.5 px-3 pb-7">
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-tinta"><div className="h-2 w-2 rounded-full bg-acento" /></div>
-            <span className="text-[15px] font-semibold tracking-tight">Estudo Med</span>
+            <span className="flex-1 text-[15px] font-semibold tracking-tight">Estudo Med</span>
+            <BotaoTema />
           </div>
           <div role="radiogroup" aria-label="Modo" className="mb-4 grid grid-cols-2 rounded-lg bg-realce p-0.5 text-xs font-medium">
             {(["semestre", "treino"] as Modo[]).map((m) => (
@@ -219,5 +221,27 @@ export default function App() {
       <AvisoBancoNovo />
       </ModoContexto.Provider>
     </BancoContexto.Provider>
+  );
+}
+
+/** Alterna claro/escuro direto do menu (Ajustes tem também "igual ao sistema"). */
+function BotaoTema() {
+  const [escuro, setEscuro] = useState(escuroAgora());
+  useEffect(() => {
+    const m = () => setEscuro(escuroAgora());
+    window.addEventListener("tema-mudou", m);
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    mq?.addEventListener("change", m);
+    return () => { window.removeEventListener("tema-mudou", m); mq?.removeEventListener("change", m); };
+  }, []);
+  return (
+    <button onClick={() => salvarTema(escuro ? "claro" : "escuro")} title={escuro ? "Usar modo claro" : "Usar modo escuro"} aria-label={escuro ? "Usar modo claro" : "Usar modo escuro"}
+      className="flex h-7 w-7 items-center justify-center rounded-md text-apagado hover:bg-realce hover:text-tinta">
+      <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+        {escuro
+          ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>
+          : <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />}
+      </svg>
+    </button>
   );
 }

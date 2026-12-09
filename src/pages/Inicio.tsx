@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import * as repo from "../db/repo";
 import * as mt from "../db/materias";
 import * as ini from "../db/inicio";
@@ -6,6 +6,8 @@ import { desempenho } from "../db/questoes";
 import { filaDeRevisao } from "../db/flashcards";
 import type { Materia, Semestre, TopicoDaMateria } from "../db/tipos";
 import { useBanco, useBancoQuestoes } from "../contexto";
+import { ProximasAulas } from "../components/ProximasAulas";
+import type { ProximaAula } from "../db/agenda";
 
 const disparar = (nome: string, detalhe?: unknown) => window.dispatchEvent(new CustomEvent(nome, { detail: detalhe }));
 const pct = (a: number, f: number) => (f ? Math.round((a / f) * 100) : 0);
@@ -58,7 +60,7 @@ function Numero({ rotulo, valor, detalhe }: { rotulo: string; valor: ReactNode; 
 
 function PainelHoje({ titulo, meta, numeros, botoes }: { titulo: string; meta: number; numeros: ReactNode; botoes: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-grafite p-6 text-superficie">
+    <section className="rounded-2xl bg-grafite p-6 text-[#FAFAF8] [.escuro_&]:ring-1 [.escuro_&]:ring-linha">
       <p className="mb-4 text-sm font-medium opacity-80">{titulo}</p>
       <div className="flex items-center gap-8">
         <Anel valor={meta} />
@@ -70,7 +72,7 @@ function PainelHoje({ titulo, meta, numeros, botoes }: { titulo: string; meta: n
 }
 
 function BotaoEscuro({ acento, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { acento?: boolean }) {
-  return <button {...p} className={`h-10 rounded-lg px-4 font-medium disabled:opacity-40 ${acento ? "bg-acento text-white hover:brightness-110" : "border border-white/20 text-superficie hover:bg-white/10"}`} />;
+  return <button {...p} className={`h-10 rounded-lg px-4 font-medium disabled:opacity-40 ${acento ? "bg-acento text-white hover:brightness-110" : "border border-white/20 text-white hover:bg-white/10"}`} />;
 }
 
 function Cartao({ titulo, acao, children, className = "" }: { titulo: string; acao?: ReactNode; children: ReactNode; className?: string }) {
@@ -158,6 +160,17 @@ export function InicioSemestre({ ir }: { ir: (pagina: "semestres" | "materiais",
 
   useEffect(() => { if (banco) void ini.desempenhoPorTema(db, banco).then(setTemas); }, [db, banco]);
 
+  const [aulasSemana, setAulasSemana] = useState<number | null>(null);
+  const listaMaterias = useMemo(() => materias.map((m) => ({ id: m.materia.id, nome: m.materia.nome })), [materias]);
+  // Datas de aula do plano de ensino (só o dia, sem hora) nos próximos 7 dias.
+  const aulasDoPlano = useMemo<ProximaAula[]>(() => {
+    const hj = repo.dataLocal(new Date());
+    const fim = repo.dataLocal(new Date(Date.now() + 7 * 86400000));
+    return materias.flatMap((m) => m.temas.filter((t) => t.data_aula && t.data_aula >= hj && t.data_aula <= fim).map((t) => {
+      const [a, me, d] = t.data_aula!.split("-").map(Number);
+      return { quando: new Date(a, me - 1, d), temHora: false, fim: null, titulo: t.nome, materia: m.materia.nome, local: null, origem: "plano" as const };
+    }));
+  }, [materias]);
   if (semestre === undefined) return null;
   const titulo = `Bom estudo${nome ? `, ${nome}` : ""}.`;
   if (!semestre) {
@@ -191,7 +204,7 @@ export function InicioSemestre({ ir }: { ir: (pagina: "semestres" | "materiais",
           numeros={<>
             <Numero rotulo="Cards para revisar" valor={cardsPendentes} detalhe={feito.cards ? `${plural(feito.cards, "revisado", "revisados")} hoje` : "dos temas do semestre"} />
             <Numero rotulo="Questões" valor={<>{feito.questoes}<span className="text-base opacity-50">/{meta}</span></>} detalhe={feito.questoes ? `${pct(feito.acertos, feito.questoes)}% de acerto` : "meta do dia"} />
-            <Numero rotulo="Aulas na semana" valor={proximas.length} detalhe="próximos 7 dias" />
+            <Numero rotulo="Aulas na semana" valor={aulasSemana ?? proximas.length} detalhe="próximos 7 dias" />
           </>}
           botoes={<>
             <BotaoEscuro acento disabled={!ids.length} onClick={() => disparar(cardsPendentes ? "revisar-materia" : "praticar-materia", doSemestre)}>
@@ -199,18 +212,7 @@ export function InicioSemestre({ ir }: { ir: (pagina: "semestres" | "materiais",
             </BotaoEscuro>
             <BotaoEscuro disabled={!ids.length} onClick={() => disparar("praticar-materia", doSemestre)}>Só questões</BotaoEscuro>
           </>} />
-        <Cartao titulo="Próximas aulas">
-          {!proximas.length ? <p className="text-sm text-apagado">Nenhuma aula marcada para os próximos 7 dias. As datas vêm do plano de ensino, em cada matéria.</p> : (
-            <ul className="flex flex-col gap-2.5">
-              {proximas.map((t) => (
-                <li key={`${t.materia}-${t.topico_id}`} className="flex gap-3">
-                  <span className="num w-12 shrink-0 text-xs font-semibold text-acento-texto">{t.data_aula === hoje ? "Hoje" : t.data_aula!.slice(8, 10) + "/" + t.data_aula!.slice(5, 7)}</span>
-                  <span className="min-w-0"><span className="block truncate font-medium">{t.nome}</span><span className="block truncate text-xs text-apagado">{t.materia}</span></span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Cartao>
+        <ProximasAulas semestreId={semestre.id} materias={listaMaterias} plano={aulasDoPlano} aoContar={setAulasSemana} />
       </div>
 
       <div className="mt-4 grid grid-cols-[1fr_320px] gap-4">

@@ -58,6 +58,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "escolha de questoes por semestre",
         sql: include_str!("../migrations/0008_escopo_estudo.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 9,
+        description: "horarios das aulas",
+        sql: include_str!("../migrations/0009_horarios.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 
