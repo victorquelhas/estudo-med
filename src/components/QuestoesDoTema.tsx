@@ -83,6 +83,7 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
                         <span className="min-w-0 flex-1 truncate text-tinta-2">{q.enunciado}</span>
                         {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
                         {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}
+                        {!!q.sugerido && <span className="shrink-0 text-[11px] text-apagado" title="Tema escolhido pelo classificador automático (acerta cerca de 94%). Se estiver errado, abra a questão e tire do tema.">tema sugerido</span>}
                       </span>
                       {q.tags.length > 0 && (
                         <span className="mt-1 flex flex-wrap gap-1">

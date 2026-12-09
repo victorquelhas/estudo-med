@@ -355,6 +355,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
               {q.banca ?? (q.bancaProvavel ? `${q.bancaProvavel.banca} (provável)` : "Banca não informada")}{q.ano ? ` · ${q.ano}` : q.bancaProvavel ? ` · ${q.bancaProvavel.ano}` : ""}
             </span>
             {(q.topicos.length ? q.topicos : [atual.caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
+            {q.temaSugerido && <span className="text-[11px] text-apagado" title="Tema escolhido pelo classificador automático (acerta cerca de 94%)">(tema sugerido)</span>}
             <MarcadorFrequencia f={(q.topicos.length ? q.topicos : [atual.caminho]).map(freq).filter((f) => f !== null).sort((a, b) => b.peso - a.peso)[0] ?? null} />
           </header>
           <p className="whitespace-pre-line leading-relaxed">{q.enunciado}</p>

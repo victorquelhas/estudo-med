@@ -56,7 +56,8 @@ CREATE TABLE alternativas (
 CREATE TABLE questao_topicos (
   questao_id INTEGER NOT NULL REFERENCES questoes(id) ON DELETE CASCADE,
   topico_id  INTEGER NOT NULL REFERENCES topicos(id),
-  confianca  TEXT NOT NULL DEFAULT 'arquivo' CHECK (confianca IN ('arquivo','tag','manual','claude')),
+  confianca  TEXT NOT NULL DEFAULT 'arquivo' CHECK (confianca IN ('arquivo','tag','manual','claude','similaridade','automatica')),
+  margem     REAL,  -- só nas automáticas: folga do classificador
   PRIMARY KEY (questao_id, topico_id)
 );
 
