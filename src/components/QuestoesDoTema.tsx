@@ -86,15 +86,15 @@ export function EditorQuestao({ banco, id, especialidade, topico, aoFechar }: { 
         className="w-full rounded-lg border border-borda-campo bg-superficie p-2 outline-none focus:border-tinta" />
       {form.alternativas.filter((a) => a.texto.trim()).map((a) => (
         <div key={a.letra} className="flex items-center gap-2">
-          <button title="Marcar como gabarito" onClick={() => setForm({ ...form, gabarito: a.letra })}
-            className={`h-7 w-7 shrink-0 rounded-full text-xs font-semibold ${form.gabarito === a.letra ? "bg-acerto text-white" : "border border-borda-campo"}`}>{a.letra}</button>
+          <span title={form.gabarito === a.letra ? "Gabarito" : undefined}
+            className={`grid place-items-center h-7 w-7 shrink-0 rounded-full text-xs font-semibold ${form.gabarito === a.letra ? "bg-acerto text-white" : "border border-borda-campo"}`}>{a.letra}</span>
           <p className="flex-1 rounded-lg bg-fundo/60 px-3 py-1.5 text-tinta-2">{a.texto}</p>
         </div>
       ))}
       <Erro mensagem={erro} />
       <div className="flex flex-wrap items-center gap-2">
         <Botao onClick={() => rodar(async () => {
-          await bq.editarQuestao(banco, id, { enunciado: form.enunciado, alternativas: q.alternativas, gabarito: form.gabarito, banca: form.banca.trim() || null, ano: form.ano ? Number(form.ano) : null });
+          await bq.editarQuestao(banco, id, { enunciado: form.enunciado, alternativas: q.alternativas, gabarito: q.gabarito, banca: form.banca.trim() || null, ano: form.ano ? Number(form.ano) : null });
           aoFechar();
         })}>Salvar correção</Botao>
         {especialidade && topico && <Botao variante="secundario" onClick={() => rodar(async () => { await bq.tirarDoTema(banco, id, especialidade, topico); aoFechar(); })}>Tirar deste tema</Botao>}
