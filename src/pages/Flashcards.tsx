@@ -3,6 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import * as fc from "../db/flashcards";
 import type { Baralho, Card, Nota } from "../db/flashcards";
 import * as repo from "../db/repo";
+import * as mt from "../db/materias";
 import { useAcao, useBanco } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
 import { carregarSqlJs, salvarArquivo } from "../db/tauri";
@@ -12,11 +13,11 @@ import { frenteDaLacuna, numerosDasLacunas, versoDaLacuna } from "../flashcards/
 import { htmlSeguro, textoPuro } from "../flashcards/html";
 import { readFile } from "../importar/arquivo";
 
-type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | null } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
+type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | null; materia?: { materiaId: number; nome: string } } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
 
-export function PaginaFlashcards() {
-  const [tela, setTela] = useState<Tela>({ tipo: "lista" });
-  if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} aoSair={() => setTela({ tipo: "lista" })} />;
+export function PaginaFlashcards({ materia = null }: { materia?: { materiaId: number; nome: string } | null }) {
+  const [tela, setTela] = useState<Tela>(materia ? { tipo: "revisar", baralho: null, materia } : { tipo: "lista" });
+  if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} materia={tela.materia} aoSair={() => setTela({ tipo: "lista" })} />;
   if (tela.tipo === "baralho") return <DetalheBaralho id={tela.id} aoVoltar={() => setTela({ tipo: "lista" })} aoNovo={() => setTela({ tipo: "novo", baralho: tela.id })} aoEstudar={() => setTela({ tipo: "revisar", baralho: tela.id })} />;
   if (tela.tipo === "novo") return <NovoCard baralhoInicial={tela.baralho} aoVoltar={() => setTela(tela.baralho ? { tipo: "baralho", id: tela.baralho } : { tipo: "lista" })} />;
   return <Lista ir={setTela} />;
@@ -99,7 +100,7 @@ function lados(c: Card) {
 
 const ROTULOS: Record<Nota, string> = { 1: "Errei", 2: "Difícil", 3: "Bom", 4: "Fácil" };
 
-function Revisao({ baralho, aoSair }: { baralho: number | null; aoSair: () => void }) {
+function Revisao({ baralho, materia, aoSair }: { baralho: number | null; materia?: { materiaId: number; nome: string }; aoSair: () => void }) {
   const db = useBanco();
   const [fila, setFila] = useState<Card[] | null>(null);
   const [virado, setVirado] = useState(false);
@@ -107,9 +108,10 @@ function Revisao({ baralho, aoSair }: { baralho: number | null; aoSair: () => vo
 
   const recarregar = useCallback(async () => {
     const a = await repo.obterAjustes(db);
-    setFila(await fc.filaDeRevisao(db, baralho, new Date(), a.novosPorDia));
+    const guids = materia ? (await mt.cardsDaMateria(db, materia.materiaId)).map((c) => c.guid) : undefined;
+    setFila(await fc.filaDeRevisao(db, baralho, new Date(), a.novosPorDia, guids));
     setVirado(false);
-  }, [db, baralho]);
+  }, [db, baralho, materia]);
   useEffect(() => { void recarregar(); }, [recarregar]);
 
   const card = fila?.[0];
@@ -146,7 +148,7 @@ function Revisao({ baralho, aoSair }: { baralho: number | null; aoSair: () => vo
     <div className="mx-auto max-w-3xl p-8">
       <div className="mb-4 flex items-center gap-3">
         <Botao variante="fantasma" onClick={aoSair}>← Sair</Botao>
-        <span className="num text-sm text-apagado">{fila.length} na fila · {feitos} feitos</span>
+        <span className="num text-sm text-apagado">{materia ? `${materia.nome} · ` : ""}{fila.length} na fila · {feitos} feitos</span>
         <div className="flex-1" />
         <Botao variante="fantasma" disabled={!feitos} onClick={async () => { await fc.desfazerUltima(db); setFeitos((x) => Math.max(0, x - 1)); await recarregar(); }}>Desfazer</Botao>
       </div>

@@ -192,3 +192,15 @@ describe("dias seguidos de uso", () => {
     expect(repo.saudacao(new Date(2026, 0, 1, 21))).toBe("Boa noite");
   });
 });
+
+describe("nomes em NFC", () => {
+  it("converte nomes decompostos da semente antiga", async () => {
+    const { bancoDeTeste } = await import("./banco-teste");
+    const repo = await import("../src/db/repo");
+    const db = bancoDeTeste();
+    await db.execute("INSERT INTO topicos (nome, pai_id, origem) VALUES (?, NULL, 'semente')", ["Obstetrícia".normalize("NFD")]);
+    expect(await repo.nomesEmNfc(db)).toBe(1);
+    const [t] = await repo.listarTopicos(db);
+    expect(t.nome).toBe("Obstetrícia".normalize("NFC"));
+  });
+});

@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import * as repo from "../src/db/repo";
+import * as mt from "../src/db/materias";
+import * as f from "../src/db/flashcards";
+import { extrairPlano, limparLinha } from "../src/plano/extrair";
+import { bancoDeTeste } from "./banco-teste";
+import { bancoQuestoes } from "./banco-questoes-teste";
+
+async function preparar() {
+  const db = bancoDeTeste();
+  await repo.semearTopicosSeVazio(db);
+  const s = await repo.criarSemestre(db, "2027.1");
+  const [cardio] = (await repo.listarEspecialidades(db)).filter((e) => e.nome === "Cardiologia");
+  const m = await repo.criarMateria(db, s, "Cardiologia", cardio.id);
+  const [sincope] = await repo.buscarTopicos(db, "Síncope");
+  await repo.ligarTopico(db, m, sincope.id);
+  return { db, m, sincope };
+}
+
+describe("questões da matéria", () => {
+  it("vêm pelos temas; dá para tirar, devolver e acrescentar outras", async () => {
+    const { db, m } = await preparar();
+    const banco = bancoQuestoes();
+    expect((await mt.questoesDaMateria(db, banco, m)).map((c) => c.id)).toEqual([1]);   // questão 1 está em Síncope
+    await mt.ajustarQuestao(db, m, "400001", false);
+    expect(await mt.questoesDaMateria(db, banco, m)).toEqual([]);
+    expect((await mt.questoesRemovidas(db, banco, m)).map((c) => c.id)).toEqual([1]);
+    await mt.desfazerAjusteQuestao(db, m, "400001");
+    await mt.ajustarQuestao(db, m, "id:3", true);                                         // questão de outro tema
+    expect((await mt.questoesDaMateria(db, banco, m)).map((c) => c.id)).toEqual([1, 3]);
+  });
+  it("busca questões pelo enunciado", async () => {
+    const r = await mt.buscarQuestoes(bancoQuestoes(), "Gestante pré-natal");
+    expect(r.map((x) => x.ref)).toEqual(["id:3"]);
+  });
+});
+
+describe("cards da matéria", () => {
+  it("vêm pelo tópico do card; dá para tirar e acrescentar por nota", async () => {
+    const { db, m, sincope } = await preparar();
+    const b = await f.criarBaralho(db, "Cardio");
+    await f.criarCards(db, b, { frente: "Síncope vasovagal?", verso: "Reflexa", topicoId: sincope.id, guid: "s1" });
+    await f.criarCards(db, b, { frente: "{{c1::FA}} e {{c2::flutter}}", guid: "s2" });
+    expect((await mt.cardsDaMateria(db, m)).map((c) => c.guid)).toEqual(["s1"]);
+    await mt.ajustarCard(db, m, "s2", true);
+    expect((await mt.cardsDaMateria(db, m)).map((c) => c.guid)).toEqual(["s1", "s2", "s2"]);
+    await mt.ajustarCard(db, m, "s1", false);
+    expect((await mt.cardsRemovidos(db, m)).map((c) => c.guid)).toEqual(["s1"]);
+    expect((await mt.buscarCards(db, "flutter")).map((c) => c.guid)).toEqual(["s2"]);
+  });
+  it("acha o tópico pelo caminho (para cards de erro)", async () => {
+    const { db, sincope } = await preparar();
+    expect(await mt.topicoPorCaminho(db, "Cardiologia › síncope")).toBe(sincope.id);
+    expect(await mt.topicoPorCaminho(db, "Cardiologia")).toBeNull();
+  });
+});
+
+describe("plano de estudos", () => {
+  const temas = [
+    { id: 1, nome: "Síncope", especialidade: "Cardiologia" }, { id: 2, nome: "Taquiarritmias", especialidade: "Cardiologia" },
+    { id: 3, nome: "Insuficiência Cardíaca", especialidade: "Cardiologia" }, { id: 4, nome: "Pré-natal", especialidade: "Obstetrícia" },
+    { id: 5, nome: "Diabetes na Gestação", especialidade: "Obstetrícia" }, { id: 6, nome: "Asma", especialidade: "Pneumologia" },
+  ];
+  const esp = ["Cardiologia", "Obstetrícia", "Pneumologia"];
+  it("limpa numeração e marcadores", () => {
+    expect(limparLinha("1.2 – Síncope")).toBe("Síncope");
+    expect(limparLinha("• Asma")).toBe("Asma");
+    expect(limparLinha("Aula 3: Pré-natal de baixo risco")).toBe("Pré-natal de baixo risco");
+  });
+  it("títulos viram matérias e as linhas abaixo viram temas", () => {
+    const plano = `CLÍNICA CARDIOLÓGICA
+1. Abordagem da síncope
+2. Taquiarritmias supraventriculares
+3. Insuficiência cardíaca descompensada
+4. Eletrofisiologia básica
+Disciplina: Obstetrícia
+- Pré-natal de baixo risco
+- Diabetes gestacional na gestação`;
+    const [a, b] = extrairPlano(plano, temas, esp);
+    expect(a.nome).toBe("CLÍNICA CARDIOLÓGICA");
+    expect(a.especialidade).toBe("Cardiologia");
+    expect(a.topicos.map((t) => t.id)).toEqual([1, 2, 3]);
+    expect(a.semTema).toEqual(["Eletrofisiologia básica"]);
+    expect(b).toMatchObject({ nome: "Obstetrícia", especialidade: "Obstetrícia" });
+    expect(b.topicos.map((t) => t.id)).toEqual([4, 5]);
+  });
+  it("sem títulos, agrupa por especialidade", () => {
+    const r = extrairPlano("Asma no adulto\nSíncope\npré-natal", temas, esp);
+    expect(r.map((s) => s.nome).sort()).toEqual(["Cardiologia", "Obstetrícia", "Pneumologia"]);
+  });
+});

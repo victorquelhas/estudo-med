@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { abrirBancoQuestoes, bancoInstalado } from "./db/tauri";
 import type { Db } from "./db/tipos";
 
 export const BancoContexto = createContext<Db | null>(null);
@@ -23,4 +24,16 @@ export function useAcao() {
     }
   }, []);
   return { erro, setErro, rodar };
+}
+
+
+/** O banco de questões, se já foi instalado (null enquanto abre ou se não houver). */
+export function useBancoQuestoes(): Db | null {
+  const [banco, setBanco] = useState<Db | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    void bancoInstalado().then(async (ok) => { if (ok && vivo) setBanco(await abrirBancoQuestoes()); }).catch(() => undefined);
+    return () => { vivo = false; };
+  }, []);
+  return banco;
 }

@@ -1,0 +1,89 @@
+import { useCallback, useEffect, useState } from "react";
+import * as bq from "../db/questoes";
+import type { Questao, ResumoQuestao } from "../db/questoes";
+import type { Db } from "../db/tipos";
+import { useAcao } from "../contexto";
+import { Botao, Campo, Erro } from "./ui";
+import { BuscaTema } from "../pages/Importar";
+
+/** Lista as questões de um tema (fim da árvore) e permite corrigir, tirar do tema ou pôr em outro. */
+export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0 }: { banco: Db; especialidade: string; topico: string; recuo?: number }) {
+  const [lista, setLista] = useState<ResumoQuestao[] | null>(null);
+  const [aberta, setAberta] = useState<number | null>(null);
+  const [limite, setLimite] = useState(20);
+  const carregar = useCallback(async () => setLista(await bq.questoesDoTema(banco, especialidade, topico)), [banco, especialidade, topico]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  if (!lista) return <p className="py-2 text-xs text-apagado" style={{ paddingLeft: recuo }}>Carregando questões…</p>;
+  return (
+    <div className="my-1 rounded-lg border border-linha-suave bg-fundo/50 p-2" style={{ marginLeft: recuo }}>
+      <p className="lbl mb-1 px-1">{lista.length} {lista.length === 1 ? "questão" : "questões"} neste tema</p>
+      <ul className="space-y-1">
+        {lista.slice(0, limite).map((q) => (
+          <li key={q.id}>
+            {aberta === q.id
+              ? <EditorQuestao banco={banco} id={q.id} especialidade={especialidade} topico={topico} aoFechar={async () => { setAberta(null); await carregar(); }} />
+              : (
+                <button onClick={() => setAberta(q.id)} className="flex w-full gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-superficie">
+                  <span className="shrink-0 text-xs font-semibold">{q.banca ?? "—"}{q.ano ? ` ${q.ano}` : ""}</span>
+                  <span className="line-clamp-1 flex-1 text-tinta-2">{q.enunciado}</span>
+                  {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
+                  {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}
+                </button>
+              )}
+          </li>
+        ))}
+      </ul>
+      {lista.length > limite && <Botao variante="fantasma" className="mt-1" onClick={() => setLimite(limite + 50)}>Mostrar mais {Math.min(50, lista.length - limite)}</Botao>}
+    </div>
+  );
+}
+
+/** Questão aberta para conferir e corrigir. */
+export function EditorQuestao({ banco, id, especialidade, topico, aoFechar }: { banco: Db; id: number; especialidade?: string; topico?: string; aoFechar: () => void }) {
+  const { erro, rodar } = useAcao();
+  const [q, setQ] = useState<Questao | null>(null);
+  const [form, setForm] = useState<{ enunciado: string; alternativas: { letra: string; texto: string }[]; gabarito: string | null; banca: string; ano: string } | null>(null);
+  const [mover, setMover] = useState<{ especialidade: string; topico: string }[]>([]);
+  useEffect(() => {
+    void bq.obterQuestao(banco, id).then((x) => {
+      setQ(x);
+      if (x) setForm({ enunciado: x.enunciado, alternativas: ["A", "B", "C", "D", "E"].map((l) => ({ letra: l, texto: x.alternativas.find((a) => a.letra === l)?.texto ?? "" })), gabarito: x.gabarito, banca: x.banca ?? "", ano: x.ano ? String(x.ano) : "" });
+    });
+  }, [banco, id]);
+  if (!q || !form) return <p className="px-2 text-xs text-apagado">Abrindo…</p>;
+  return (
+    <div className="space-y-2 rounded-lg border border-linha bg-superficie p-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <Campo className="w-32" placeholder="Banca" value={form.banca} onChange={(e) => setForm({ ...form, banca: e.target.value })} />
+        <Campo className="w-20" placeholder="Ano" value={form.ano} onChange={(e) => setForm({ ...form, ano: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
+        <span className="text-xs text-apagado">{q.topicos.join(" · ")}</span>
+      </div>
+      <textarea value={form.enunciado} rows={5} onChange={(e) => setForm({ ...form, enunciado: e.target.value })}
+        className="w-full rounded-lg border border-borda-campo bg-superficie p-2 outline-none focus:border-tinta" />
+      {form.alternativas.map((a, i) => (
+        <div key={a.letra} className="flex items-center gap-2">
+          <button title="Marcar como gabarito" onClick={() => setForm({ ...form, gabarito: a.letra })}
+            className={`h-7 w-7 shrink-0 rounded-full text-xs font-semibold ${form.gabarito === a.letra ? "bg-acerto text-white" : "border border-borda-campo"}`}>{a.letra}</button>
+          <Campo className="flex-1" value={a.texto} placeholder="(sem alternativa)" onChange={(e) => setForm({ ...form, alternativas: form.alternativas.map((x, k) => (k === i ? { ...x, texto: e.target.value } : x)) })} />
+        </div>
+      ))}
+      <Erro mensagem={erro} />
+      <div className="flex flex-wrap items-center gap-2">
+        <Botao onClick={() => rodar(async () => {
+          await bq.editarQuestao(banco, id, { enunciado: form.enunciado, alternativas: form.alternativas.filter((a) => a.texto.trim()), gabarito: form.gabarito, banca: form.banca.trim() || null, ano: form.ano ? Number(form.ano) : null });
+          aoFechar();
+        })}>Salvar correção</Botao>
+        {especialidade && topico && <Botao variante="secundario" onClick={() => rodar(async () => { await bq.tirarDoTema(banco, id, especialidade, topico); aoFechar(); })}>Tirar deste tema</Botao>}
+        <Botao variante="fantasma" onClick={aoFechar}>Fechar</Botao>
+      </div>
+      <div className="border-t border-linha-suave pt-2">
+        <p className="lbl mb-1">Pôr também em outro tema</p>
+        <BuscaTema temas={mover} setTemas={(t) => {
+          const novo = t.find((x) => x.topico && !mover.includes(x));
+          setMover(t);
+          if (novo) void rodar(async () => { await bq.colocarNoTema(banco, id, novo.especialidade, novo.topico); setQ((await bq.obterQuestao(banco, id))); });
+        }} />
+      </div>
+    </div>
+  );
+}

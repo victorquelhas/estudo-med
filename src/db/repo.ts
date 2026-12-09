@@ -26,8 +26,9 @@ async function idInserido(db: Db, r: { lastInsertId?: number }): Promise<number>
 /** Cria as especialidades e tópicos da lista da Estratégia na primeira abertura. Não faz nada se já houver tópicos. */
 export async function semearTopicosSeVazio(db: Db, seed: Seed = seedPadrao as Seed): Promise<boolean> {
   const [{ n }] = await db.select<{ n: number }>("SELECT COUNT(*) AS n FROM topicos");
-  if (n > 0) return false;
-  for (const { especialidade, topicos } of seed) {
+  if (n > 0) { await nomesEmNfc(db); return false; }
+  for (const { especialidade: e, topicos: ts } of seed) {
+    const especialidade = e.normalize("NFC"), topicos = ts.map((t) => t.normalize("NFC"));
     const raiz = await idInserido(
       db,
       await db.execute("INSERT INTO topicos (nome, pai_id, origem) VALUES (?, NULL, 'semente')", [especialidade]),
@@ -37,6 +38,14 @@ export async function semearTopicosSeVazio(db: Db, seed: Seed = seedPadrao as Se
     }
   }
   return true;
+}
+
+/** Nomes de tópicos na forma Unicode composta (NFC), a mesma do banco de questões. A semente antiga vinha decomposta. */
+export async function nomesEmNfc(db: Db): Promise<number> {
+  const linhas = await db.select<{ id: number; nome: string }>("SELECT id, nome FROM topicos");
+  let n = 0;
+  for (const l of linhas) if (l.nome !== l.nome.normalize("NFC")) { await db.execute("UPDATE topicos SET nome = ? WHERE id = ?", [l.nome.normalize("NFC"), l.id]); n++; }
+  return n;
 }
 
 export async function listarTopicos(db: Db): Promise<Topico[]> {

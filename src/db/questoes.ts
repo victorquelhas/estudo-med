@@ -142,7 +142,7 @@ export async function acharDuplicada(banco: Db, q: Pick<QuestaoNova, "enunciado"
   return cands.find((c) => chaveDoEnunciado(c.enunciado) === chave)?.id ?? null;
 }
 
-async function idDoTopicoNoBanco(banco: Db, especialidade: string, topico: string): Promise<number> {
+export async function idDoTopicoNoBanco(banco: Db, especialidade: string, topico: string): Promise<number> {
   const materia = NOME_NO_BANCO[especialidade] ?? especialidade;
   await banco.execute("INSERT INTO materias (nome) VALUES (?) ON CONFLICT (nome) DO NOTHING", [materia]);
   const [m] = await banco.select<{ id: number }>("SELECT id FROM materias WHERE nome = ?", [materia]);
@@ -192,4 +192,44 @@ export async function importarQuestoes(
     r.novas++; r.ids.push(id);
   }
   return r;
+}
+
+
+// ---------- Ver e corrigir as questões de um tema ----------
+
+export interface ResumoQuestao { id: number; ref: string; banca: string | null; ano: number | null; enunciado: string; gabarito: string | null; origem: string; revisada: number }
+
+/** Questões de um tema ("Especialidade", "Tópico"), mais recentes primeiro. */
+export async function questoesDoTema(banco: Db, especialidade: string, topico: string): Promise<ResumoQuestao[]> {
+  const materia = NOME_NO_BANCO[especialidade] ?? especialidade;
+  const linhas = await banco.select<ResumoQuestao & { codigo_ext: string | null; topico: string }>(
+    `SELECT q.id, q.codigo_ext, q.banca, q.ano, q.enunciado, q.gabarito, q.origem, q.revisada, t.nome AS topico
+       FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id JOIN questoes q ON q.id = qt.questao_id
+      WHERE m.nome = ? ORDER BY q.ano DESC, q.id`, [materia]);
+  const alvo = normalizar(topico);
+  return linhas.filter((l) => normalizar(l.topico) === alvo).map(({ codigo_ext, topico: _t, ...r }) => ({ ...r, ref: refDaQuestao({ id: r.id, codigo_ext }) }));
+}
+
+/** Corrige uma questão (enunciado, alternativas, gabarito, banca, ano). Fica marcada como revisada. */
+export async function editarQuestao(banco: Db, id: number, q: { enunciado: string; alternativas: { letra: string; texto: string }[]; gabarito: string | null; banca: string | null; ano: number | null }): Promise<void> {
+  if (!q.enunciado.trim()) throw new Error("O enunciado não pode ficar vazio.");
+  if (q.gabarito && !q.alternativas.some((a) => a.letra === q.gabarito)) throw new Error("O gabarito precisa ser uma das alternativas.");
+  await banco.execute(
+    "UPDATE questoes SET enunciado = ?, gabarito = ?, banca = ?, ano = ?, revisada = 1, atualizado_em = datetime('now') WHERE id = ?",
+    [q.enunciado.trim(), q.gabarito, q.banca ? normalizarBanca(q.banca) : null, q.ano, id],
+  );
+  await banco.execute("DELETE FROM alternativas WHERE questao_id = ?", [id]);
+  for (const a of q.alternativas.filter((x) => x.texto.trim())) await banco.execute("INSERT INTO alternativas (questao_id, letra, texto) VALUES (?, ?, ?)", [id, a.letra, a.texto.trim()]);
+}
+
+/** Tira a questão de um tema (ela continua no banco, nos outros temas). */
+export async function tirarDoTema(banco: Db, questaoId: number, especialidade: string, topico: string): Promise<void> {
+  const t = await idDoTopicoNoBanco(banco, especialidade, topico);
+  await banco.execute("DELETE FROM questao_topicos WHERE questao_id = ? AND topico_id = ?", [questaoId, t]);
+}
+
+/** Põe a questão em (mais) um tema. */
+export async function colocarNoTema(banco: Db, questaoId: number, especialidade: string, topico: string): Promise<void> {
+  const t = await idDoTopicoNoBanco(banco, especialidade, topico);
+  await banco.execute("INSERT OR IGNORE INTO questao_topicos (questao_id, topico_id, confianca) VALUES (?, ?, 'manual')", [questaoId, t]);
 }

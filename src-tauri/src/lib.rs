@@ -34,6 +34,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "flashcards",
         sql: include_str!("../migrations/0004_flashcards.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 5,
+        description: "ajustes de questoes e cards por materia",
+        sql: include_str!("../migrations/0005_materia_ajustes.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import * as repo from "../db/repo";
-import type { Materia, Semestre, Topico, TopicoDaMateria } from "../db/tipos";
-import { useAcao, useBanco } from "../contexto";
+import type { Db, Materia, NoTopico, Semestre, Topico, TopicoDaMateria } from "../db/tipos";
+import * as mt from "../db/materias";
+import type { Card } from "../db/flashcards";
+import { textoPuro } from "../flashcards/html";
+import { EditorQuestao } from "../components/QuestoesDoTema";
+import { ImportarPlano } from "../components/ImportarPlano";
+import { useAcao, useBanco, useBancoQuestoes } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao, dataBr } from "../components/ui";
 import { SeletorTopico } from "../components/SeletorTopico";
 
@@ -85,6 +90,7 @@ function DetalheSemestre({ semestre, ehAtual, aoMudar }: { semestre: Semestre; e
   const [form, setForm] = useState({ nome: semestre.nome, inicio: semestre.inicio ?? "", fim: semestre.fim ?? "" });
   const [nova, setNova] = useState({ nome: "", especialidade: "" });
   const [aberta, setAberta] = useState<number | null>(null);
+  const [plano, setPlano] = useState(false);
 
   const carregar = useCallback(async () => {
     setMaterias(await repo.listarMaterias(db, semestre.id));
@@ -146,7 +152,9 @@ function DetalheSemestre({ semestre, ehAtual, aoMudar }: { semestre: Semestre; e
         </Selecao>
         <Campo className="min-w-60 flex-1" placeholder="Nome da matéria (ex.: Clínica Médica I)" value={nova.nome} onChange={(e) => setNova({ ...nova, nome: e.target.value })} onKeyDown={(e) => e.key === "Enter" && criarMateria()} />
         <Botao onClick={criarMateria} disabled={!nova.nome.trim()}>Adicionar matéria</Botao>
+        <Botao variante="secundario" onClick={() => setPlano(!plano)}>{plano ? "Fechar plano" : "Importar plano de estudos"}</Botao>
       </div>
+      {plano && <ImportarPlano semestreId={semestre.id} aoTerminar={async () => { setPlano(false); await carregar(); }} />}
       <Erro mensagem={erro} />
 
       <div className="space-y-3">
@@ -158,10 +166,15 @@ function DetalheSemestre({ semestre, ehAtual, aoMudar }: { semestre: Semestre; e
   );
 }
 
+type Aba = "temas" | "questoes" | "cards";
+
 function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }: { materia: Materia; especialidades: Topico[]; aberta: boolean; aoAlternar: () => void; aoMudar: () => Promise<void> }) {
   const db = useBanco();
+  const banco = useBancoQuestoes();
   const { erro, rodar } = useAcao();
+  const [aba, setAba] = useState<Aba>("temas");
   const [topicos, setTopicos] = useState<TopicoDaMateria[]>([]);
+  const [escolhendo, setEscolhendo] = useState(false);
   const [dataNova, setDataNova] = useState("");
   const [editando, setEditando] = useState(false);
   const [form, setForm] = useState({ nome: materia.nome, especialidade: materia.especialidade_id ? String(materia.especialidade_id) : "" });
@@ -181,37 +194,55 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
           <span className="text-[15px] font-semibold">{materia.nome}</span>
           {materia.especialidade_nome && <span className="ml-2 rounded-full border border-contorno px-2 py-0.5 text-xs text-tinta-2">{materia.especialidade_nome}</span>}
         </span>
-        <span className="num text-xs text-apagado">{materia.total_topicos} {materia.total_topicos === 1 ? "tópico" : "tópicos"} {aberta ? "▴" : "▾"}</span>
+        <span className="num text-xs text-apagado">{materia.total_topicos} {materia.total_topicos === 1 ? "tema" : "temas"} {aberta ? "▴" : "▾"}</span>
       </button>
       {aberta && (
         <div className="space-y-3 border-t border-linha-suave px-5 py-4">
-          <div className="flex items-center gap-2">
-            <div className="flex-1">
-              <SeletorTopico
-                jaLigados={new Set(topicos.map((t) => t.topico_id))}
-                aoEscolher={(t) => rodar(async () => { await repo.ligarTopico(db, materia.id, t.id, dataNova); await mudou(); })}
-                aoCriar={(nome) => rodar(async () => { await repo.criarTopicoNaMateria(db, materia.id, nome, dataNova); await mudou(); })}
-              />
-            </div>
-            <Campo type="date" title="Data da aula (opcional)" value={dataNova} onChange={(e) => setDataNova(e.target.value)} />
+          <div className="flex gap-1">
+            {([["temas", "Temas"], ["questoes", "Questões"], ["cards", "Cards"]] as [Aba, string][]).map(([id, r]) => (
+              <button key={id} onClick={() => setAba(id)} aria-pressed={aba === id}
+                className={`h-8 rounded-full px-3.5 text-sm ${aba === id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce"}`}>{r}</button>
+            ))}
+            <div className="flex-1" />
+            <Botao variante="secundario" disabled={!topicos.length && aba === "temas"} onClick={() => praticarMateria(materia.id, materia.nome)}>Fazer questões</Botao>
+            <Botao variante="secundario" onClick={() => revisarMateria(materia.id, materia.nome)}>Revisar cards</Botao>
           </div>
           <Erro mensagem={erro} />
-          {topicos.length === 0 ? (
-            <p className="text-sm text-apagado">Nenhum tópico ainda. Busque acima entre os temas da Estratégia ou crie um novo.</p>
-          ) : (
-            <ul className="divide-y divide-linha-suave">
-              {topicos.map((t) => (
-                <li key={t.topico_id} className="flex items-center gap-3 py-1.5 text-sm">
-                  <span className="flex-1">{t.caminho}</span>
-                  <Campo type="date" className="text-xs" title="Data da aula" value={t.data_aula ?? ""} onChange={(e) => rodar(async () => { await repo.definirDataAula(db, materia.id, t.topico_id, e.target.value); await carregar(); })} />
-                  <Botao variante="secundario" title="Fazer questões deste tema" onClick={() => praticar([t.caminho])}>Questões</Botao>
-                  <Botao variante="fantasma" title="Tirar da matéria" onClick={() => rodar(async () => { await repo.desligarTopico(db, materia.id, t.topico_id); await mudou(); })}>Remover</Botao>
-                </li>
-              ))}
-            </ul>
+
+          {aba === "temas" && (
+            <>
+              <div className="flex items-center gap-2">
+                <div className="flex-1">
+                  <SeletorTopico
+                    jaLigados={new Set(topicos.map((t) => t.topico_id))}
+                    aoEscolher={(t) => rodar(async () => { await repo.ligarTopico(db, materia.id, t.id, dataNova); await mudou(); })}
+                    aoCriar={(nome) => rodar(async () => { await repo.criarTopicoNaMateria(db, materia.id, nome, dataNova); await mudou(); })}
+                  />
+                </div>
+                <Campo type="date" title="Data da aula (opcional)" value={dataNova} onChange={(e) => setDataNova(e.target.value)} />
+                <Botao variante={escolhendo ? "primario" : "secundario"} onClick={() => setEscolhendo(!escolhendo)}>{escolhendo ? "Pronto" : "Escolher na árvore"}</Botao>
+              </div>
+              {escolhendo && <ArvoreTemas materiaId={materia.id} especialidadeId={materia.especialidade_id} ligados={new Set(topicos.map((t) => t.topico_id))} banco={banco} aoMudar={mudou} />}
+              {topicos.length === 0 ? (
+                <p className="text-sm text-apagado">Nenhum tema ainda. Busque acima, escolha na árvore do banco ou importe o plano de estudos.</p>
+              ) : (
+                <ul className="divide-y divide-linha-suave">
+                  {topicos.map((t) => (
+                    <li key={t.topico_id} className="flex items-center gap-3 py-1.5 text-sm">
+                      <span className="flex-1">{t.caminho}</span>
+                      <Campo type="date" className="text-xs" title="Data da aula" value={t.data_aula ?? ""} onChange={(e) => rodar(async () => { await repo.definirDataAula(db, materia.id, t.topico_id, e.target.value); await carregar(); })} />
+                      <Botao variante="secundario" title="Fazer questões deste tema" onClick={() => praticar([t.caminho])}>Questões</Botao>
+                      <Botao variante="fantasma" title="Tirar da matéria" onClick={() => rodar(async () => { await repo.desligarTopico(db, materia.id, t.topico_id); await mudou(); })}>Remover</Botao>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
+          {aba === "questoes" && (banco ? <QuestoesDaMateria materiaId={materia.id} banco={banco} /> : <p className="text-sm text-apagado">Instale o banco de questões na tela Questões.</p>)}
+          {aba === "cards" && <CardsDaMateria materiaId={materia.id} />}
+
           <div className="flex items-center justify-end gap-1 border-t border-linha-suave pt-2">
-            {topicos.length > 0 && !editando && <Botao variante="secundario" className="mr-auto" onClick={() => praticar(topicos.map((t) => t.caminho))}>Questões da matéria</Botao>}
             {editando ? (
               <>
                 <Selecao value={form.especialidade} onChange={(e) => setForm({ ...form, especialidade: e.target.value })}>
@@ -233,6 +264,196 @@ function CartaoMateria({ materia, especialidades, aberta, aoAlternar, aoMudar }:
       )}
     </article>
   );
+}
+
+/** Árvore de especialidades e temas do banco, com caixas para ligar/desligar e quantas questões e cards cada tema tem. */
+function ArvoreTemas({ materiaId, especialidadeId, ligados, banco, aoMudar }: { materiaId: number; especialidadeId: number | null; ligados: Set<number>; banco: Db | null; aoMudar: () => Promise<void> }) {
+  const db = useBanco();
+  const [arvore, setArvore] = useState<NoTopico[]>([]);
+  const [abertas, setAbertas] = useState<Set<number>>(new Set(especialidadeId ? [especialidadeId] : []));
+  const [nq, setNq] = useState<Map<string, number>>(new Map());
+  const [nc, setNc] = useState<Map<number, number>>(new Map());
+  useEffect(() => {
+    void repo.listarTopicos(db).then((t) => setArvore(repo.montarArvore(t)));
+    void mt.cardsPorTopico(db).then(setNc);
+    if (banco) void mt.questoesPorTema(banco).then(setNq);
+  }, [db, banco]);
+  const contar = (esp: string, t: NoTopico) => (nq.size ? String(nq.get(`${esp} › ${t.nome}`.normalize("NFC")) ?? 0) : "…");
+  const alternar = async (t: NoTopico) => {
+    if (ligados.has(t.id)) await repo.desligarTopico(db, materiaId, t.id); else await repo.ligarTopico(db, materiaId, t.id);
+    await aoMudar();
+  };
+  const ligarTodos = async (e: NoTopico, ligar: boolean) => {
+    for (const t of e.filhos) { if (ligar && !ligados.has(t.id)) await repo.ligarTopico(db, materiaId, t.id); if (!ligar && ligados.has(t.id)) await repo.desligarTopico(db, materiaId, t.id); }
+    await aoMudar();
+  };
+  return (
+    <ul className="max-h-96 overflow-auto rounded-lg border border-linha-suave p-1 text-sm">
+      {arvore.map((e) => {
+        const marcados = e.filhos.filter((t) => ligados.has(t.id)).length;
+        const aberta = abertas.has(e.id);
+        return (
+          <li key={e.id}>
+            <div className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-realce">
+              <button className="w-4 text-apagado" onClick={() => setAbertas((s) => { const n = new Set(s); if (n.has(e.id)) n.delete(e.id); else n.add(e.id); return n; })}>{aberta ? "▾" : "▸"}</button>
+              <span className="flex-1 font-medium">{e.nome}</span>
+              {marcados > 0 && <span className="num text-xs text-acento-texto">{marcados} marcados</span>}
+              {aberta && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void ligarTodos(e, marcados < e.filhos.length)}>{marcados < e.filhos.length ? "Marcar todos" : "Desmarcar todos"}</Botao>}
+            </div>
+            {aberta && (
+              <ul className="pb-1">
+                {e.filhos.map((t) => (
+                  <li key={t.id}>
+                    <label className="flex cursor-pointer items-center gap-2 rounded-md py-1 pl-9 pr-2 hover:bg-realce">
+                      <input type="checkbox" className="accent-tinta" checked={ligados.has(t.id)} onChange={() => void alternar(t)} />
+                      <span className="flex-1">{t.nome}</span>
+                      <span className="num text-xs text-apagado">{banco ? `${contar(e.nome, t)} questões` : ""}{nc.get(t.id) ? ` · ${nc.get(t.id)} cards` : ""}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function QuestoesDaMateria({ materiaId, banco }: { materiaId: number; banco: Db }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [lista, setLista] = useState<mt.Cand[] | null>(null);
+  const [removidas, setRemovidas] = useState<mt.Cand[]>([]);
+  const [verRemovidas, setVerRemovidas] = useState(false);
+  const [textos, setTextos] = useState<Map<number, string>>(new Map());
+  const [termo, setTermo] = useState("");
+  const [achadas, setAchadas] = useState<Awaited<ReturnType<typeof mt.buscarQuestoes>>>([]);
+  const [limite, setLimite] = useState(30);
+  const [aberta, setAberta] = useState<number | null>(null);
+  // Busca só depois de uma pausa na digitação, e ignora respostas atrasadas.
+  useEffect(() => {
+    if (termo.trim().length < 3) { setAchadas([]); return; }
+    let vivo = true;
+    const t = setTimeout(() => void mt.buscarQuestoes(banco, termo).then((r) => vivo && setAchadas(r)), 300);
+    return () => { vivo = false; clearTimeout(t); };
+  }, [termo, banco]);
+
+  const carregar = useCallback(async () => {
+    const [l, r] = await Promise.all([mt.questoesDaMateria(db, banco, materiaId), mt.questoesRemovidas(db, banco, materiaId)]);
+    setLista(l); setRemovidas(r);
+  }, [db, banco, materiaId]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  // Enunciado só das que aparecem na tela.
+  const visiveis = verRemovidas ? removidas : (lista ?? []).slice(0, limite);
+  useEffect(() => {
+    const faltam = visiveis.filter((c) => !textos.has(c.id));
+    if (!faltam.length) return;
+    void banco.select<{ id: number; enunciado: string }>(`SELECT id, substr(enunciado, 1, 220) AS enunciado FROM questoes WHERE id IN (${faltam.map(() => "?").join(",")})`, faltam.map((c) => c.id))
+      .then((r) => setTextos((m) => { const n = new Map(m); for (const x of r) n.set(x.id, x.enunciado); return n; }));
+  }, [visiveis, textos, banco]);
+
+  if (!lista) return <p className="text-sm text-apagado">Carregando…</p>;
+  const linha = (c: mt.Cand, acao: React.ReactNode) => (
+    <li key={c.id} className="py-1.5">
+      {aberta === c.id ? <EditorQuestao banco={banco} id={c.id} aoFechar={async () => { setAberta(null); setTextos(new Map()); await carregar(); }} /> : (
+        <div className="flex items-center gap-3 text-sm">
+          <span className="w-24 shrink-0 text-xs font-semibold">{c.banca || "—"}{c.ano ? ` ${c.ano}` : ""}</span>
+          <button className="min-w-0 flex-1 truncate text-left text-tinta-2 hover:text-tinta" onClick={() => setAberta(c.id)}>{textos.get(c.id) ?? "…"}</button>
+          {acao}
+        </div>
+      )}
+    </li>
+  );
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <Campo className="flex-1" placeholder="Adicionar questões: busque por palavras do enunciado" value={termo}
+          onChange={(e) => setTermo(e.target.value)} />
+        <button onClick={() => setVerRemovidas(!verRemovidas)} className={`text-sm ${verRemovidas ? "font-semibold" : "text-apagado"} hover:text-tinta`}>Removidas ({removidas.length})</button>
+      </div>
+      {achadas.length > 0 && (
+        <ul className="divide-y divide-linha-suave rounded-lg border border-linha p-2">
+          {achadas.map((q) => {
+            const ja = lista.some((c) => c.ref === q.ref);
+            return (
+              <li key={q.id} className="flex items-center gap-3 py-1.5 text-sm">
+                <span className="w-24 shrink-0 text-xs font-semibold">{q.banca ?? "—"}{q.ano ? ` ${q.ano}` : ""}</span>
+                <span className="min-w-0 flex-1 truncate">{q.enunciado}</span>
+                {ja ? <span className="text-xs text-apagado">já está</span> : <Botao variante="secundario" onClick={() => rodar(async () => { await mt.ajustarQuestao(db, materiaId, q.ref, true); await carregar(); })}>Adicionar</Botao>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <Erro mensagem={erro} />
+      <p className="lbl">{verRemovidas ? `${removidas.length} ${removidas.length === 1 ? "removida" : "removidas"} desta matéria` : `${lista.length} ${lista.length === 1 ? "questão" : "questões"} nesta matéria`}</p>
+      <ul className="divide-y divide-linha-suave">
+        {verRemovidas
+          ? removidas.map((c) => linha(c, <Botao variante="secundario" onClick={() => rodar(async () => { await mt.desfazerAjusteQuestao(db, materiaId, c.ref); await carregar(); })}>Devolver</Botao>))
+          : visiveis.map((c) => linha(c, <Botao variante="fantasma" onClick={() => rodar(async () => { await mt.ajustarQuestao(db, materiaId, c.ref, false); await carregar(); })}>Tirar</Botao>))}
+      </ul>
+      {!verRemovidas && lista.length > limite && <Botao variante="fantasma" onClick={() => setLimite(limite + 50)}>Mostrar mais</Botao>}
+    </div>
+  );
+}
+
+function CardsDaMateria({ materiaId }: { materiaId: number }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [lista, setLista] = useState<Card[] | null>(null);
+  const [removidos, setRemovidos] = useState<Card[]>([]);
+  const [verRemovidos, setVerRemovidos] = useState(false);
+  const [termo, setTermo] = useState("");
+  const [achados, setAchados] = useState<Card[]>([]);
+  const carregar = useCallback(async () => {
+    setLista(await mt.cardsDaMateria(db, materiaId));
+    setRemovidos(await mt.cardsRemovidos(db, materiaId));
+  }, [db, materiaId]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  if (!lista) return <p className="text-sm text-apagado">Carregando…</p>;
+  const notas = (cs: Card[]) => [...new Map(cs.map((c) => [c.guid, c])).values()];
+  const linha = (c: Card, acao: React.ReactNode) => (
+    <li key={c.guid} className="flex items-center gap-3 py-1.5 text-sm">
+      <span className="min-w-0 flex-1 truncate">{textoPuro(c.frente)}</span>
+      <span className="text-xs text-apagado">{c.tipo === "lacuna" ? "lacuna" : textoPuro(c.verso).slice(0, 40)}</span>
+      {acao}
+    </li>
+  );
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <Campo className="flex-1" placeholder="Adicionar cards: busque pelo texto em todos os baralhos" value={termo}
+          onChange={async (e) => { setTermo(e.target.value); setAchados(await mt.buscarCards(db, e.target.value)); }} />
+        <button onClick={() => setVerRemovidos(!verRemovidos)} className={`text-sm ${verRemovidos ? "font-semibold" : "text-apagado"} hover:text-tinta`}>Removidos ({notas(removidos).length})</button>
+      </div>
+      {achados.length > 0 && (
+        <ul className="divide-y divide-linha-suave rounded-lg border border-linha p-2">
+          {achados.map((c) => linha(c, lista.some((x) => x.guid === c.guid)
+            ? <span className="text-xs text-apagado">já está</span>
+            : <Botao variante="secundario" onClick={() => rodar(async () => { await mt.ajustarCard(db, materiaId, c.guid, true); await carregar(); })}>Adicionar</Botao>))}
+        </ul>
+      )}
+      <Erro mensagem={erro} />
+      <p className="lbl">{verRemovidos ? `${notas(removidos).length} ${notas(removidos).length === 1 ? "removido" : "removidos"} desta matéria` : `${notas(lista).length} ${notas(lista).length === 1 ? "card" : "cards"} nesta matéria`}</p>
+      {!verRemovidos && !lista.length && <p className="text-sm text-apagado">Os cards entram pelos temas da matéria (os cards dos seus erros já vêm com o tema). Também dá para buscar e adicionar acima.</p>}
+      <ul className="divide-y divide-linha-suave">
+        {verRemovidos
+          ? notas(removidos).map((c) => linha(c, <Botao variante="secundario" onClick={() => rodar(async () => { await mt.desfazerAjusteCard(db, materiaId, c.guid); await carregar(); })}>Devolver</Botao>))
+          : notas(lista).map((c) => linha(c, <Botao variante="fantasma" onClick={() => rodar(async () => { await mt.ajustarCard(db, materiaId, c.guid, false); await carregar(); })}>Tirar</Botao>))}
+      </ul>
+    </div>
+  );
+}
+
+/** Abre a tela de Questões com as questões da matéria. */
+function praticarMateria(materiaId: number, nome: string) {
+  window.dispatchEvent(new CustomEvent("praticar-materia", { detail: { materiaId, nome } }));
+}
+
+/** Abre a revisão de flashcards só com os cards da matéria. */
+function revisarMateria(materiaId: number, nome: string) {
+  window.dispatchEvent(new CustomEvent("revisar-materia", { detail: { materiaId, nome } }));
 }
 
 /** Abre a tela de Questões já com estes temas ("Especialidade › Tópico"). */

@@ -6,7 +6,7 @@ import type { Db } from "./db/tipos";
 import { PaginaSemestres } from "./pages/Semestres";
 import { PaginaTopicos } from "./pages/Topicos";
 import { PaginaProvas } from "./pages/Provas";
-import { PaginaQuestoes } from "./pages/Questoes";
+import { PaginaQuestoes, type MateriaPratica } from "./pages/Questoes";
 import { PaginaAjustes } from "./pages/Ajustes";
 import { PaginaFlashcards } from "./pages/Flashcards";
 import { Entrada } from "./pages/Entrada";
@@ -67,10 +67,17 @@ export default function App() {
   const entrar = useCallback(() => setEntrou(true), []);
   const [temasIniciais, setTemasIniciais] = useState<{ especialidade: string; topico: string }[]>([]);
 
+  const [materiaPratica, setMateriaPratica] = useState<MateriaPratica | null>(null);
+  const [materiaRevisao, setMateriaRevisao] = useState<MateriaPratica | null>(null);
+
   useEffect(() => {
-    const ir = (e: Event) => { setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
+    const ir = (e: Event) => { setMateriaPratica(null); setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
+    const irMateria = (e: Event) => { setMateriaPratica((e as CustomEvent).detail); setPagina("questoes"); };
+    const revisar = (e: Event) => { setMateriaRevisao((e as CustomEvent).detail); setPagina("flashcards"); };
     window.addEventListener("praticar", ir);
-    return () => window.removeEventListener("praticar", ir);
+    window.addEventListener("praticar-materia", irMateria);
+    window.addEventListener("revisar-materia", revisar);
+    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); };
   }, []);
 
   useEffect(() => {
@@ -107,7 +114,7 @@ export default function App() {
             <span className="text-[15px] font-semibold tracking-tight">Estudo Med</span>
           </div>
           {MENU.map((m) => (
-            <button key={m.id} onClick={() => setPagina(m.id)} aria-current={pagina === m.id ? "page" : undefined}
+            <button key={m.id} onClick={() => { setPagina(m.id); setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); }} aria-current={pagina === m.id ? "page" : undefined}
               className={`flex h-10 items-center gap-3 rounded-lg px-3 text-left ${pagina === m.id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce hover:text-tinta"}`}>
               <svg className="i" viewBox="0 0 24 24" aria-hidden="true">{ICONES[m.id]}</svg>
               {m.rotulo}
@@ -121,9 +128,9 @@ export default function App() {
           {pagina === "semestres" && <PaginaSemestres />}
           {pagina === "topicos" && <PaginaTopicos />}
           {pagina === "provas" && <PaginaProvas />}
-          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify(temasIniciais)} temasIniciais={temasIniciais} />}
+          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify([temasIniciais, materiaPratica])} temasIniciais={temasIniciais} materia={materiaPratica} />}
           {pagina === "ajustes" && <PaginaAjustes />}
-          {pagina === "flashcards" && <PaginaFlashcards />}
+          {pagina === "flashcards" && <PaginaFlashcards key={materiaRevisao?.materiaId ?? 0} materia={materiaRevisao} />}
           {item.etapa && (
             <div className="mx-auto mt-24 max-w-md text-center text-apagado">
               <p className="text-lg font-medium text-tinta-2">{item.rotulo}</p>

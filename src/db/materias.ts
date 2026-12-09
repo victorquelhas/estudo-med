@@ -1,0 +1,140 @@
+import type { Db } from "./tipos";
+import type { Card } from "./flashcards";
+import { listarCandidatas, especialidadeNoApp, refDaQuestao } from "./questoes";
+import { listarTopicosDaMateria, normalizar } from "./repo";
+import type { Candidata } from "../simulado/planejar";
+
+export type Cand = Candidata & { ref: string };
+
+/** Temas da matéria como pares especialidade/tópico (nomes do app). */
+async function temasDaMateria(db: Db, materiaId: number) {
+  return (await listarTopicosDaMateria(db, materiaId))
+    .filter((t) => t.caminho.includes(" › "))
+    .map((t) => { const [especialidade, topico] = t.caminho.split(" › "); return { especialidade, topico, id: t.topico_id }; });
+}
+
+async function ajustes(db: Db, tabela: "materia_questoes" | "materia_cards", coluna: string, materiaId: number) {
+  const linhas = await db.select<{ chave: string; incluir: number }>(`SELECT ${coluna} AS chave, incluir FROM ${tabela} WHERE materia_id = ?`, [materiaId]);
+  return { fora: new Set(linhas.filter((l) => !l.incluir).map((l) => l.chave)), dentro: new Set(linhas.filter((l) => l.incluir).map((l) => l.chave)) };
+}
+
+// ---------- Questões ----------
+
+/** Candidatas pelas referências (código da Estratégia ou id:N). */
+export async function candidatasPorRefs(banco: Db, refs: string[]): Promise<Cand[]> {
+  if (!refs.length) return [];
+  const ids = refs.filter((r) => r.startsWith("id:")).map((r) => Number(r.slice(3)));
+  const codigos = refs.filter((r) => !r.startsWith("id:"));
+  const linhas = await banco.select<{ id: number; codigo_ext: string | null }>(
+    `SELECT id, codigo_ext FROM questoes WHERE id IN (${ids.map(() => "?").join(",") || "NULL"}) OR codigo_ext IN (${codigos.map(() => "?").join(",") || "NULL"})`,
+    [...ids, ...codigos],
+  );
+  const alvo = new Set(linhas.map((l) => l.id));
+  return (await listarCandidatas(banco, { discursivas: true })).filter((c) => alvo.has(c.id));
+}
+
+/** Questões da matéria = as dos temas, menos as tiradas, mais as acrescentadas. */
+export async function questoesDaMateria(db: Db, banco: Db, materiaId: number): Promise<Cand[]> {
+  const temas = await temasDaMateria(db, materiaId);
+  const { fora, dentro } = await ajustes(db, "materia_questoes", "questao_ref", materiaId);
+  const pelosTemas = temas.length ? await listarCandidatas(banco, { topicos: temas }) : [];
+  const ja = new Set(pelosTemas.map((c) => c.ref));
+  const extras = await candidatasPorRefs(banco, [...dentro].filter((r) => !ja.has(r)));
+  return [...pelosTemas, ...extras].filter((c) => !fora.has(c.ref));
+}
+
+export async function questoesRemovidas(db: Db, banco: Db, materiaId: number): Promise<Cand[]> {
+  const { fora } = await ajustes(db, "materia_questoes", "questao_ref", materiaId);
+  return candidatasPorRefs(banco, [...fora]);
+}
+
+/** Tira (false) ou acrescenta (true) uma questão na matéria. */
+export async function ajustarQuestao(db: Db, materiaId: number, ref: string, incluir: boolean): Promise<void> {
+  await db.execute(
+    "INSERT INTO materia_questoes (materia_id, questao_ref, incluir) VALUES (?, ?, ?) ON CONFLICT (materia_id, questao_ref) DO UPDATE SET incluir = excluded.incluir",
+    [materiaId, ref, incluir ? 1 : 0],
+  );
+}
+
+/** Devolve a questão ao estado padrão (volta se veio pelo tema; some se tinha sido acrescentada). */
+export async function desfazerAjusteQuestao(db: Db, materiaId: number, ref: string): Promise<void> {
+  await db.execute("DELETE FROM materia_questoes WHERE materia_id = ? AND questao_ref = ?", [materiaId, ref]);
+}
+
+/** Padrão LIKE que ignora acentos: vogais e "c" viram "_" (um caractere qualquer), então "sindrome" acha "síndrome". */
+export const semAcento = (p: string) => `%${normalizar(p).replace(/[%_]/g, "").replace(/[aeiouc]/g, "_")}%`;
+
+/** Busca no banco de questões por palavras do enunciado (todas as palavras com 3+ letras, sem ligar para acentos). */
+export async function buscarQuestoes(banco: Db, termo: string, limite = 30): Promise<{ id: number; ref: string; banca: string | null; ano: number | null; enunciado: string }[]> {
+  const palavras = termo.trim().split(/\s+/).filter((p) => p.length >= 3);
+  if (!palavras.length) return [];
+  const linhas = await banco.select<{ id: number; codigo_ext: string | null; banca: string | null; ano: number | null; enunciado: string }>(
+    `SELECT id, codigo_ext, banca, ano, enunciado FROM questoes WHERE ${palavras.map(() => "enunciado LIKE ?").join(" AND ")} ORDER BY ano DESC LIMIT ?`,
+    [...palavras.map(semAcento), limite],
+  );
+  return linhas.map((l) => ({ id: l.id, ref: refDaQuestao(l), banca: l.banca, ano: l.ano, enunciado: l.enunciado }));
+}
+
+// ---------- Cards ----------
+
+/** Cards da matéria = os dos temas da matéria, menos os tirados, mais os acrescentados (por nota). */
+export async function cardsDaMateria(db: Db, materiaId: number): Promise<Card[]> {
+  const temas = await temasDaMateria(db, materiaId);
+  const { fora, dentro } = await ajustes(db, "materia_cards", "card_guid", materiaId);
+  const ids = temas.map((t) => t.id);
+  const cards = await db.select<Card>(
+    `SELECT * FROM cards WHERE topico_id IN (${ids.map(() => "?").join(",") || "NULL"}) OR guid IN (${[...dentro].map(() => "?").join(",") || "NULL"}) ORDER BY id`,
+    [...ids, ...dentro],
+  );
+  return cards.filter((c) => !fora.has(c.guid));
+}
+
+export async function cardsRemovidos(db: Db, materiaId: number): Promise<Card[]> {
+  const { fora } = await ajustes(db, "materia_cards", "card_guid", materiaId);
+  if (!fora.size) return [];
+  return db.select<Card>(`SELECT * FROM cards WHERE guid IN (${[...fora].map(() => "?").join(",")}) ORDER BY id`, [...fora]);
+}
+
+export async function ajustarCard(db: Db, materiaId: number, guid: string, incluir: boolean): Promise<void> {
+  await db.execute(
+    "INSERT INTO materia_cards (materia_id, card_guid, incluir) VALUES (?, ?, ?) ON CONFLICT (materia_id, card_guid) DO UPDATE SET incluir = excluded.incluir",
+    [materiaId, guid, incluir ? 1 : 0],
+  );
+}
+
+export async function desfazerAjusteCard(db: Db, materiaId: number, guid: string): Promise<void> {
+  await db.execute("DELETE FROM materia_cards WHERE materia_id = ? AND card_guid = ?", [materiaId, guid]);
+}
+
+/** Busca cards de todos os baralhos pelo texto. */
+export async function buscarCards(db: Db, termo: string, limite = 30): Promise<Card[]> {
+  const t = termo.trim();
+  if (t.length < 2) return [];
+  return db.select<Card>("SELECT * FROM cards WHERE frente LIKE ? OR verso LIKE ? GROUP BY guid ORDER BY id LIMIT ?", [`%${t}%`, `%${t}%`, limite]);
+}
+
+// ---------- Contagens por tema (para escolher os temas da matéria) ----------
+
+/** Quantas questões o banco tem em cada tema ("Especialidade › Tópico"). */
+export async function questoesPorTema(banco: Db): Promise<Map<string, number>> {
+  const linhas = await banco.select<{ materia: string; topico: string; n: number }>(
+    "SELECT m.nome AS materia, t.nome AS topico, COUNT(*) AS n FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id GROUP BY t.id",
+  );
+  return new Map(linhas.map((l) => [`${especialidadeNoApp(l.materia)} › ${l.topico}`.normalize("NFC"), l.n]));
+}
+
+/** Quantos cards há em cada tópico (id do tópico no app). */
+export async function cardsPorTopico(db: Db): Promise<Map<number, number>> {
+  const linhas = await db.select<{ topico_id: number; n: number }>("SELECT topico_id, COUNT(DISTINCT guid) AS n FROM cards WHERE topico_id IS NOT NULL GROUP BY topico_id");
+  return new Map(linhas.map((l) => [l.topico_id, l.n]));
+}
+
+/** Id do tópico do app a partir do caminho "Especialidade › Tópico" (para ligar cards de erro ao tema). */
+export async function topicoPorCaminho(db: Db, caminho: string): Promise<number | null> {
+  const [esp, top] = caminho.split(" › ");
+  if (!top) return null;
+  // Compara sem acento/maiúsculas (os nomes podem vir em formas Unicode diferentes).
+  const linhas = await db.select<{ id: number; nome: string; pai: string }>(
+    "SELECT t.id, t.nome, p.nome AS pai FROM topicos t JOIN topicos p ON p.id = t.pai_id");
+  return linhas.find((l) => normalizar(l.pai) === normalizar(esp) && normalizar(l.nome) === normalizar(top))?.id ?? null;
+}

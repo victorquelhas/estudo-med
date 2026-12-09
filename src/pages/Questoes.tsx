@@ -4,6 +4,7 @@ import * as repo from "../db/repo";
 import type { ProvaAlvo } from "../db/repo";
 import * as bq from "../db/questoes";
 import * as fc from "../db/flashcards";
+import * as mt from "../db/materias";
 import type { Questao } from "../db/questoes";
 import { abrirBancoQuestoes, bancoInstalado, instalarBanco } from "../db/tauri";
 import type { Db } from "../db/tipos";
@@ -24,9 +25,13 @@ const MODOS: { id: Modo; rotulo: string; dica: string }[] = [
   { id: "tudo", rotulo: "De tudo", dica: "Todas as especialidades." },
   { id: "simulado", rotulo: "Simulado", dica: "Distribuição da prova-alvo; gabarito só no fim." },
 ];
+/** Card do erro já ligado ao tema da questão (assim ele entra nas matérias que têm esse tema). */
+const cardDoErro = async (db: Db, e: fc.ErroDeQuestao) => fc.criarCardDoErro(db, e, await mt.topicoPorCaminho(db, e.caminho));
 const NACIONAL = (presets.presets as unknown as PerfilProva[]).find((p) => p.id === "enamed")!;
 
-export function PaginaQuestoes({ temasIniciais = [] }: { temasIniciais?: { especialidade: string; topico: string }[] }) {
+export type MateriaPratica = { materiaId: number; nome: string };
+
+export function PaginaQuestoes({ temasIniciais = [], materia = null }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null }) {
   const [estado, setEstado] = useState<"verificando" | "faltando" | Db>("verificando");
   const { erro, rodar } = useAcao();
 
@@ -51,11 +56,13 @@ export function PaginaQuestoes({ temasIniciais = [] }: { temasIniciais?: { espec
       </div>
     );
   }
-  return <Treino banco={estado} temasIniciais={temasIniciais} />;
+  return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} />;
 }
 
-function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especialidade: string; topico: string }[] }) {
+function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasIniciais: { especialidade: string; topico: string }[]; materiaInicial: MateriaPratica | null }) {
   const db = useBanco();
+  const [materia, setMateria] = useState<MateriaPratica | null>(materiaInicial);
+  const [naMateria, setNaMateria] = useState<number | null>(null);
   const { erro, setErro, rodar } = useAcao();
   const [modo, setModo] = useState<Modo>("tema");
   const [total, setTotal] = useState(20);
@@ -82,12 +89,24 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
     void bq.contarPorEspecialidade(banco).then(setContagem);
   }, [db, banco]);
 
+  useEffect(() => {
+    if (materia) void mt.questoesDaMateria(db, banco, materia.materiaId).then((l) => setNaMateria(l.length));
+  }, [db, banco, materia]);
+
   const perfis = alvos.map((a) => a.perfil);
   const totalBanco = Object.values(contagem).reduce((s, n) => s + n, 0);
 
   const comecar = () => rodar(async () => {
     const n = Math.max(1, Math.min(500, Number(totalTexto) || total));
     const feitas = await bq.questoesFeitas(db);
+    if (materia) {
+      // Questões da matéria: os temas dela, menos as que o usuário tirou, mais as que adicionou.
+      const cands = (await mt.questoesDaMateria(db, banco, materia.materiaId)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
+      if (cands.length === 0) { setErro("Essa matéria ainda não tem questões. Escolha temas para ela em Semestres."); return; }
+      const r = escolherQuestoes(priorizar ? perfis : [], cands, n);
+      setSessao({ modo: "tema", questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos: null });
+      return;
+    }
     const filtro = modo === "tema" ? { topicos } : modo === "area" ? { especialidades }
       : modo === "simulado" && tipoSim === "tema" ? { topicos: temasSim } : {};
     const cands = (await bq.listarCandidatas(banco, filtro)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
@@ -110,7 +129,7 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
   if (sessao) return <Sessao banco={banco} {...sessao} aoSair={() => setSessao(null)} />;
   if (importando) return <Importar banco={banco} aoVoltar={() => { setImportando(false); void bq.contarPorEspecialidade(banco).then(setContagem); }} />;
 
-  const pronto = modo === "tema" ? topicos.length > 0 : modo === "area" ? especialidades.length > 0
+  const pronto = materia ? (naMateria ?? 0) > 0 : modo === "tema" ? topicos.length > 0 : modo === "area" ? especialidades.length > 0
     : modo === "simulado" ? (tipoSim === "prova" ? provaSim !== null : tipoSim === "tema" ? temasSim.length > 0 : true) : true;
   const provasOrdenadas = [...todasProvas].sort((a, b) => Number(alvos.some((x) => x.id === b.id)) - Number(alvos.some((x) => x.id === a.id)));
 
@@ -127,7 +146,13 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
         </p>
       </header>
 
-      <div className="mb-5 grid grid-cols-4 gap-2">
+      {materia && (
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-tinta bg-superficie p-4">
+          <span><span className="lbl block">Matéria</span><span className="font-semibold">{materia.nome}</span> <span className="num text-sm text-apagado">· {naMateria ?? "…"} questões</span></span>
+          <Botao variante="fantasma" onClick={() => setMateria(null)}>Escolher outro modo</Botao>
+        </div>
+      )}
+      <div className={`mb-5 grid grid-cols-4 gap-2 ${materia ? "hidden" : ""}`}>
         {MODOS.map((m) => (
           <button key={m.id} onClick={() => setModo(m.id)} aria-pressed={modo === m.id}
             className={`rounded-xl border p-3 text-left ${modo === m.id ? "border-tinta bg-superficie shadow-sm" : "border-linha hover:bg-realce"}`}>
@@ -138,8 +163,8 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
       </div>
 
       <div className="space-y-4 rounded-xl border border-linha bg-superficie p-5">
-        {modo === "tema" && <BuscaTema temas={topicos} setTemas={setTopicos} />}
-        {modo === "area" && (
+        {!materia && modo === "tema" && <BuscaTema temas={topicos} setTemas={setTopicos} />}
+        {!materia && modo === "area" && (
           <div className="flex flex-wrap gap-2">
             {Object.entries(contagem).sort((a, b) => a[0].localeCompare(b[0])).map(([e, n]) => {
               const ativo = especialidades.includes(e);
@@ -152,7 +177,7 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
             })}
           </div>
         )}
-        {modo === "simulado" && (
+        {!materia && modo === "simulado" && (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {([["geral", "Geral"], ["prova", "De uma prova"], ["tema", "De um tema"]] as const).map(([id, r]) => (
@@ -241,7 +266,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
     const acertou = !!letra && letra === q.gabarito;
     setCardCriado(null);
     await bq.registrarTentativa(db, { ref: q.ref, banca: q.banca, especialidade: atual.especialidade, resposta: letra, acertou, modo });
-    if (!acertou && q.gabarito && cardsAuto && !simulado) { await fc.criarCardDoErro(db, erroDe(q, letra, atual.caminho)); setCardCriado(true); }
+    if (!acertou && q.gabarito && cardsAuto && !simulado) { await cardDoErro(db, erroDe(q, letra, atual.caminho)); setCardCriado(true); }
     setRespostas((r) => [...r, { questao: q, especialidade: atual.especialidade, resposta: letra, acertou }]);
     setEscolha(letra ?? "");
     if (simulado) setI(i + 1);
@@ -297,7 +322,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
               <div className="flex items-center gap-2">
                 {q.gabarito && escolha !== q.gabarito && (cardCriado
                   ? <span className="text-xs text-apagado">Card criado em "Erros de questões"</span>
-                  : <Botao variante="secundario" onClick={async () => { await fc.criarCardDoErro(db, erroDe(q, escolha, atual.caminho)); setCardCriado(true); }}>Criar flashcard</Botao>)}
+                  : <Botao variante="secundario" onClick={async () => { await cardDoErro(db, erroDe(q, escolha, atual.caminho)); setCardCriado(true); }}>Criar flashcard</Botao>)}
                 <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>
               </div>
             </div>
@@ -317,7 +342,7 @@ function Resultado({ cardsAuto, respostas, total, esgotou, porOrigem, aoSair }: 
   const [cards, setCards] = useState<number | null>(null);
   const criarCards = useCallback(async () => {
     let n = 0;
-    for (const r of erradas) if (await fc.criarCardDoErro(db, { ref: r.questao.ref, enunciado: r.questao.enunciado, banca: r.questao.banca, ano: r.questao.ano, alternativas: r.questao.alternativas, gabarito: r.questao.gabarito, resposta: r.resposta, caminho: r.questao.topicos[0] ?? r.especialidade })) n++;
+    for (const r of erradas) if (await cardDoErro(db, { ref: r.questao.ref, enunciado: r.questao.enunciado, banca: r.questao.banca, ano: r.questao.ano, alternativas: r.questao.alternativas, gabarito: r.questao.gabarito, resposta: r.resposta, caminho: r.questao.topicos[0] ?? r.especialidade })) n++;
     setCards(n);
   }, [db, erradas]);
   // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -117,9 +117,11 @@ export async function listarCards(db: Db, baralhoId: number): Promise<Card[]> {
  * Cards para revisar agora: os vencidos (aprendendo e revisão) primeiro, depois até `novosPorDia`
  * cards novos, menos os novos já vistos hoje. Sem baralho = todos.
  */
-export async function filaDeRevisao(db: Db, baralhoId: number | null, agora = new Date(), novosPorDia = 20): Promise<Card[]> {
-  const filtro = baralhoId === null ? "" : "AND baralho_id = ?";
-  const p = baralhoId === null ? [] : [baralhoId];
+export async function filaDeRevisao(db: Db, baralhoId: number | null, agora = new Date(), novosPorDia = 20, guids?: string[]): Promise<Card[]> {
+  // Só os cards destas notas (revisão de uma matéria).
+  if (guids && !guids.length) return [];
+  const filtro = (baralhoId === null ? "" : "AND baralho_id = ?") + (guids ? ` AND guid IN (${guids.map(() => "?").join(",")})` : "");
+  const p: (number | string)[] = [...(baralhoId === null ? [] : [baralhoId]), ...(guids ?? [])];
   // Cards em aprendizado (passos de minutos) entram até 20 min antes, como no Anki, para a sessão não parar.
   const adiantado = new Date(agora.getTime() + 20 * 60000);
   const vencidos = await db.select<Card>(
@@ -133,7 +135,7 @@ export async function filaDeRevisao(db: Db, baralhoId: number | null, agora = ne
   const inicioDoDia = new Date(agora); inicioDoDia.setHours(0, 0, 0, 0);
   const [{ n: novosHoje }] = await db.select<{ n: number }>(
     `SELECT COUNT(DISTINCT r.card_id) AS n FROM revisoes r JOIN cards c ON c.id = r.card_id
-      WHERE r.revisado_em >= ? AND json_extract(r.estado_antes, '$.state') = 0 ${filtro.replace("baralho_id", "c.baralho_id")}`,
+      WHERE r.revisado_em >= ? AND json_extract(r.estado_antes, '$.state') = 0 ${filtro.replace("baralho_id", "c.baralho_id").replace("guid IN", "c.guid IN")}`,
     [inicioDoDia.toISOString(), ...p],
   );
   const novos = await db.select<Card>(

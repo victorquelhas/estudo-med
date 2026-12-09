@@ -34,3 +34,18 @@ describe("banco de questões", () => {
     expect(await q.desempenho(db)).toEqual([{ especialidade: "Cardiologia", feitas: 2, acertos: 1 }]);
   });
 });
+
+describe("ver e corrigir questões de um tema", () => {
+  it("lista, corrige, tira e põe em outro tema", async () => {
+    const banco = bancoQuestoes();
+    expect((await q.questoesDoTema(banco, "Cardiologia", "valvopatias")).map((x) => x.id)).toEqual([1, 2]);
+    await q.editarQuestao(banco, 1, { enunciado: "Novo texto", alternativas: [{ letra: "A", texto: "x" }, { letra: "B", texto: "y" }], gabarito: "A", banca: "usp-sp", ano: 2020 });
+    const x = (await q.obterQuestao(banco, 1))!;
+    expect([x.enunciado, x.gabarito, x.banca, x.ano, x.alternativas.length]).toEqual(["Novo texto", "A", "USP SP", 2020, 2]);
+    await expect(q.editarQuestao(banco, 1, { enunciado: "t", alternativas: [{ letra: "A", texto: "x" }], gabarito: "C", banca: null, ano: null })).rejects.toThrow(/gabarito/);
+    await q.tirarDoTema(banco, 2, "Cardiologia", "Valvopatias");
+    expect((await q.questoesDoTema(banco, "Cardiologia", "Valvopatias")).map((x) => x.id)).toEqual([1]);
+    await q.colocarNoTema(banco, 2, "Cardiologia", "Síncope");
+    expect((await q.questoesDoTema(banco, "Cardiologia", "Síncope")).map((x) => x.id).sort()).toEqual([1, 2]);
+  });
+});

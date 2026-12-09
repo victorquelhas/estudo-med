@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import * as repo from "../db/repo";
 import type { NoTopico } from "../db/tipos";
-import { useAcao, useBanco } from "../contexto";
+import { useAcao, useBanco, useBancoQuestoes } from "../contexto";
+import { QuestoesDoTema } from "../components/QuestoesDoTema";
+import type { Db } from "../db/tipos";
 import { Botao, BotaoApagar, Campo, Erro } from "../components/ui";
 
 export function PaginaTopicos() {
@@ -10,6 +12,7 @@ export function PaginaTopicos() {
   const [arvore, setArvore] = useState<NoTopico[]>([]);
   const [filtro, setFiltro] = useState("");
   const [novaEsp, setNovaEsp] = useState("");
+  const banco = useBancoQuestoes();
 
   const carregar = useCallback(async () => setArvore(repo.montarArvore(await repo.listarTopicos(db))), [db]);
   useEffect(() => { void carregar(); }, [carregar]);
@@ -34,14 +37,14 @@ export function PaginaTopicos() {
       <Erro mensagem={erro} />
       <ul className="mt-2 space-y-0.5 rounded-xl border border-linha bg-superficie p-2">
         {arvore.filter(combina).map((n) => (
-          <No key={n.id} no={n} nivel={0} filtrando={!!alvo} combina={combina} aoMudar={carregar} />
+          <No key={n.id} no={n} nivel={0} raiz={n.nome} banco={banco} filtrando={!!alvo} combina={combina} aoMudar={carregar} />
         ))}
       </ul>
     </div>
   );
 }
 
-function No({ no, nivel, filtrando, combina, aoMudar }: { no: NoTopico; nivel: number; filtrando: boolean; combina: (n: NoTopico) => boolean; aoMudar: () => Promise<void> }) {
+function No({ no, nivel, raiz, banco, filtrando, combina, aoMudar }: { no: NoTopico; nivel: number; raiz: string; banco: Db | null; filtrando: boolean; combina: (n: NoTopico) => boolean; aoMudar: () => Promise<void> }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [aberto, setAberto] = useState(false);
@@ -54,7 +57,7 @@ function No({ no, nivel, filtrando, combina, aoMudar }: { no: NoTopico; nivel: n
   return (
     <li>
       <div className={`group flex items-center gap-2 rounded-md px-2 py-1 hover:bg-lateral ${nivel === 0 ? "font-medium" : "text-sm"}`} style={{ paddingLeft: 8 + nivel * 20 }}>
-        <button className="w-4 text-apagado" onClick={() => setAberto(!aberto)}>{no.filhos.length > 0 || nivel === 0 ? (expandido ? "▾" : "▸") : "·"}</button>
+        <button className="w-4 text-apagado" onClick={() => setAberto(!aberto)}>{no.filhos.length > 0 || nivel === 0 || banco ? (aberto || (filtrando && no.filhos.length > 0) ? "▾" : "▸") : "·"}</button>
         {editando ? (
           <>
             <Campo autoFocus value={nome} onChange={(e) => setNome(e.target.value)} onKeyDown={(e) => e.key === "Enter" && rodar(async () => { await repo.renomearTopico(db, no.id, nome); setEditando(false); await aoMudar(); })} />
@@ -74,9 +77,11 @@ function No({ no, nivel, filtrando, combina, aoMudar }: { no: NoTopico; nivel: n
         )}
       </div>
       <Erro mensagem={erro} />
-      {expandido && (
+      {/* No fim da árvore (tema sem subtópicos), mostra as questões do tema. */}
+      {aberto && nivel > 0 && no.filhos.length === 0 && banco && <QuestoesDoTema banco={banco} especialidade={raiz} topico={no.nome} recuo={28 + nivel * 20} />}
+      {expandido && (nivel === 0 || no.filhos.length > 0 || !banco) && (
         <ul>
-          {no.filhos.filter(combina).map((f) => <No key={f.id} no={f} nivel={nivel + 1} filtrando={filtrando} combina={combina} aoMudar={aoMudar} />)}
+          {no.filhos.filter(combina).map((f) => <No key={f.id} no={f} nivel={nivel + 1} raiz={raiz} banco={banco} filtrando={filtrando} combina={combina} aoMudar={aoMudar} />)}
           {!filtrando && (
             <li className="flex gap-2 py-1" style={{ paddingLeft: 32 + nivel * 20 }}>
               <Campo className="w-72 text-xs" placeholder={`Novo tópico em ${no.nome}`} value={novoFilho} onChange={(e) => setNovoFilho(e.target.value)} onKeyDown={(e) => e.key === "Enter" && novoFilho.trim() && rodar(async () => { await repo.criarTopico(db, novoFilho, no.id); setNovoFilho(""); await aoMudar(); })} />

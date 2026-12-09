@@ -78,3 +78,16 @@ describe("cards dos erros", () => {
     expect((await f.listarBaralhos(db))[0].nome).toBe("Erros de questões");
   });
 });
+
+describe("revisão de uma matéria", () => {
+  it("filtra a fila pelas notas da matéria", async () => {
+    const db = bancoDeTeste();
+    const b = await f.criarBaralho(db, "Misto");
+    for (let i = 0; i < 4; i++) await f.criarCards(db, b, { frente: `P${i}`, verso: `R${i}` }, D("2026-12-01T10:00:00Z"));
+    const todos = await f.listarCards(db, b);
+    const guids = [todos[1].guid, todos[3].guid];
+    const fila = await f.filaDeRevisao(db, null, D("2026-12-09T12:00:00Z"), 20, guids);
+    expect(fila.map((c) => c.guid).sort()).toEqual([...guids].sort());
+    expect(await f.filaDeRevisao(db, null, D("2026-12-09T12:00:00Z"), 20, [])).toEqual([]);
+  });
+});
