@@ -219,3 +219,15 @@ export async function garantirBaralhosDasMaterias(db: Db): Promise<number> {
   if (criados) await db.execute("INSERT INTO config (chave, valor) VALUES ('baralhos_materias', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor", [JSON.stringify(mapa)]);
   return criados;
 }
+
+/**
+ * Baralhos do semestre: o ramo "Semestre::…" e o baralho (com sub-baralhos) de cada matéria dele,
+ * mesmo que o usuário o tenha movido para outro lugar. É o que o modo semestre mostra.
+ */
+export async function baralhosDoSemestre(db: Db, semestreId: number): Promise<number[]> {
+  const [s] = await db.select<{ nome: string }>("SELECT nome FROM semestres WHERE id = ?", [semestreId]);
+  if (!s) return [];
+  const ids = new Set((await baralhosDoRamo(db, s.nome.replace(/::/g, " "))).map((b) => b.id));
+  for (const m of await listarMaterias(db, semestreId)) for (const id of await baralhosDaMateria(db, m.id)) ids.add(id);
+  return [...ids];
+}

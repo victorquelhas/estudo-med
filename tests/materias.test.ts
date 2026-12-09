@@ -141,3 +141,15 @@ describe("baralho de cada matéria", () => {
     expect(await mt.garantirBaralhosDasMaterias(db)).toBe(0);
   });
 });
+
+describe("baralhos do semestre", () => {
+  it("o modo semestre vê só o ramo do semestre e os baralhos das matérias dele", async () => {
+    const { db } = await preparar();
+    await mt.garantirBaralhosDasMaterias(db);
+    const outro = await f.criarBaralho(db, "Residência::Cardio");
+    const ids = await mt.baralhosDoSemestre(db, (await repo.obterSemestreAtual(db))!.id);
+    const nomes = (await f.listarBaralhos(db)).filter((b) => ids.includes(b.id)).map((b) => b.nome);
+    expect(nomes).toContain("2027.1::Cardiologia");
+    expect(ids).not.toContain(outro);
+  });
+});

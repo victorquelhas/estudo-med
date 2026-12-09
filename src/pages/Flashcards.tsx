@@ -4,7 +4,7 @@ import * as fc from "../db/flashcards";
 import type { Baralho, Card, NoBaralho, Nota } from "../db/flashcards";
 import * as repo from "../db/repo";
 import * as mt from "../db/materias";
-import { useAcao, useBanco } from "../contexto";
+import { useAcao, useBanco, useModo } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
 import { carregarSqlJs, guardarMidia, imagemCopiada, lerMidia, salvarArquivo } from "../db/tauri";
 import { lerApkg, midiasDoApkg } from "../anki/importar";
@@ -13,6 +13,20 @@ import { frenteDaLacuna, numerosDasLacunas, versoDaLacuna } from "../flashcards/
 import { htmlSeguro, imagensDoHtml, textoPuro } from "../flashcards/html";
 import { readFile } from "../importar/arquivo";
 import { guardarImagem, imagemDoHtmlColado, urlDaMidia } from "../flashcards/midia";
+
+/**
+ * No modo semestre, só os baralhos do semestre atual (ids); no treino, todos (null).
+ * Os cards são os mesmos nos dois modos: revisar no semestre já conta para a residência.
+ */
+function useEscopoBaralhos() {
+  const db = useBanco();
+  const { modo, semestreId, semestreNome } = useModo();
+  const semestre = modo === "semestre" && semestreId ? { id: semestreId, nome: semestreNome ?? "" } : null;
+  const ids = useCallback(async () => (semestre ? new Set(await mt.baralhosDoSemestre(db, semestre.id)) : null), [db, semestre?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** No semestre, baralho novo vai para dentro do semestre. */
+  const nomeNovo = (nome: string) => (semestre && !/::/.test(nome) ? `${semestre.nome.replace(/::/g, " ")}::${nome}` : nome);
+  return { semestre, ids, nomeNovo };
+}
 
 /** Baralhos do Anki usam "::" para subbaralhos; na tela, "Medicina › Cardio". */
 const nomeDoBaralho = (n: string) => n.split("::").map((p) => p.trim()).join(" › ");
@@ -32,10 +46,13 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
   const { erro, rodar } = useAcao();
   const [baralhos, setBaralhos] = useState<Baralho[]>([]);
   const [aviso, setAviso] = useState<string | null>(null);
+  const escopo = useEscopoBaralhos();
+  const { semestre } = escopo;
   const carregar = useCallback(async () => {
     await mt.garantirBaralhosDasMaterias(db);
-    setBaralhos(await fc.listarBaralhos(db));
-  }, [db]);
+    const ids = await escopo.ids();
+    setBaralhos((await fc.listarBaralhos(db)).filter((b) => !ids || ids.has(b.id)));
+  }, [db, escopo.ids]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void carregar(); }, [carregar]);
   const [abertos, setAbertos] = useState<Set<string>>(() => new Set(JSON.parse(localStorage.getItem("baralhos-abertos") ?? "[]") as string[]));
   const alternar = (c: string) => setAbertos((s) => {
@@ -75,27 +92,31 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
 
   return (
     <div className="mx-auto max-w-4xl p-8">
-      <header className="mb-6 flex items-end justify-between gap-4">
+      <header className="mb-6 flex flex-col gap-4">
         <div>
           <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Flashcards</h1>
-          <p className="text-sm text-apagado"><span className="num">{hoje}</span> {hoje === 1 ? "card para hoje" : "cards para hoje"}.</p>
+          <p className="text-sm text-apagado">
+            {semestre ? <>Baralhos de {semestre.nome} · </> : <>Todos os baralhos, de todos os semestres · </>}
+            <span className="num">{hoje}</span> {hoje === 1 ? "card para hoje" : "cards para hoje"}.
+          </p>
+          <p className="text-xs text-apagado">{semestre ? "O que você revisar aqui também avança no Treino para a residência." : "Inclui os cards do modo semestre: o progresso é o mesmo nos dois."}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2 [&>button]:whitespace-nowrap">
           <Botao variante="secundario" onClick={importarAnki}>Importar do Anki</Botao>
           <Botao variante="secundario" disabled={!baralhos.length} onClick={() => exportar(baralhos.map((b) => b.id), "Estudo Med")}>Exportar tudo</Botao>
           <Botao variante="secundario" onClick={() => setNovoBaralho("")}>Novo baralho</Botao>
           <Botao variante="secundario" onClick={() => ir({ tipo: "novo", baralho: null })}>Novo card</Botao>
-          <Botao variante="acento" disabled={!hoje} onClick={() => ir({ tipo: "revisar", baralho: null })}>Estudar</Botao>
+          <Botao variante="acento" className="ml-auto" disabled={!hoje} onClick={() => ir({ tipo: "revisar", baralho: semestre ? baralhos.map((b) => b.id) : null, nome: semestre ? semestre.nome : undefined })}>Estudar</Botao>
         </div>
       </header>
       <Erro mensagem={erro} />
       {aviso && <p className="mb-4 rounded-xl border border-linha bg-superficie px-4 py-3 text-sm">{aviso}</p>}
       {novoBaralho !== null && (
         <div className="mb-4 flex gap-2">
-          <Campo autoFocus className="flex-1" placeholder="Nome do baralho (use :: para criar dentro de outro, ex.: Medicina::Cardiologia)" value={novoBaralho}
+          <Campo autoFocus className="flex-1" placeholder={semestre ? `Nome do baralho (fica dentro de ${semestre.nome})` : "Nome do baralho (use :: para criar dentro de outro, ex.: Medicina::Cardiologia)"} value={novoBaralho}
             onChange={(e) => setNovoBaralho(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && novoBaralho.trim()) void rodar(async () => { await fc.criarBaralho(db, novoBaralho); setNovoBaralho(null); await carregar(); }); if (e.key === "Escape") setNovoBaralho(null); }} />
-          <Botao disabled={!novoBaralho.trim()} onClick={() => rodar(async () => { await fc.criarBaralho(db, novoBaralho); setNovoBaralho(null); await carregar(); })}>Criar</Botao>
+            onKeyDown={(e) => { if (e.key === "Enter" && novoBaralho.trim()) void rodar(async () => { await fc.criarBaralho(db, escopo.nomeNovo(novoBaralho)); setNovoBaralho(null); await carregar(); }); if (e.key === "Escape") setNovoBaralho(null); }} />
+          <Botao disabled={!novoBaralho.trim()} onClick={() => rodar(async () => { await fc.criarBaralho(db, escopo.nomeNovo(novoBaralho)); setNovoBaralho(null); await carregar(); })}>Criar</Botao>
           <Botao variante="fantasma" onClick={() => setNovoBaralho(null)}>Cancelar</Botao>
         </div>
       )}
@@ -443,14 +464,19 @@ function NovoCard({ baralhoInicial, aoVoltar }: { baralhoInicial: number | null;
   const [frente, setFrente] = useState("");
   const [verso, setVerso] = useState("");
   const [criados, setCriados] = useState(0);
-  useEffect(() => { void fc.listarBaralhos(db).then((bs) => { setBaralhos(bs); if (!baralhoInicial && bs[0]) setBaralho(String(bs[0].id)); }); }, [db, baralhoInicial]);
+  const escopo = useEscopoBaralhos();
+  const listar = useCallback(async () => {
+    const ids = await escopo.ids();
+    return (await fc.listarBaralhos(db)).filter((b) => !ids || ids.has(b.id) || b.id === baralhoInicial);
+  }, [db, escopo.ids, baralhoInicial]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void listar().then((bs) => { setBaralhos(bs); if (!baralhoInicial && bs[0]) setBaralho(String(bs[0].id)); }); }, [listar, baralhoInicial]);
   const lacunas = numerosDasLacunas(frente);
 
   const salvar = () => rodar(async () => {
-    const id = baralho === "novo" || !baralho ? await fc.criarBaralho(db, novoBaralho) : Number(baralho);
+    const id = baralho === "novo" || !baralho ? await fc.criarBaralho(db, escopo.nomeNovo(novoBaralho)) : Number(baralho);
     const ids = await fc.criarCards(db, id, { frente, verso });
     setCriados((n) => n + ids.length); setFrente(""); setVerso("");
-    if (baralho === "novo" || !baralho) { setBaralho(String(id)); setBaralhos(await fc.listarBaralhos(db)); }
+    if (baralho === "novo" || !baralho) { setBaralho(String(id)); setBaralhos(await listar()); }
   });
 
   return (
