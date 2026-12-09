@@ -1,6 +1,9 @@
 import type { Db } from "./tipos";
 import type { Candidata } from "../simulado/planejar";
 import { normalizar } from "./repo";
+import seedTopicos from "./topicos-seed.json";
+import type { QuestaoNova } from "../importar/colar";
+import { normalizarBanca } from "../importar/colar";
 
 /** Nomes do banco que mudaram na árvore do app. */
 const NOME_NO_APP: Record<string, string> = { Obstetricia: "Obstetrícia", Otorrinologia: "Otorrinolaringologia" };
@@ -10,6 +13,8 @@ export const especialidadeNoApp = (nome: string) => NOME_NO_APP[nome] ?? nome;
 const AREA_PARA_ESPECIALIDADE: Record<string, string> = {
   Cirurgia: "Cirurgia", Ginecologia: "Ginecologia", Obstetrícia: "Obstetrícia", Pediatria: "Pediatria", "Medicina Preventiva": "Medicina Preventiva",
 };
+
+const ESPECIALIDADES_APP = new Set((seedTopicos as { especialidade: string }[]).map((e) => especialidadeNoApp(e.especialidade)));
 
 export interface Questao {
   id: number;
@@ -28,7 +33,7 @@ export interface Questao {
 export interface Filtro {
   /** Especialidades (nome no app). Vazio = todas. */
   especialidades?: string[];
-  /** Tópicos: pares especialidade/tópico (nomes do app). Vazio = sem filtro de tópico. */
+  /** Tópicos: pares especialidade/tópico (nomes do app); tópico "" = a especialidade inteira. Vazio = sem filtro. */
   topicos?: { especialidade: string; topico: string }[];
   /** Incluir discursivas. Padrão: não. */
   discursivas?: boolean;
@@ -50,12 +55,15 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
       ORDER BY q.id`,
   );
   const esp = filtro.especialidades?.length ? new Set(filtro.especialidades) : null;
-  const tops = filtro.topicos?.length ? new Set(filtro.topicos.map((t) => `${t.especialidade}|${normalizar(t.topico)}`)) : null;
+  const tops = filtro.topicos?.length ? new Set(filtro.topicos.filter((t) => t.topico).map((t) => `${t.especialidade}|${normalizar(t.topico)}`)) : null;
+  const inteiras = new Set((filtro.topicos ?? []).filter((t) => !t.topico).map((t) => t.especialidade));
   const porId = new Map<number, Candidata & { ref: string; passa: boolean }>();
   for (const l of linhas) {
     if (!filtro.discursivas && l.tipo === "discursiva") continue;
-    const e = l.materia ? especialidadeNoApp(l.materia) : (l.area && AREA_PARA_ESPECIALIDADE[l.area]) || "";
-    const passa = (!esp || esp.has(e)) && (!tops || (!!l.topico && tops.has(`${e}|${normalizar(l.topico)}`)));
+    const e = l.materia ? especialidadeNoApp(l.materia)
+      : (l.area && (AREA_PARA_ESPECIALIDADE[l.area] ?? (ESPECIALIDADES_APP.has(l.area) ? l.area : ""))) || "";
+    const porTema = !filtro.topicos?.length || inteiras.has(e) || (!!l.topico && !!tops?.has(`${e}|${normalizar(l.topico)}`));
+    const passa = (!esp || esp.has(e)) && porTema;
     const atual = porId.get(l.id);
     if (atual) { if (passa && !atual.passa) Object.assign(atual, { especialidade: e, caminho: `${e} › ${l.topico}`, passa }); continue; }
     porId.set(l.id, {
@@ -106,4 +114,82 @@ export async function desempenho(db: Db): Promise<{ especialidade: string; feita
   return db.select(
     "SELECT especialidade, COUNT(*) AS feitas, SUM(acertou) AS acertos FROM tentativas GROUP BY especialidade ORDER BY feitas DESC",
   );
+}
+
+// ---------- Importar questões novas ----------
+
+
+const NOME_NO_BANCO: Record<string, string> = Object.fromEntries(Object.entries(NOME_NO_APP).map(([b, a]) => [a, b]));
+
+async function sha256(texto: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Chave para achar a mesma questão escrita com espaços ou acentos diferentes. */
+export const chaveDoEnunciado = (e: string) => normalizar(e).replace(/[^a-z0-9]/g, "");
+
+/** Procura no banco uma questão com o mesmo código ou o mesmo enunciado. */
+export async function acharDuplicada(banco: Db, q: Pick<QuestaoNova, "enunciado" | "codigoExt">): Promise<number | null> {
+  if (q.codigoExt) {
+    const [r] = await banco.select<{ id: number }>("SELECT id FROM questoes WHERE codigo_ext = ?", [q.codigoExt]);
+    if (r) return r.id;
+  }
+  const chave = chaveDoEnunciado(q.enunciado);
+  // Filtra por uma palavra longa do começo do texto e confere a chave completa (ignora espaços e pontuação).
+  const palavra = q.enunciado.split(/[^\p{L}\p{N}]+/u).slice(0, 12).sort((a, b) => b.length - a.length)[0] ?? "";
+  const cands = await banco.select<{ id: number; enunciado: string }>("SELECT id, enunciado FROM questoes WHERE enunciado LIKE ?", [`%${palavra.replace(/[%_]/g, "")}%`]);
+  return cands.find((c) => chaveDoEnunciado(c.enunciado) === chave)?.id ?? null;
+}
+
+async function idDoTopicoNoBanco(banco: Db, especialidade: string, topico: string): Promise<number> {
+  const materia = NOME_NO_BANCO[especialidade] ?? especialidade;
+  await banco.execute("INSERT INTO materias (nome) VALUES (?) ON CONFLICT (nome) DO NOTHING", [materia]);
+  const [m] = await banco.select<{ id: number }>("SELECT id FROM materias WHERE nome = ?", [materia]);
+  await banco.execute("INSERT INTO topicos (materia_id, nome) VALUES (?, ?) ON CONFLICT (materia_id, nome) DO NOTHING", [m.id, topico]);
+  const [t] = await banco.select<{ id: number }>("SELECT id FROM topicos WHERE materia_id = ? AND nome = ?", [m.id, topico]);
+  return t.id;
+}
+
+export interface ResultadoImportacao { novas: number; duplicadas: number; ids: number[] }
+
+/**
+ * Grava questões novas no banco com origem = 'usuario'. Pula as que já existem (mesmo código
+ * da Estratégia ou mesmo enunciado). `fonte` identifica o lote (nome do PDF, "colado", "formulário").
+ */
+export async function importarQuestoes(
+  banco: Db,
+  questoes: QuestaoNova[],
+  opcoes: { fonte: string; topicos?: { especialidade: string; topico: string }[]; area?: string | null },
+): Promise<ResultadoImportacao> {
+  const r: ResultadoImportacao = { novas: 0, duplicadas: 0, ids: [] };
+  if (!questoes.length) return r;
+  const assinatura = await sha256(questoes.map((q) => chaveDoEnunciado(q.enunciado)).join("|"));
+  const [jaVeio] = await banco.select<{ id: number }>("SELECT id FROM fontes WHERE sha256 = ?", [assinatura]);
+  let fonteId = jaVeio?.id;
+  if (!fonteId) {
+    await banco.execute("INSERT INTO fontes (tipo, arquivo, sha256) VALUES ('usuario', ?, ?)", [opcoes.fonte, assinatura]);
+    [{ id: fonteId }] = await banco.select<{ id: number }>("SELECT id FROM fontes WHERE sha256 = ?", [assinatura]);
+  }
+  const topicoIds = [];
+  for (const t of opcoes.topicos ?? []) if (t.topico) topicoIds.push(await idDoTopicoNoBanco(banco, t.especialidade, t.topico));
+  // Especialidade inteira (sem tópico): fica registrada como a área da questão.
+  const areaDaEspecialidade = (opcoes.topicos ?? []).find((t) => !t.topico)?.especialidade ?? null;
+
+  for (const [n, q] of questoes.entries()) {
+    if (await acharDuplicada(banco, q)) { r.duplicadas++; continue; }
+    const tipo = q.alternativas.length === 0 ? "discursiva" : q.alternativas.length === 2 && /^certo|^errado/i.test(q.alternativas[0].texto) ? "certo_errado" : "multipla_escolha";
+    await banco.execute(
+      "INSERT INTO questoes (codigo_ext, enunciado, tipo, gabarito, banca, ano, area, tem_imagem, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'usuario')",
+      [q.codigoExt ?? null, q.enunciado.trim(), tipo, q.gabarito, q.banca ? normalizarBanca(q.banca) : null, q.ano, opcoes.area ?? areaDaEspecialidade, q.temImagem ? 1 : 0],
+    );
+    const [{ id }] = await banco.select<{ id: number }>("SELECT MAX(id) AS id FROM questoes");
+    for (const a of q.alternativas) await banco.execute("INSERT INTO alternativas (questao_id, letra, texto) VALUES (?, ?, ?)", [id, a.letra, a.texto.trim()]);
+    for (const t of topicoIds) await banco.execute("INSERT OR IGNORE INTO questao_topicos (questao_id, topico_id, confianca) VALUES (?, ?, 'manual')", [id, t]);
+    await banco.execute("INSERT OR IGNORE INTO questao_fontes (questao_id, fonte_id, numero) VALUES (?, ?, ?)", [id, fonteId, n + 1]);
+    await banco.execute("INSERT INTO questoes_fts (rowid, enunciado, alternativas, tags) VALUES (?, ?, ?, ?)",
+      [id, q.enunciado, q.alternativas.map((a) => a.texto).join(" "), (q.tags ?? []).join(" ")]);
+    r.novas++; r.ids.push(id);
+  }
+  return r;
 }

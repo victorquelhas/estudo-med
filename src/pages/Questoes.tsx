@@ -9,6 +9,7 @@ import type { Db } from "../db/tipos";
 import { useAcao, useBanco } from "../contexto";
 import { Botao, Campo, Erro } from "../components/ui";
 import { escolherQuestoes, montarSimulado, perfilCombinado, type Candidata } from "../simulado/planejar";
+import { BuscaTema, Importar } from "./Importar";
 import presets from "../db/presets-provas.json";
 import type { PerfilProva } from "../simulado/perfil";
 
@@ -62,10 +63,20 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
   const [contagem, setContagem] = useState<Record<string, number>>({});
   const [especialidades, setEspecialidades] = useState<string[]>([]);
   const [topicos, setTopicos] = useState<{ especialidade: string; topico: string }[]>(temasIniciais);
-  const [sessao, setSessao] = useState<{ modo: Modo; questoes: Cand[]; porOrigem: { propria: number; irmas: number; outras: number } } | null>(null);
+  const [sessao, setSessao] = useState<{ modo: Modo; questoes: Cand[]; porOrigem: { propria: number; irmas: number; outras: number }; segundos: number | null } | null>(null);
+  const [importando, setImportando] = useState(false);
+  const [todasProvas, setTodasProvas] = useState<ProvaAlvo[]>([]);
+  // Simulado: geral (média das provas-alvo), de uma prova, ou de um tema.
+  const [tipoSim, setTipoSim] = useState<"geral" | "prova" | "tema">("geral");
+  const [provaSim, setProvaSim] = useState<number | null>(null);
+  const [temasSim, setTemasSim] = useState<{ especialidade: string; topico: string }[]>([]);
+  const [cronometro, setCronometro] = useState(false);
+  const [minutos, setMinutos] = useState("60");
+  const [totalTexto, setTotalTexto] = useState("20");
 
   useEffect(() => {
     void repo.obterProvasAlvo(db).then(setAlvos);
+    void repo.listarProvas(db).then(setTodasProvas);
     void repo.obterAjustes(db).then((a) => setPriorizar(a.priorizarBancasNoTema));
     void bq.contarPorEspecialidade(banco).then(setContagem);
   }, [db, banco]);
@@ -74,29 +85,41 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
   const totalBanco = Object.values(contagem).reduce((s, n) => s + n, 0);
 
   const comecar = () => rodar(async () => {
+    const n = Math.max(1, Math.min(500, Number(totalTexto) || total));
     const feitas = await bq.questoesFeitas(db);
-    const filtro = modo === "tema" ? { topicos } : modo === "area" ? { especialidades } : {};
+    const filtro = modo === "tema" ? { topicos } : modo === "area" ? { especialidades }
+      : modo === "simulado" && tipoSim === "tema" ? { topicos: temasSim } : {};
     const cands = (await bq.listarCandidatas(banco, filtro)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
     if (cands.length === 0) { setErro("Nenhuma questão com esse filtro."); return; }
-    if (modo === "simulado") {
-      const perfil = perfilCombinado(perfis) ?? NACIONAL;
-      const r = montarSimulado(perfil, cands, { total });
-      setSessao({ modo, questoes: r.questoes as Cand[], porOrigem: r.porOrigem });
+    const segundos = modo === "simulado" && cronometro ? Math.max(1, Number(minutos) || 0) * 60 : null;
+    if (modo === "simulado" && tipoSim !== "tema") {
+      const prova = todasProvas.find((p) => p.id === provaSim);
+      const perfil = tipoSim === "prova" && prova ? prova.perfil : perfilCombinado(perfis) ?? NACIONAL;
+      const r = montarSimulado(perfil, cands, { total: n });
+      setSessao({ modo, questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos });
     } else {
       // Por tema/área/tudo: bancas-alvo primeiro, a menos que o usuário tenha escolhido "só pelo tema" nos Ajustes.
-      const r = escolherQuestoes(priorizar ? perfis : [], cands, total);
-      setSessao({ modo, questoes: r.questoes as Cand[], porOrigem: r.porOrigem });
+      // Simulado de tema: sempre puxa as provas-alvo.
+      const usar = modo === "simulado" || priorizar ? perfis : [];
+      const r = escolherQuestoes(usar, cands, n);
+      setSessao({ modo, questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos });
     }
   });
 
   if (sessao) return <Sessao banco={banco} {...sessao} aoSair={() => setSessao(null)} />;
+  if (importando) return <Importar banco={banco} aoVoltar={() => { setImportando(false); void bq.contarPorEspecialidade(banco).then(setContagem); }} />;
 
-  const pronto = modo === "tema" ? topicos.length > 0 : modo === "area" ? especialidades.length > 0 : true;
+  const pronto = modo === "tema" ? topicos.length > 0 : modo === "area" ? especialidades.length > 0
+    : modo === "simulado" ? (tipoSim === "prova" ? provaSim !== null : tipoSim === "tema" ? temasSim.length > 0 : true) : true;
+  const provasOrdenadas = [...todasProvas].sort((a, b) => Number(alvos.some((x) => x.id === b.id)) - Number(alvos.some((x) => x.id === a.id)));
 
   return (
     <div className="mx-auto max-w-4xl p-8">
       <header className="mb-6">
-        <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Questões</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Questões</h1>
+          <Botao variante="secundario" onClick={() => setImportando(true)}>Importar questões</Botao>
+        </div>
         <p className="text-sm text-apagado">
           <span className="num">{totalBanco.toLocaleString("pt-BR")}</span> questões no banco.{" "}
           {modo !== "simulado" && !priorizar ? "Só pelo tema (bancas-alvo desligadas nos Ajustes)." : alvos.length ? <>Puxando primeiro: <span className="font-medium text-tinta">{alvos.map((a) => a.nome).join(", ")}</span> e bancas irmãs.</> : "Sem preferência de banca."}
@@ -114,7 +137,7 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
       </div>
 
       <div className="space-y-4 rounded-xl border border-linha bg-superficie p-5">
-        {modo === "tema" && <EscolhaTemas topicos={topicos} setTopicos={setTopicos} />}
+        {modo === "tema" && <BuscaTema temas={topicos} setTemas={setTopicos} />}
         {modo === "area" && (
           <div className="flex flex-wrap gap-2">
             {Object.entries(contagem).sort((a, b) => a[0].localeCompare(b[0])).map(([e, n]) => {
@@ -129,16 +152,44 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
           </div>
         )}
         {modo === "simulado" && (
-          <p className="text-sm text-apagado">
-            {alvos.length ? `Distribuição de ${alvos.map((a) => a.nome).join(" + ")}.` : "Sem prova-alvo: usa a distribuição nacional (ENAMED/Revalida)."} Escolha as provas em Provas-alvo.
-          </p>
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {([["geral", "Geral"], ["prova", "De uma prova"], ["tema", "De um tema"]] as const).map(([id, r]) => (
+                <button key={id} onClick={() => setTipoSim(id)} aria-pressed={tipoSim === id}
+                  className={`h-8 rounded-full px-3.5 text-sm ${tipoSim === id ? "bg-tinta text-superficie" : "border border-borda-campo hover:bg-realce"}`}>{r}</button>
+              ))}
+            </div>
+            {tipoSim === "geral" && (
+              <p className="text-sm text-apagado">
+                {alvos.length > 1 ? `Média dos pesos de ${alvos.map((a) => a.nome).join(", ")}.` : alvos.length ? `Distribuição de ${alvos[0].nome}.` : "Sem prova-alvo: usa a distribuição nacional (ENAMED/Revalida)."} As provas-alvo são escolhidas em Provas-alvo.
+              </p>
+            )}
+            {tipoSim === "prova" && (
+              <div className="flex flex-wrap gap-2">
+                {provasOrdenadas.map((p) => (
+                  <button key={p.id} onClick={() => setProvaSim(p.id)} aria-pressed={provaSim === p.id}
+                    className={`h-8 rounded-full px-3.5 text-sm ${provaSim === p.id ? "bg-tinta text-superficie" : "border border-borda-campo hover:bg-realce"}`}>
+                    {p.nome}{alvos.some((a) => a.id === p.id) && <span className="ml-1 text-acento">•</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+            {tipoSim === "tema" && <BuscaTema temas={temasSim} setTemas={setTemasSim} />}
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="accent-tinta" checked={cronometro} onChange={(e) => setCronometro(e.target.checked)} />
+              Cronômetro
+              {cronometro && <><Campo className="w-20" inputMode="numeric" value={minutos} onChange={(e) => setMinutos(e.target.value.replace(/\D/g, ""))} /> minutos
+                <span className="text-xs text-apagado">· quando acabar, a prova é encerrada e você vê os acertos e erros até ali</span></>}
+            </label>
+          </div>
         )}
         <div className="flex items-center gap-3">
           <span className="lbl">Quantas</span>
           {[10, 20, 50, 100].map((n) => (
-            <button key={n} onClick={() => setTotal(n)} aria-pressed={total === n}
-              className={`num h-8 w-12 rounded-full text-sm ${total === n ? "bg-tinta text-superficie" : "border border-borda-campo hover:bg-realce"}`}>{n}</button>
+            <button key={n} onClick={() => { setTotal(n); setTotalTexto(String(n)); setMinutos(String(n * 3)); }} aria-pressed={totalTexto === String(n)}
+              className={`num h-8 w-12 rounded-full text-sm ${totalTexto === String(n) ? "bg-tinta text-superficie" : "border border-borda-campo hover:bg-realce"}`}>{n}</button>
           ))}
+          <Campo className="num w-20" inputMode="numeric" aria-label="Outro número" value={totalTexto} onChange={(e) => setTotalTexto(e.target.value.replace(/\D/g, ""))} />
           <div className="flex-1" />
           <Botao variante="acento" disabled={!pronto} onClick={comecar}>Começar</Botao>
         </div>
@@ -148,47 +199,7 @@ function Treino({ banco, temasIniciais }: { banco: Db; temasIniciais: { especial
   );
 }
 
-function EscolhaTemas({ topicos, setTopicos }: { topicos: { especialidade: string; topico: string }[]; setTopicos: (t: { especialidade: string; topico: string }[]) => void }) {
-  const db = useBanco();
-  const [termo, setTermo] = useState("");
-  const [res, setRes] = useState<{ id: number; nome: string; caminho: string; pai_id: number | null }[]>([]);
-  useEffect(() => {
-    let vivo = true;
-    if (termo.trim().length < 2) { setRes([]); return; }
-    void repo.buscarTopicos(db, termo, 10).then((r) => vivo && setRes(r.filter((t) => t.pai_id !== null)));
-    return () => { vivo = false; };
-  }, [db, termo]);
-  return (
-    <div>
-      <Campo className="w-full" placeholder="Buscar tema (ex.: síncope, pré-natal)" value={termo} onChange={(e) => setTermo(e.target.value)} />
-      {res.length > 0 && (
-        <ul className="mt-1 rounded-lg border border-linha bg-superficie p-1 text-sm">
-          {res.map((t) => (
-            <li key={t.id}>
-              <button className="w-full rounded-md px-2 py-1.5 text-left hover:bg-realce" onClick={() => {
-                const especialidade = t.caminho.split(" › ")[0];
-                if (!topicos.some((x) => x.especialidade === especialidade && x.topico === t.nome)) setTopicos([...topicos, { especialidade, topico: t.nome }]);
-                setTermo("");
-              }}>{t.caminho}</button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {topicos.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {topicos.map((t) => (
-            <span key={t.especialidade + t.topico} className="inline-flex h-8 items-center gap-2 rounded-full bg-tinta pl-3.5 pr-2 text-sm text-superficie">
-              {t.topico} <span className="opacity-60">{t.especialidade}</span>
-              <button aria-label="Tirar" className="h-5 w-5 rounded-full hover:bg-tinta-2" onClick={() => setTopicos(topicos.filter((x) => x !== t))}>×</button>
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Sessao({ banco, modo, questoes, porOrigem, aoSair }: { banco: Db; modo: Modo; questoes: Cand[]; porOrigem: { propria: number; irmas: number; outras: number }; aoSair: () => void }) {
+function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco: Db; modo: Modo; questoes: Cand[]; porOrigem: { propria: number; irmas: number; outras: number }; segundos: number | null; aoSair: () => void }) {
   const db = useBanco();
   const [i, setI] = useState(0);
   const [q, setQ] = useState<Questao | null>(null);
@@ -197,6 +208,20 @@ function Sessao({ banco, modo, questoes, porOrigem, aoSair }: { banco: Db; modo:
   const simulado = modo === "simulado";
   const fim = i >= questoes.length;
   const atual = questoes[i];
+  const [restante, setRestante] = useState(segundos);
+  const [esgotou, setEsgotou] = useState(false);
+
+  useEffect(() => {
+    if (segundos === null || fim) return;
+    const inicio = Date.now();
+    const t = setInterval(() => {
+      const r = Math.max(0, segundos - Math.floor((Date.now() - inicio) / 1000));
+      setRestante(r);
+      if (r === 0) { setEsgotou(true); setI(questoes.length); }
+    }, 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [segundos]);
 
   useEffect(() => {
     if (fim) return;
@@ -213,7 +238,7 @@ function Sessao({ banco, modo, questoes, porOrigem, aoSair }: { banco: Db; modo:
     if (simulado) setI(i + 1);
   };
 
-  if (fim) return <Resultado respostas={respostas} porOrigem={porOrigem} aoSair={aoSair} />;
+  if (fim) return <Resultado respostas={respostas} total={questoes.length} esgotou={esgotou} porOrigem={porOrigem} aoSair={aoSair} />;
   const revelar = !simulado && escolha !== null;
 
   return (
@@ -222,6 +247,7 @@ function Sessao({ banco, modo, questoes, porOrigem, aoSair }: { banco: Db; modo:
         <Botao variante="fantasma" onClick={aoSair}>← Sair</Botao>
         <span className="num text-sm text-apagado">{i + 1} de {questoes.length}</span>
         <span className="h-1.5 flex-1 rounded-full bg-linha-suave"><span className="block h-1.5 rounded-full bg-grafite" style={{ width: `${(i / questoes.length) * 100}%` }} /></span>
+        {restante !== null && <span className={`num rounded-full px-3 py-1 text-sm font-semibold ${restante < 300 ? "bg-acento/15 text-acento-texto" : "bg-linha-suave"}`}>{relogio(restante)}</span>}
         {simulado && <Botao variante="secundario" onClick={() => setI(questoes.length)}>Encerrar</Botao>}
       </div>
       {!q ? <p className="text-apagado">Carregando…</p> : (
@@ -268,7 +294,9 @@ function Sessao({ banco, modo, questoes, porOrigem, aoSair }: { banco: Db; modo:
   );
 }
 
-function Resultado({ respostas, porOrigem, aoSair }: { respostas: Resposta[]; porOrigem: { propria: number; irmas: number; outras: number }; aoSair: () => void }) {
+const relogio = (s: number) => `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}:` : ""}${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+function Resultado({ respostas, total, esgotou, porOrigem, aoSair }: { respostas: Resposta[]; total: number; esgotou: boolean; porOrigem: { propria: number; irmas: number; outras: number }; aoSair: () => void }) {
   const acertos = respostas.filter((r) => r.acertou).length;
   const porEsp = useMemo(() => {
     const m = new Map<string, { feitas: number; acertos: number }>();
@@ -277,8 +305,9 @@ function Resultado({ respostas, porOrigem, aoSair }: { respostas: Resposta[]; po
   }, [respostas]);
   return (
     <div className="mx-auto max-w-3xl p-8">
-      <h1 className="text-[32px] font-semibold tracking-tight">Resultado</h1>
+      <h1 className="text-[32px] font-semibold tracking-tight">{esgotou ? "Tempo esgotado" : "Resultado"}</h1>
       <p className="num mt-1 text-lg">{acertos} de {respostas.length} ({respostas.length ? Math.round((acertos / respostas.length) * 100) : 0}%)</p>
+      {respostas.length < total && <p className="text-sm text-apagado">{total - respostas.length} sem resposta.</p>}
       <p className="mt-1 text-xs text-apagado">Origem das questões: {porOrigem.propria} das provas-alvo, {porOrigem.irmas} de bancas irmãs, {porOrigem.outras} de outras bancas.</p>
       {porEsp.length > 0 && <ul className="mt-5 space-y-1 rounded-xl border border-linha bg-superficie p-5 text-sm">
         {porEsp.map(([e, x]) => <li key={e} className="flex justify-between"><span>{e || "Sem especialidade"}</span><span className="num">{x.acertos}/{x.feitas}</span></li>)}
