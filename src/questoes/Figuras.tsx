@@ -44,7 +44,7 @@ export function Figuras({ figuras, local = "enunciado", compacto = false }: { fi
       {grande && (
         <div role="dialog" aria-label="Figura ampliada" onClick={() => setGrande(null)}
           className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/75 p-8">
-          <img src={grande} alt="Figura ampliada" className="max-h-full max-w-full rounded-lg bg-white" />
+          <img src={grande} alt="Figura ampliada" className="rounded-lg bg-white object-contain" style={{ width: "min(1200px, 94vw)", maxHeight: "92vh" }} />
           <span className="absolute right-6 top-4 text-sm text-white/80">Clique para fechar</span>
         </div>
       )}
