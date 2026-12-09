@@ -1,24 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { open } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import * as repo from "../db/repo";
 import type { ProvaAlvo } from "../db/repo";
 import * as bq from "../db/questoes";
 import * as fc from "../db/flashcards";
 import * as mt from "../db/materias";
 import type { Questao } from "../db/questoes";
-import { abrirBancoQuestoes, bancoInstalado, instalarBanco } from "../db/tauri";
+import { abrirBancoQuestoes, abrirPdf, bancoInstalado, instalarBanco, lerImagemBanco, salvarArquivo } from "../db/tauri";
+import { imagensDaQuestao, mimeDosBytes } from "../questoes/imagens";
+import { dataUrl, documentoDoSimulado, gerarPdf, type ItemPdf } from "../questoes/pdf";
 import type { Db } from "../db/tipos";
 import { Figuras, useFiguras } from "../questoes/Figuras";
 import { useAcao, useBanco, useEscopo, useModo } from "../contexto";
 import { Botao, Campo, Erro } from "../components/ui";
-import { escolherQuestoes, montarSimulado, perfilCombinado, type Candidata } from "../simulado/planejar";
+import { escolherQuestoes, misturarIneditas, montarSimulado, perfilCombinado, type Candidata } from "../simulado/planejar";
 import { BuscaTema, Importar } from "./Importar";
 import presets from "../db/presets-provas.json";
 import type { PerfilProva } from "../simulado/perfil";
+import { BaseadaEm, Comentarios, ReportarErro, SeloInedita } from "../questoes/Ineditas";
 import { MarcadorFrequencia, useFrequencia } from "../questoes/Frequencia";
 
 type Modo = "tema" | "area" | "tudo" | "simulado";
 type Cand = Candidata & { ref: string };
+type Origem = { propria: number; irmas: number; outras: number; ineditas?: { trocadas: number; pedidas: number } };
 type Resposta = { questao: Questao; especialidade: string; resposta: string | null; acertou: boolean };
 
 const MODOS: { id: Modo; rotulo: string; dica: string }[] = [
@@ -78,7 +82,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }:
   const [contagem, setContagem] = useState<Record<string, number>>({});
   const [especialidades, setEspecialidades] = useState<string[]>([]);
   const [topicos, setTopicos] = useState<{ especialidade: string; topico: string }[]>(temasIniciais);
-  const [sessao, setSessao] = useState<{ modo: Modo; questoes: Cand[]; porOrigem: { propria: number; irmas: number; outras: number }; segundos: number | null } | null>(null);
+  const [sessao, setSessao] = useState<{ modo: Modo; questoes: Cand[]; porOrigem: Origem; segundos: number | null } | null>(null);
   const [importando, setImportando] = useState(false);
   const [todasProvas, setTodasProvas] = useState<ProvaAlvo[]>([]);
   // Simulado: geral (média das provas-alvo), de uma prova, ou de um tema.
@@ -88,12 +92,16 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }:
   const [cronometro, setCronometro] = useState(false);
   const [minutos, setMinutos] = useState("60");
   const [totalTexto, setTotalTexto] = useState("20");
+  // Parte do simulado feita de questões inéditas geradas por IA (0 a 100%).
+  const [ineditasPct, setIneditasPct] = useState(0);
+  const [infoIneditas, setInfoIneditas] = useState<{ total: number; temas: number }>({ total: 0, temas: 0 });
 
   useEffect(() => {
     void repo.obterProvasAlvo(db).then(setAlvos);
     void repo.listarProvas(db).then(setTodasProvas);
     void repo.obterAjustes(db).then((a) => setPriorizar(a.priorizarBancasNoTema));
     void bq.contarPorEspecialidade(banco).then(setContagem);
+    void bq.resumoIneditas(banco).then(setInfoIneditas);
   }, [db, banco]);
 
   // Áreas marcadas nas matérias do semestre: a especialidade de cada matéria e as dos temas escolhidos.
@@ -135,15 +143,27 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }:
     const cands = (modo === "simulado" && modoApp === "treino" ? todas : await mt.soAsDoEstudo(db, todas, escopo)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
     if (cands.length === 0) { setErro("Nenhuma questão com esse filtro."); return; }
     const segundos = modo === "simulado" && cronometro ? Math.max(1, Number(minutos) || 0) * 60 : null;
-    if (modo === "simulado" && tipoSim !== "tema") {
-      const prova = todasProvas.find((p) => p.id === provaSim);
-      const perfil = tipoSim === "prova" && prova ? prova.perfil : perfilCombinado(perfis) ?? NACIONAL;
-      const r = montarSimulado(perfil, cands, { total: n });
-      setSessao({ modo, questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos });
+    if (modo === "simulado") {
+      // Questões com erro reportado ficam fora dos simulados.
+      const reportadas = await bq.questoesReportadas(db);
+      const reais = cands.filter((c) => !reportadas.has(c.ref));
+      let r;
+      if (tipoSim !== "tema") {
+        const prova = todasProvas.find((p) => p.id === provaSim);
+        const perfil = tipoSim === "prova" && prova ? prova.perfil : perfilCombinado(perfis) ?? NACIONAL;
+        r = montarSimulado(perfil, reais, { total: n });
+      } else r = escolherQuestoes(perfis, reais, n);
+      let questoes = r.questoes as Cand[];
+      let ineditas = { trocadas: 0, pedidas: 0 };
+      if (ineditasPct > 0) {
+        const pool = (await bq.listarCandidatas(banco, { ...filtro, ineditas: "so" })).filter((c) => !reportadas.has(c.ref));
+        const m = misturarIneditas(questoes, pool, ineditasPct / 100, { livre: tipoSim === "tema" });
+        questoes = m.questoes; ineditas = { trocadas: m.trocadas, pedidas: m.pedidas };
+      }
+      setSessao({ modo, questoes, porOrigem: { ...r.porOrigem, ineditas }, segundos });
     } else {
       // Por tema/área/tudo: bancas-alvo primeiro, a menos que o usuário tenha escolhido "só pelo tema" nos Ajustes.
-      // Simulado de tema: sempre puxa as provas-alvo.
-      const usar = modo === "simulado" || priorizar ? perfis : [];
+      const usar = priorizar ? perfis : [];
       const r = escolherQuestoes(usar, cands, n);
       setSessao({ modo, questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos });
     }
@@ -264,6 +284,19 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }:
               {cronometro && <><Campo className="w-20" inputMode="numeric" value={minutos} onChange={(e) => setMinutos(e.target.value.replace(/\D/g, ""))} /> minutos
                 <span className="text-xs text-apagado">· quando acabar, a prova é encerrada e você vê os acertos e erros até ali</span></>}
             </label>
+            {infoIneditas.total > 0 && (
+              <div className="rounded-xl border border-acento/30 bg-acento/5 p-3">
+                <label className="flex items-center gap-3 text-sm">
+                  <span className="font-medium">Questões inéditas (IA)</span>
+                  <input type="range" min={0} max={100} step={10} value={ineditasPct} onChange={(e) => setIneditasPct(Number(e.target.value))} className="flex-1 accent-[var(--color-acento)]" aria-label="Porcentagem de questões inéditas" />
+                  <span className="num w-12 text-right font-semibold">{ineditasPct}%</span>
+                </label>
+                <p className="mt-1 text-xs text-apagado">
+                  Questões novas, escritas por IA a partir de questões reais e conferidas por um segundo revisor. Entram só nos temas do simulado; o resto vem do banco real.
+                  Há {infoIneditas.total} no banco, de {infoIneditas.temas} temas, então a troca para quando acabam as do tema.
+                </p>
+              </div>
+            )}
           </div>
         )}
         <div className="flex items-center gap-3">
@@ -282,7 +315,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }:
   );
 }
 
-function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco: Db; modo: Modo; questoes: Cand[]; porOrigem: { propria: number; irmas: number; outras: number }; segundos: number | null; aoSair: () => void }) {
+function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco: Db; modo: Modo; questoes: Cand[]; porOrigem: Origem; segundos: number | null; aoSair: () => void }) {
   const db = useBanco();
   const [i, setI] = useState(0);
   const [q, setQ] = useState<Questao | null>(null);
@@ -332,7 +365,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
   };
 
   const acertos = respostas.filter((r) => r.acertou).length;
-  if (fim) return <Resultado cardsAuto={cardsAuto && simulado} respostas={respostas} total={questoes.length} esgotou={esgotou} porOrigem={porOrigem} aoSair={aoSair} />;
+  if (fim) return <Resultado banco={banco} questoes={questoes} simulado={simulado} cardsAuto={cardsAuto && simulado} respostas={respostas} total={questoes.length} esgotou={esgotou} porOrigem={porOrigem} aoSair={aoSair} />;
   const revelar = !simulado && escolha !== null;
 
   return (
@@ -351,9 +384,10 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
       {!q ? <p className="text-apagado">Carregando…</p> : (
         <article className="rounded-xl border border-linha bg-superficie p-6">
           <header className="mb-4 flex flex-wrap items-center gap-2">
+            {bq.ehInedita(q) ? <SeloInedita /> : (
             <span className={`rounded-full px-3 py-1 text-sm font-semibold ${q.banca ? "bg-tinta text-superficie" : "bg-linha-suave text-apagado"}`}>
               {q.banca ?? (q.bancaProvavel ? `${q.bancaProvavel.banca} (provável)` : "Banca não informada")}{q.ano ? ` · ${q.ano}` : q.bancaProvavel ? ` · ${q.bancaProvavel.ano}` : ""}
-            </span>
+            </span>)}
             {(q.topicos.length ? q.topicos : [atual.caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
             {q.temaSugerido && <span className="text-[11px] text-apagado" title="Tema escolhido pelo classificador automático (acerta cerca de 94%)">(tema sugerido)</span>}
             <MarcadorFrequencia f={(q.topicos.length ? q.topicos : [atual.caminho]).map(freq).filter((f) => f !== null).sort((a, b) => b.peso - a.peso)[0] ?? null} />
@@ -382,6 +416,9 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
             </ol>
           )}
           {revelar && <Figuras figuras={figuras} local="comentario" />}
+          {revelar && <Comentarios textos={q.comentarios} />}
+          {revelar && bq.ehInedita(q) && <BaseadaEm banco={banco} questaoId={q.id} />}
+          {bq.ehInedita(q) && <div className="mt-3"><ReportarErro key={q.id} questaoRef={q.ref} /></div>}
           {revelar && (
             <div className="mt-5 flex items-center justify-between">
               <p className={`text-sm font-semibold ${q.gabarito && escolha === q.gabarito ? "text-acerto" : "text-acento-texto"}`}>
@@ -444,7 +481,7 @@ function Trilha({ total, respostas, atual, simulado }: { total: number; resposta
 
 const relogio = (s: number) => `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}:` : ""}${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-function Resultado({ cardsAuto, respostas, total, esgotou, porOrigem, aoSair }: { cardsAuto: boolean; respostas: Resposta[]; total: number; esgotou: boolean; porOrigem: { propria: number; irmas: number; outras: number }; aoSair: () => void }) {
+function Resultado({ banco, questoes, simulado, cardsAuto, respostas, total, esgotou, porOrigem, aoSair }: { banco: Db; questoes: Cand[]; simulado: boolean; cardsAuto: boolean; respostas: Resposta[]; total: number; esgotou: boolean; porOrigem: Origem; aoSair: () => void }) {
   const db = useBanco();
   const acertos = respostas.filter((r) => r.acertou).length;
   const erradas = respostas.filter((r) => !r.acertou && r.questao.gabarito);
@@ -466,7 +503,10 @@ function Resultado({ cardsAuto, respostas, total, esgotou, porOrigem, aoSair }: 
       <h1 className="text-[32px] font-semibold tracking-tight">{esgotou ? "Tempo esgotado" : "Resultado"}</h1>
       <p className="num mt-1 text-lg">{acertos} de {respostas.length} ({respostas.length ? Math.round((acertos / respostas.length) * 100) : 0}%)</p>
       {respostas.length < total && <p className="text-sm text-apagado">{total - respostas.length} sem resposta.</p>}
-      <p className="mt-1 text-xs text-apagado">Origem das questões: {porOrigem.propria} das provas-alvo, {porOrigem.irmas} de bancas irmãs, {porOrigem.outras} de outras bancas.</p>
+      <p className="mt-1 text-xs text-apagado">
+        Origem das questões: {porOrigem.propria} das provas-alvo, {porOrigem.irmas} de bancas irmãs, {porOrigem.outras} de outras bancas
+        {porOrigem.ineditas?.pedidas ? <>. Depois, {porOrigem.ineditas.trocadas} delas foram trocadas por inéditas (IA) do mesmo tema{porOrigem.ineditas.trocadas < porOrigem.ineditas.pedidas ? ` (você pediu ${porOrigem.ineditas.pedidas}, mas não havia mais inéditas desses temas)` : ""}</> : null}.
+      </p>
       {porEsp.length > 0 && <ul className="mt-5 space-y-1 rounded-xl border border-linha bg-superficie p-5 text-sm">
         {porEsp.map(([e, x]) => <li key={e} className="flex justify-between"><span>{e || "Sem especialidade"}</span><span className="num">{x.acertos}/{x.feitas}</span></li>)}
       </ul>}
@@ -474,18 +514,66 @@ function Resultado({ cardsAuto, respostas, total, esgotou, porOrigem, aoSair }: 
         {respostas.map((r, k) => (
           <li key={k} className="rounded-lg border border-linha bg-superficie px-4 py-3 text-sm">
             <span className={`mr-2 font-semibold ${r.acertou ? "text-acerto" : "text-acento-texto"}`}>{r.acertou ? "✓" : "✗"}</span>
-            <span className="font-medium">{r.questao.banca ?? "Banca não informada"}{r.questao.ano ? ` · ${r.questao.ano}` : ""}</span>
+            {bq.ehInedita(r.questao) ? <SeloInedita pequeno /> : <span className="font-medium">{r.questao.banca ?? "Banca não informada"}{r.questao.ano ? ` · ${r.questao.ano}` : ""}</span>}
             <span className="text-apagado"> · sua resposta {r.resposta ?? "—"}, gabarito {r.questao.gabarito ?? "—"}</span>
             <p className="mt-1 line-clamp-2 text-apagado">{r.questao.enunciado}</p>
+            {bq.ehInedita(r.questao) && <>
+              <Comentarios textos={r.questao.comentarios} />
+              <BaseadaEm banco={banco} questaoId={r.questao.id} />
+              <div className="mt-2"><ReportarErro questaoRef={r.questao.ref} /></div>
+            </>}
           </li>
         ))}
       </ol>
-      <div className="mt-6 flex items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <Botao onClick={aoSair}>Voltar</Botao>
+        {simulado && <BotaoPdf banco={banco} questoes={questoes} respostas={respostas} porEsp={porEsp} />}
         {erradas.length > 0 && (cards === null
           ? <Botao variante="secundario" onClick={criarCards}>Criar flashcards dos {erradas.length} erros</Botao>
           : <span className="text-sm text-apagado">{cards} {cards === 1 ? "card criado" : "cards criados"} em "Erros de questões"{erradas.length - cards ? ` (${erradas.length - cards} já existiam)` : ""}.</span>)}
       </div>
     </div>
+  );
+}
+
+/** Salva o simulado em PDF: questões, suas respostas, gabarito, comentários e figuras. */
+function BotaoPdf({ banco, questoes, respostas, porEsp }: { banco: Db; questoes: Cand[]; respostas: Resposta[]; porEsp: [string, { feitas: number; acertos: number }][] }) {
+  const [estado, setEstado] = useState<{ fase: "parado" | "gerando" } | { fase: "pronto"; caminho: string } | { fase: "erro"; msg: string }>({ fase: "parado" });
+  const gerar = async () => {
+    const hoje = new Date();
+    const nome = `Simulado ${hoje.toLocaleDateString("pt-BR").replace(/\//g, "-")}.pdf`;
+    const escolhido = await save({ defaultPath: nome, filters: [{ name: "PDF", extensions: ["pdf"] }] });
+    if (!escolhido) return;
+    const destino = /\.pdf$/i.test(escolhido) ? escolhido : `${escolhido}.pdf`;
+    setEstado({ fase: "gerando" });
+    try {
+      const porId = new Map(respostas.map((r) => [r.questao.id, r]));
+      const itens: ItemPdf[] = [];
+      for (const [k, c] of questoes.entries()) {
+        const r = porId.get(c.id);
+        const q = r?.questao ?? await bq.obterQuestao(banco, c.id);
+        if (!q) continue;
+        const figs = await imagensDaQuestao(banco, q.id, lerImagemBanco).catch(() => []);
+        const base = bq.ehInedita(q) ? (await bq.sementesDaQuestao(banco, q.id)).map((s) => `${s.banca ?? "questão"}${s.ano ? ` ${s.ano}` : ""}`) : undefined;
+        itens.push({ numero: k + 1, questao: q, resposta: r ? r.resposta : undefined, acertou: !!r?.acertou, baseadaEm: base,
+          figuras: figs.filter((f) => /png|jpe?g/.test(mimeDosBytes(f.bytes, f.mime))).map((f) => ({ local: f.local, dataUrl: dataUrl(f.bytes, mimeDosBytes(f.bytes, f.mime)) })) });
+      }
+      const bytes = await gerarPdf(documentoDoSimulado(itens, { titulo: "Simulado", data: hoje, porEspecialidade: porEsp }));
+      await salvarArquivo(destino, bytes);
+      setEstado({ fase: "pronto", caminho: destino });
+    } catch (e) {
+      setEstado({ fase: "erro", msg: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  if (estado.fase === "pronto") return (
+    <span className="flex items-center gap-2 text-sm text-apagado">PDF salvo.
+      <Botao variante="secundario" onClick={() => void abrirPdf(estado.caminho)}>Abrir PDF</Botao>
+    </span>
+  );
+  return (
+    <>
+      <Botao variante="acento" disabled={estado.fase === "gerando"} onClick={() => void gerar()}>{estado.fase === "gerando" ? "Gerando PDF…" : "Gerar PDF"}</Botao>
+      {estado.fase === "erro" && <span className="text-sm text-acento-texto">Não consegui gerar o PDF: {estado.msg}</span>}
+    </>
   );
 }

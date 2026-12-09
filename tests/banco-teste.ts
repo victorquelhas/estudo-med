@@ -7,7 +7,7 @@ import type { Db } from "../src/db/tipos";
 export function bancoDeTeste(): Db {
   const sqlite = new BetterSqlite3(":memory:");
   sqlite.pragma("foreign_keys = ON");
-  for (const m of ["0001_semestre_topicos.sql", "0002_provas_alvo.sql", "0003_tentativas.sql", "0004_flashcards.sql", "0005_materia_ajustes.sql", "0006_tema_questoes.sql", "0007_biblioteca.sql", "0008_escopo_estudo.sql", "0009_horarios.sql"]) {
+  for (const m of ["0001_semestre_topicos.sql", "0002_provas_alvo.sql", "0003_tentativas.sql", "0004_flashcards.sql", "0005_materia_ajustes.sql", "0006_tema_questoes.sql", "0007_biblioteca.sql", "0008_escopo_estudo.sql", "0009_horarios.sql", "0010_reportes.sql"]) {
     sqlite.exec(readFileSync(join(__dirname, "..", "src-tauri", "migrations", m), "utf8"));
   }
   return {

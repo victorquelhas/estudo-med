@@ -47,6 +47,7 @@ export const guardarMaterial = (origem: string) => invoke<[string, number]>("gua
 export const lerMaterial = async (nome: string) => new Uint8Array(await invoke<ArrayBuffer>("ler_material", { nome }));
 export const abrirMaterial = (nome: string) => invoke<void>("abrir_material", { nome });
 export const apagarArquivoMaterial = (nome: string) => invoke<void>("apagar_material", { nome });
+export const abrirPdf = (caminho: string) => invoke<void>("abrir_pdf", { caminho });
 export const abrirLink = (url: string) => invoke<void>("abrir_link", { url });
 /** Guarda na biblioteca um arquivo arrastado (sem caminho, só os bytes). */
 export const guardarMaterialBytes = (nome: string, dados: Uint8Array) =>

@@ -12,7 +12,6 @@ import { linhasDoPdf } from "../importar/pdf";
 import { textoDaLinha } from "../importar/estrategia";
 import { markdownParaHtml } from "../biblioteca/markdown";
 
-const NO_MAC = /Mac/i.test(navigator.platform);
 import { PrevisaoPdf } from "../biblioteca/PrevisaoPdf";
 
 const TIPOS: { id: TipoMaterial | null; rotulo: string }[] = [
@@ -177,7 +176,7 @@ function Lista({ pasta, setPasta, abrir, novoResumo }: { pasta: Pasta; setPasta:
             </div>
           ) : (
             <ul className="divide-y divide-linha-suave">
-              {lista.map((m) => <LinhaMaterial key={m.id} m={m} abrir={() => abrir(m.id)} />)}
+              {lista.map((m) => <LinhaMaterial key={m.id} m={m} abrir={() => abrir(m.id)} aoApagar={() => void carregar()} />)}
             </ul>
           )}
       </div>
@@ -190,22 +189,43 @@ function Lista({ pasta, setPasta, abrir, novoResumo }: { pasta: Pasta; setPasta:
 
 const ICONE: Record<TipoMaterial, string> = { arquivo: "PDF", resumo: "Resumo", link: "Link" };
 
-export function LinhaMaterial({ m, abrir }: { m: Material; abrir: () => void }) {
-  const { rodar } = useAcao();
+export function LinhaMaterial({ m, abrir, aoApagar }: { m: Material; abrir: () => void; aoApagar?: () => void }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [confirmar, setConfirmar] = useState(false);
   const ext = m.tipo === "arquivo" ? (m.nome_original?.split(".").pop() ?? "arq").toUpperCase().slice(0, 4) : ICONE[m.tipo];
+  const pdf = m.tipo === "arquivo" && !!m.arquivo && /\.pdf$/i.test(m.arquivo);
+  const apagar = () => rodar(async () => { const arq = await bb.apagarMaterial(db, m.id); if (arq) await apagarArquivoMaterial(arq); setConfirmar(false); aoApagar?.(); });
   return (
-    <li className="flex items-center gap-4 px-5 py-3">
-      <span className="grid h-9 w-14 shrink-0 place-items-center rounded-md border border-contorno text-[10px] font-semibold tracking-wide text-tinta-2">{ext}</span>
-      <button onClick={abrir} className="min-w-0 flex-1 text-left">
-        <span className="block truncate font-medium">{m.titulo}</span>
-        <span className="block truncate text-xs text-apagado">
-          {[...m.materias.map((x) => x.nome), ...m.temas.map((t) => t.caminho)].join(" · ") || "Sem matéria ou tema"}
-          {m.tipo === "arquivo" && m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}
-          {` · ${dataCurta(m.atualizado_em)}`}
-        </span>
-      </button>
-      {m.tipo === "arquivo" && m.arquivo && <Botao variante="secundario" onClick={() => rodar(() => abrirMaterial(m.arquivo!))}>Abrir</Botao>}
-      {m.tipo === "link" && m.url && <Botao variante="secundario" onClick={() => rodar(() => abrirLink(m.url!))}>Abrir</Botao>}
+    <li>
+      <div className="flex items-center gap-3 px-5 py-3">
+        <span className="grid h-9 w-14 shrink-0 place-items-center rounded-md border border-contorno text-[10px] font-semibold tracking-wide text-tinta-2">{ext}</span>
+        <button onClick={abrir} className="min-w-0 flex-1 text-left">
+          <span className="block truncate font-medium">{m.titulo}</span>
+          <span className="block truncate text-xs text-apagado">
+            {[...m.materias.map((x) => x.nome), ...m.temas.map((t) => t.caminho)].join(" · ") || "Sem matéria ou tema"}
+            {m.tipo === "arquivo" && m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}
+            {` · ${dataCurta(m.atualizado_em)}`}
+          </span>
+        </button>
+        {(pdf || m.tipo === "resumo") && <Botao variante="secundario" onClick={abrir}>{pdf ? "Pré-visualizar" : "Abrir resumo"}</Botao>}
+        {m.tipo === "arquivo" && m.arquivo && <Botao variante="secundario" onClick={() => rodar(() => abrirMaterial(m.arquivo!))} title="Abre no app padrão do computador (Pré-Visualização, Acrobat, Word…)">Abrir no sistema</Botao>}
+        {m.tipo === "link" && m.url && <Botao variante="secundario" onClick={() => rodar(() => abrirLink(m.url!))}>Abrir link</Botao>}
+        {aoApagar && (
+          <button onClick={() => setConfirmar(!confirmar)} title={`Apagar ${m.titulo}`} aria-label={`Apagar ${m.titulo}`}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-apagado hover:bg-acento/15 hover:text-acento-texto">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" /></svg>
+          </button>
+        )}
+      </div>
+      {confirmar && (
+        <div className="mx-5 mb-3 flex items-center gap-3 rounded-lg bg-acento/10 px-3 py-2 text-sm">
+          <span className="flex-1 text-acento-texto">Apagar <b>{m.titulo}</b>{m.tipo === "arquivo" ? " e o arquivo guardado no app" : ""}? Não dá para desfazer.</span>
+          <Botao variante="perigo" onClick={apagar}>Apagar</Botao>
+          <Botao variante="fantasma" onClick={() => setConfirmar(false)}>Cancelar</Botao>
+        </div>
+      )}
+      <Erro mensagem={erro} />
     </li>
   );
 }
@@ -284,7 +304,7 @@ function DetalheMaterial({ id, aoVoltar }: { id: number; aoVoltar: () => void })
         <div className="flex shrink-0 items-center gap-2">
           {m.tipo === "resumo" && <span className="text-xs text-apagado">{salvo ? "Salvo" : "Salvando…"}</span>}
           {m.tipo === "resumo" && <Botao variante="secundario" onClick={() => setEditando(!editando)}>{editando ? "Ver" : "Editar"}</Botao>}
-          {m.tipo === "arquivo" && m.arquivo && <Botao variante="acento" onClick={() => rodar(() => abrirMaterial(m.arquivo!))}>{NO_MAC ? "Abrir no Mac" : "Abrir no computador"}</Botao>}
+          {m.tipo === "arquivo" && m.arquivo && <Botao variante="acento" onClick={() => rodar(() => abrirMaterial(m.arquivo!))}>Abrir no sistema</Botao>}
           {m.tipo === "link" && m.url && <Botao variante="acento" onClick={() => rodar(() => abrirLink(m.url!))}>Abrir link</Botao>}
           <BotaoApagar aoConfirmar={() => rodar(async () => { const arq = await bb.apagarMaterial(db, id); if (arq) await apagarArquivoMaterial(arq); aoVoltar(); })} />
         </div>
@@ -318,7 +338,7 @@ function DetalheMaterial({ id, aoVoltar }: { id: number; aoVoltar: () => void })
 
       {m.tipo === "arquivo" && m.arquivo && /\.pdf$/i.test(m.arquivo) && <PrevisaoPdf arquivo={m.arquivo} />}
       {m.tipo === "arquivo" && (
-        <p className="mt-2 text-sm text-apagado">{m.nome_original}{m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}. {m.arquivo && /\.pdf$/i.test(m.arquivo) ? (NO_MAC ? "Para anotar ou imprimir, use Abrir no Mac." : "Para anotar ou imprimir, use Abrir no computador.") : "O arquivo abre no app padrão do computador."}</p>
+        <p className="mt-2 text-sm text-apagado">{m.nome_original}{m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}. {m.arquivo && /\.pdf$/i.test(m.arquivo) ? "Para anotar ou imprimir, use Abrir no sistema." : "O arquivo abre no app padrão do computador."}</p>
       )}
       {m.tipo === "link" && (
         <Campo className="w-full" value={m.url ?? ""} onChange={(e) => setM({ ...m, url: e.target.value })} onBlur={(e) => rodar(async () => { await bb.editarMaterial(db, id, { url: e.target.value.trim() }); })} />

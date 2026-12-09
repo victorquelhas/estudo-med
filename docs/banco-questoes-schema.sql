@@ -111,3 +111,11 @@ CREATE TABLE tentativas (
   acertou     INTEGER NOT NULL,
   respondida_em TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Inéditas geradas por IA (origem = 'claude'): as questões reais em que cada uma se baseou
+CREATE TABLE questao_sementes (questao_id INTEGER NOT NULL REFERENCES questoes(id) ON DELETE CASCADE,
+  semente_id INTEGER NOT NULL REFERENCES questoes(id), PRIMARY KEY (questao_id, semente_id));
+-- Resolução às cegas por um revisor separado
+CREATE TABLE verificacoes (questao_id INTEGER NOT NULL REFERENCES questoes(id) ON DELETE CASCADE,
+  metodo TEXT NOT NULL, resposta TEXT, concordou INTEGER NOT NULL, confianca TEXT, observacao TEXT,
+  feita_em TEXT NOT NULL DEFAULT (datetime('now')));

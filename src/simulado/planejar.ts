@@ -431,3 +431,36 @@ export function perfilCombinado(perfis: PerfilProva[]): PerfilProva | null {
     componentes: perfis,
   };
 }
+
+/**
+ * Troca uma fração das questões reais do simulado por inéditas (IA), mantendo a distribuição:
+ * cada troca usa uma inédita do mesmo tema da questão que sai. Com livre, se faltar inédita do mesmo
+ * tema, usa qualquer uma do pool (o pool já vem só dos temas escolhidos). O resto continua real.
+ */
+export function misturarIneditas<T extends Candidata>(reais: T[], ineditas: T[], fracao: number, op: { livre?: boolean; aleatorio?: () => number } = {}): { questoes: T[]; trocadas: number; pedidas: number } {
+  const rnd = op.aleatorio ?? Math.random;
+  const pedidas = Math.round(Math.max(0, Math.min(1, fracao)) * reais.length);
+  if (!pedidas || !ineditas.length) return { questoes: reais, trocadas: 0, pedidas };
+  const embaralhar = <X,>(l: X[]) => { const c = [...l]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+  const porTema = new Map<string, T[]>();
+  for (const q of embaralhar(ineditas)) porTema.set(q.caminho, [...(porTema.get(q.caminho) ?? []), q]);
+  const usadas = new Set<number>();
+  const saida = [...reais];
+  let trocadas = 0;
+  const ordem = embaralhar(reais.map((_, i) => i));
+  for (const i of ordem) {
+    if (trocadas >= pedidas) break;
+    const q = porTema.get(reais[i].caminho)?.find((x) => !usadas.has(x.id));
+    if (q) { saida[i] = q; usadas.add(q.id); trocadas++; }
+  }
+  if (op.livre) {
+    const resto = embaralhar(ineditas).filter((x) => !usadas.has(x.id));
+    for (const i of ordem) {
+      if (trocadas >= pedidas || !resto.length) break;
+      if (usadas.has(saida[i].id) && saida[i] !== reais[i]) continue;
+      const q = resto.shift()!;
+      saida[i] = q; usadas.add(q.id); trocadas++;
+    }
+  }
+  return { questoes: saida, trocadas, pedidas };
+}

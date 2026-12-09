@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { useBanco } from "../contexto";
+import { useBanco, useBancoQuestoes } from "../contexto";
 import * as repo from "../db/repo";
-import { bancoBaixadoAteAgora, bancoInstalado, baixarBanco, lerTextoUrl, reiniciarApp, trocarBancoPorArquivo } from "../db/tauri";
+import { bancoBaixadoAteAgora, bancoInstalado, baixarBanco, carregarSqlJs, lerTextoUrl, reiniciarApp, trocarBancoPorArquivo } from "../db/tauri";
+import { aplicarApendice, apendicesDoBanco, guardarApendice, lerApendice, reaplicarApendices } from "../questoes/apendice";
+import { readFile } from "../importar/arquivo";
 import { open } from "@tauri-apps/plugin-dialog";
 import { ehMaisNova, lerVersao, linkDireto } from "../questoes/atualizar";
 import { Botao, Campo } from "./ui";
@@ -129,6 +131,66 @@ export function SecaoBanco() {
       </div>
       <div className="mt-2"><Andamento fase={at.fase} baixado={at.baixado} /></div>
       {at.erro && <p className="mt-2 text-sm text-acento-texto">{at.erro}</p>}
+      <Apendices />
     </section>
   );
+}
+
+/** Questões extras que se somam ao banco instalado (ex.: inéditas geradas por IA), sem trocá-lo. */
+function Apendices() {
+  const db = useBanco();
+  const banco = useBancoQuestoes();
+  const [lista, setLista] = useState<Awaited<ReturnType<typeof apendicesDoBanco>>>([]);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const carregar = useCallback(async () => { if (banco) setLista(await apendicesDoBanco(banco)); }, [banco]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  const adicionar = async () => {
+    if (!banco) return;
+    const caminho = await open({ multiple: false, filters: [{ name: "Apêndice do banco", extensions: ["sqlite", "db"] }] });
+    if (!caminho) return;
+    setOcupado(true); setMsg(null);
+    try {
+      const SQL = await carregarSqlJs();
+      const a = lerApendice(new SQL.Database(await readFile(caminho)));
+      const r = await aplicarApendice(banco, a);
+      await guardarApendice(db, a);
+      setMsg(`"${a.nome}": ${r.novas} ${r.novas === 1 ? "questão nova" : "questões novas"}${r.jaExistiam ? `, ${r.jaExistiam} já estavam no banco` : ""}.`);
+      await carregar();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    } finally { setOcupado(false); }
+  };
+  return (
+    <div className="mt-5 border-t border-linha-suave pt-4">
+      <h3 className="text-sm font-semibold">Questões extras (apêndices)</h3>
+      <p className="mt-1 text-sm text-apagado">
+        Um apêndice é um arquivo pequeno com questões novas, como as inéditas geradas por IA. Ele se soma ao banco atual: nada é apagado,
+        e seu histórico, seus cards e as questões que você importou continuam. Se o banco for atualizado depois, o app soma os apêndices de novo sozinho.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Botao variante="secundario" disabled={!banco || ocupado} onClick={() => void adicionar()}>{ocupado ? "Somando…" : "Adicionar apêndice…"}</Botao>
+        {msg && <span className="text-sm text-apagado">{msg}</span>}
+      </div>
+      {lista.length > 0 && (
+        <ul className="mt-3 divide-y divide-linha-suave rounded-lg border border-linha text-sm">
+          {lista.map((x) => (
+            <li key={`${x.nome}-${x.versao}`} className="flex items-center gap-3 px-3 py-2">
+              <span className="font-medium">{x.nome}</span>
+              <span className="text-apagado">versão {x.versao} · {x.questoes} questões</span>
+              {x.descricao && <span className="min-w-0 flex-1 truncate text-xs text-apagado">{x.descricao}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Na abertura, soma de novo os apêndices guardados que o banco (recém-atualizado) ainda não tem. */
+export function ReaplicarApendices() {
+  const db = useBanco();
+  const banco = useBancoQuestoes();
+  useEffect(() => { if (banco) void reaplicarApendices(db, banco).catch(() => undefined); }, [db, banco]);
+  return null;
 }

@@ -390,7 +390,7 @@ function MateriaisDaMateria({ materiaId }: { materiaId: number }) {
       </div>
       <Erro mensagem={erro} />
       {lista && !lista.length && <p className="text-sm text-apagado">Nenhum material ainda. Materiais ligados à matéria ou a um dos temas dela aparecem aqui.</p>}
-      <ul className="divide-y divide-linha-suave">{lista?.map((m) => <LinhaMaterial key={m.id} m={m} abrir={() => abrir(m.id)} />)}</ul>
+      <ul className="divide-y divide-linha-suave">{lista?.map((m) => <LinhaMaterial key={m.id} m={m} abrir={() => abrir(m.id)} aoApagar={() => void carregar()} />)}</ul>
     </div>
   );
 }

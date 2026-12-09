@@ -140,3 +140,22 @@ describe("origem das questões", () => {
     expect(r.porOrigem.outras).toBeLessThanOrEqual(6);
   });
 });
+
+describe("inéditas (IA) no simulado", () => {
+  const real = (id: number, caminho: string) => ({ id, banca: "USP RP", especialidade: caminho.split(" › ")[0], caminho });
+  const reais = [real(1, "Preventiva › Epidemiologia"), real(2, "Preventiva › Epidemiologia"), real(3, "Cirurgia › Trauma"), real(4, "Pediatria › Asma")];
+  const ia = [real(101, "Preventiva › Epidemiologia"), real(102, "Preventiva › Epidemiologia"), real(103, "Obstetrícia › Sífilis")];
+  it("troca só pelo mesmo tema e respeita a fração", async () => {
+    const { misturarIneditas } = await import("../src/simulado/planejar");
+    const r = misturarIneditas(reais, ia, 0.5);
+    expect(r.pedidas).toBe(2);
+    expect(r.trocadas).toBe(2);
+    expect(r.questoes.filter((q) => q.id > 100).every((q) => q.caminho === "Preventiva › Epidemiologia")).toBe(true);
+    expect(r.questoes.map((q) => q.caminho)).toEqual(reais.map((q) => q.caminho));
+    // 100%: só há inéditas de um tema; o resto continua real.
+    expect(misturarIneditas(reais, ia, 1).trocadas).toBe(2);
+    // Livre (simulado de tema): completa com qualquer inédita do pool.
+    expect(misturarIneditas(reais, ia, 1, { livre: true }).trocadas).toBe(3);
+    expect(misturarIneditas(reais, ia, 0).questoes).toBe(reais);
+  });
+});

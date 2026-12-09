@@ -32,7 +32,14 @@ export interface Questao {
   bancaProvavel?: { banca: string; ano: number } | null;
   /** O tema veio do classificador automático (mostrado como "tema sugerido"). */
   temaSugerido?: boolean;
+  /** estrategia, usuario, claude (inédita gerada por IA) ou web. */
+  origem?: string;
+  /** Comentários/explicações guardados no banco (as inéditas sempre trazem um). */
+  comentarios?: string[];
 }
+
+/** Questão inédita gerada por IA: mostra o selo "Inédita (IA)" e não entra nas estatísticas por banca. */
+export const ehInedita = (q: { origem?: string | null }) => q.origem === ORIGEM_IA;
 
 const temInferida = new WeakMap<Db, Promise<boolean>>();
 /** O banco tem a tabela de bancas prováveis (questao_banca_inferida)? */
@@ -52,7 +59,12 @@ export interface Filtro {
   topicos?: { especialidade: string; topico: string }[];
   /** Incluir discursivas. Padrão: não. */
   discursivas?: boolean;
+  /** Questões inéditas geradas por IA (origem 'claude'): fora (padrão) ou só elas. */
+  ineditas?: "fora" | "so";
 }
+
+/** Origem das questões inéditas geradas por IA no banco. */
+export const ORIGEM_IA = "claude";
 
 export const refDaQuestao = (q: { id: number; codigo_ext: string | null }) => q.codigo_ext ?? `id:${q.id}`;
 
@@ -61,8 +73,8 @@ export const refDaQuestao = (q: { id: number; codigo_ext: string | null }) => q.
  * Cada questão aparece uma vez; a especialidade é a do primeiro tópico (ou da grande área).
  */
 export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<(Candidata & { ref: string })[]> {
-  const linhas = await banco.select<{ id: number; codigo_ext: string | null; banca: string | null; ano: number | null; area: string | null; materia: string | null; topico: string | null; tipo: string }>(
-    `SELECT q.id, q.codigo_ext, q.banca, q.ano, q.area, q.tipo, m.nome AS materia, t.nome AS topico
+  const linhas = await banco.select<{ id: number; codigo_ext: string | null; banca: string | null; ano: number | null; area: string | null; materia: string | null; topico: string | null; tipo: string; origem: string | null }>(
+    `SELECT q.id, q.codigo_ext, q.banca, q.ano, q.area, q.tipo, q.origem, m.nome AS materia, t.nome AS topico
        FROM questoes q
        LEFT JOIN questao_topicos qt ON qt.questao_id = q.id
        LEFT JOIN topicos t ON t.id = qt.topico_id
@@ -75,6 +87,7 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
   const porId = new Map<number, Candidata & { ref: string; passa: boolean }>();
   for (const l of linhas) {
     if (!filtro.discursivas && l.tipo === "discursiva") continue;
+    if ((l.origem === ORIGEM_IA) !== (filtro.ineditas === "so")) continue;
     const e = l.materia ? especialidadeNoApp(l.materia)
       : (l.area && (AREA_PARA_ESPECIALIDADE[l.area] ?? (ESPECIALIDADES_APP.has(l.area) ? l.area : ""))) || "";
     const porTema = !filtro.topicos?.length || inteiras.has(e) || (!!l.topico && !!tops?.has(`${e}|${normalizar(l.topico)}`));
@@ -91,7 +104,7 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
 
 export async function obterQuestao(banco: Db, id: number): Promise<Questao | null> {
   const [q] = await banco.select<Omit<Questao, "ref" | "alternativas" | "topicos"> & { codigo_ext: string | null }>(
-    "SELECT id, codigo_ext, enunciado, tipo, gabarito, banca, ano, area, tem_imagem FROM questoes WHERE id = ?", [id],
+    "SELECT id, codigo_ext, enunciado, tipo, gabarito, banca, ano, area, tem_imagem, origem FROM questoes WHERE id = ?", [id],
   );
   if (!q) return null;
   const alternativas = await banco.select<{ letra: string; texto: string }>("SELECT letra, texto FROM alternativas WHERE questao_id = ? ORDER BY letra", [id]);
@@ -99,9 +112,10 @@ export async function obterQuestao(banco: Db, id: number): Promise<Questao | nul
     "SELECT m.nome AS materia, t.nome AS topico, qt.confianca FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id WHERE qt.questao_id = ?", [id],
   );
   const { codigo_ext, ...resto } = q;
-  const [prov] = !q.banca && (await bancoTemInferida(banco))
+  const comentarios = (await banco.select<{ texto: string }>("SELECT texto FROM comentarios WHERE questao_id = ? ORDER BY id", [id]).catch(() => [])).map((c) => c.texto);
+  const [prov] = !q.banca && q.origem !== ORIGEM_IA && (await bancoTemInferida(banco))
     ? await banco.select<{ banca: string; ano: number }>("SELECT banca, ano FROM questao_banca_inferida WHERE questao_id = ?", [id]) : [];
-  return { ...resto, temaSugerido: tops.length > 0 && tops.every((t) => t.confianca === "automatica"), bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => `${especialidadeNoApp(t.materia)} › ${t.topico}`) };
+  return { ...resto, comentarios, temaSugerido: tops.length > 0 && tops.every((t) => t.confianca === "automatica"), bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => `${especialidadeNoApp(t.materia)} › ${t.topico}`) };
 }
 
 /** Quantas questões o banco tem por especialidade (para os filtros). */
@@ -258,4 +272,33 @@ export async function colocarNoTema(banco: Db, questaoId: number, especialidade:
 export async function temasDoBanco(banco: Db): Promise<{ especialidade: string; caminho: string }[]> {
   const linhas = await banco.select<{ materia: string; topico: string }>("SELECT m.nome AS materia, t.nome AS topico FROM topicos t JOIN materias m ON m.id = t.materia_id");
   return linhas.map((l) => { const e = especialidadeNoApp(l.materia); return { especialidade: e, caminho: `${e} › ${l.topico}` }; });
+}
+
+// ---------- Inéditas (IA) ----------
+
+/** Questões reais em que uma inédita se baseou (tabela questao_sementes; banco antigo: nenhuma). */
+export async function sementesDaQuestao(banco: Db, id: number): Promise<{ id: number; banca: string | null; ano: number | null; inicio: string }[]> {
+  return banco.select<{ id: number; banca: string | null; ano: number | null; inicio: string }>(
+    `SELECT q.id, q.banca, q.ano, substr(q.enunciado, 1, 140) AS inicio FROM questao_sementes s JOIN questoes q ON q.id = s.semente_id
+      WHERE s.questao_id = ? ORDER BY q.ano DESC, q.id`, [id],
+  ).catch(() => []);
+}
+
+/** Quantas inéditas o banco tem e de quantos temas. */
+export async function resumoIneditas(banco: Db): Promise<{ total: number; temas: number }> {
+  const [r] = await banco.select<{ total: number; temas: number }>(
+    `SELECT count(DISTINCT q.id) AS total, count(DISTINCT qt.topico_id) AS temas FROM questoes q LEFT JOIN questao_topicos qt ON qt.questao_id = q.id WHERE q.origem = ?`, [ORIGEM_IA],
+  );
+  return r ?? { total: 0, temas: 0 };
+}
+
+// ---------- Erros reportados (no estudo.db) ----------
+
+export async function reportarErro(db: Db, ref: string, motivo: string, texto: string): Promise<void> {
+  await db.execute("INSERT INTO reportes (questao_ref, motivo, texto) VALUES (?, ?, ?)", [ref, motivo, texto.trim() || null]);
+}
+
+/** Questões com erro reportado: saem dos próximos simulados. */
+export async function questoesReportadas(db: Db): Promise<Set<string>> {
+  return new Set((await db.select<{ questao_ref: string }>("SELECT DISTINCT questao_ref FROM reportes")).map((r) => r.questao_ref));
 }

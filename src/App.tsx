@@ -15,7 +15,7 @@ import { Entrada } from "./pages/Entrada";
 import { InicioSemestre, InicioTreino } from "./pages/Inicio";
 import { PaginaMateria } from "./pages/Materia";
 import { BuscaGeral } from "./components/BuscaGeral";
-import { AvisoBancoNovo } from "./components/AtualizarBanco";
+import { AvisoBancoNovo, ReaplicarApendices } from "./components/AtualizarBanco";
 
 type Pagina = "inicio" | "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "materiais" | "ajustes";
 
@@ -219,6 +219,7 @@ export default function App() {
       </div>
       <BuscaGeral aberta={buscaAberta} aoFechar={() => setBuscaAberta(false)} />
       <AvisoBancoNovo />
+      <ReaplicarApendices />
       </ModoContexto.Provider>
     </BancoContexto.Provider>
   );
