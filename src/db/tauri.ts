@@ -68,3 +68,5 @@ export const lerTextoUrl = (url: string) => invoke<string>("ler_texto_url", { ur
 export const baixarBanco = (url: string) => invoke<number>("baixar_banco", { url });
 export const bancoBaixadoAteAgora = () => invoke<number>("banco_baixado_ate_agora");
 export const reiniciarApp = () => invoke<void>("reiniciar_app");
+/** Troca o banco por um arquivo do computador; vale quando o app reinicia. */
+export const trocarBancoPorArquivo = (origem: string) => invoke<number>("trocar_banco_por_arquivo", { origem });

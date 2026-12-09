@@ -341,6 +341,28 @@ async fn baixar_banco(app: tauri::AppHandle, url: String) -> Result<u64, String>
     }).await.map_err(|e| e.to_string())?
 }
 
+/// Troca o banco por um arquivo do computador com o app aberto: copia ao lado do atual como
+/// questoes.db.pendente (vale ao reiniciar), junto com a pasta imagens/ se houver.
+#[tauri::command]
+async fn trocar_banco_por_arquivo(app: tauri::AppHandle, origem: String) -> Result<u64, String> {
+    let destino = caminho_banco(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut cab = [0u8; 16];
+        fs::File::open(&origem).and_then(|mut f| f.read_exact(&mut cab)).map_err(|e| format!("Não consegui ler o arquivo: {e}"))?;
+        if &cab != b"SQLite format 3\0" { return Err("Esse arquivo não é um banco SQLite (questoes.sqlite).".to_string()); }
+        let temp = destino.with_extension("db.copiando");
+        let n = fs::copy(&origem, &temp).map_err(|e| format!("Falha ao copiar: {e}"))?;
+        fs::rename(&temp, destino.with_extension("db.pendente")).map_err(|e| format!("Falha ao gravar: {e}"))?;
+        if let Some(pasta) = std::path::Path::new(&origem).parent().map(|p| p.join("imagens")) {
+            if pasta.is_dir() {
+                let alvo = destino.parent().ok_or("pasta do banco")?.join("imagens");
+                copiar_pasta(&pasta, &alvo).map_err(|e| format!("Falha ao copiar as imagens: {e}"))?;
+            }
+        }
+        Ok(n)
+    }).await.map_err(|e| e.to_string())?
+}
+
 /// Quantos bytes do banco já chegaram (para mostrar o andamento do download).
 #[tauri::command]
 fn banco_baixado_ate_agora(app: tauri::AppHandle) -> Result<u64, String> {
@@ -372,7 +394,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| { aplicar_banco_pendente(app.handle()); Ok(()) })
-        .invoke_handler(tauri::generate_handler![ler_texto_url, baixar_banco, banco_baixado_ate_agora, reiniciar_app, banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada])
+        .invoke_handler(tauri::generate_handler![trocar_banco_por_arquivo, ler_texto_url, baixar_banco, banco_baixado_ate_agora, reiniciar_app, banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

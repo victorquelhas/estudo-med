@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useBanco } from "../contexto";
 import * as repo from "../db/repo";
-import { bancoBaixadoAteAgora, bancoInstalado, baixarBanco, lerTextoUrl, reiniciarApp } from "../db/tauri";
+import { bancoBaixadoAteAgora, bancoInstalado, baixarBanco, lerTextoUrl, reiniciarApp, trocarBancoPorArquivo } from "../db/tauri";
+import { open } from "@tauri-apps/plugin-dialog";
 import { ehMaisNova, lerVersao, linkDireto } from "../questoes/atualizar";
 import { Botao, Campo } from "./ui";
 
@@ -49,7 +50,18 @@ function useAtualizacao() {
     } finally { clearInterval(t); }
   }, [db, remota]);
 
-  return { fase, remota, instalada, baixado, erro, checar, baixar, setFase };
+  const doArquivo = useCallback(async () => {
+    const arq = await open({ multiple: false, directory: false, filters: [{ name: "Banco de questões", extensions: ["sqlite", "db"] }] });
+    if (!arq) return;
+    setFase("baixando"); setBaixado(0); setErro(null);
+    try {
+      setBaixado(await trocarBancoPorArquivo(arq));
+      await repo.salvarAjustes(db, { bancoVersao: null });
+      setFase("pronto");
+    } catch (e) { setErro(e instanceof Error ? e.message : String(e)); setFase("erro"); }
+  }, [db]);
+
+  return { fase, remota, instalada, baixado, erro, checar, baixar, doArquivo, setFase };
 }
 
 function Andamento({ fase, baixado }: { fase: Fase; baixado: number }) {
@@ -91,8 +103,12 @@ export function SecaoBanco() {
   return (
     <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
       <h2 className="lbl">Banco de questões</h2>
-      <p className="mt-1 text-sm text-apagado">
-        Cole o link do <span className="text-tinta">questoes.sqlite</span> e o de um arquivo de texto com a versão (ex.: 2026-12-09), do Google Drive ou do GitHub.
+      <div className="mt-2 flex flex-wrap items-center gap-3 rounded-lg bg-lateral px-4 py-3">
+        <span className="flex-1 text-sm">Tem o <span className="font-medium">questoes.sqlite</span> no computador? Escolha o arquivo e ele entra no lugar do atual quando o app reiniciar.</span>
+        <Botao variante="secundario" disabled={at.fase === "baixando"} onClick={() => void at.doArquivo()}>Escolher arquivo do computador…</Botao>
+      </div>
+      <p className="mt-4 text-sm text-apagado">
+        Ou atualize pela internet: cole o link do <span className="text-tinta">questoes.sqlite</span> e o de um arquivo de texto com a versão (ex.: 2026-12-09), do Google Drive ou do GitHub.
         Ao abrir, o app confere a versão e pergunta se você quer atualizar. No Drive, use "Gerenciar versões" para trocar o arquivo sem mudar o link.
       </p>
       <label className="mt-3 block text-sm">Link do banco
