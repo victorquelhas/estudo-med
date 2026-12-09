@@ -353,8 +353,13 @@ export interface Ajustes {
   novosPorDia: number;
   /** Como o app chama o usuário na tela de entrada. */
   nome: string;
+  /** Quantas questões por dia contam como meta cumprida no Início. */
+  metaQuestoes: number;
+  /** Último modo escolhido na entrada: estudo do semestre ou treino de flashcards e questões. */
+  modo: Modo | null;
 }
-const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "" };
+export type Modo = "semestre" | "treino";
+const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");

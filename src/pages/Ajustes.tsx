@@ -19,6 +19,15 @@ export function PaginaAjustes() {
             onBlur={async (e) => setA(await repo.salvarAjustes(db, { nome: e.target.value.trim() }))} />
         </label>
       </section>
+      <section className="mb-5 rounded-xl border border-linha bg-superficie p-5">
+        <p className="lbl mb-3">Meta do dia</p>
+        <label className="flex items-center gap-3 px-2 text-sm">
+          <span className="font-medium">Questões por dia</span>
+          <input type="number" min={0} max={500} className="h-9 w-24 rounded-lg border border-borda-campo bg-superficie px-3" value={a.metaQuestoes}
+            onChange={async (e) => setA(await repo.salvarAjustes(db, { metaQuestoes: Math.max(0, Math.min(500, Number(e.target.value) || 0)) }))} />
+          <span className="text-apagado">O anel do Início soma essa meta aos cards que vencem no dia.</span>
+        </label>
+      </section>
       <section className="rounded-xl border border-linha bg-superficie p-5">
         <p className="lbl mb-3">Questões por tema e por área</p>
         <Opcao marcada={a.priorizarBancasNoTema} aoMudar={async () => setA(await repo.salvarAjustes(db, { priorizarBancasNoTema: true }))}

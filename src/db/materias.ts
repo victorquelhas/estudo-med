@@ -163,3 +163,19 @@ export async function soAsDoEstudo<T extends { ref: string; caminho: string }>(d
   const fora = await foraDoEstudo(db);
   return fora.size ? cands.filter((c) => !fora.has(chaveTema(c.caminho, c.ref))) : cands;
 }
+
+// ---------- Várias matérias (o semestre inteiro) ----------
+
+/** Questões de várias matérias, sem repetir. */
+export async function questoesDasMaterias(db: Db, banco: Db, materiaIds: number[]): Promise<Cand[]> {
+  const vistas = new Map<string, Cand>();
+  for (const id of materiaIds) for (const c of await questoesDaMateria(db, banco, id)) if (!vistas.has(c.ref)) vistas.set(c.ref, c);
+  return [...vistas.values()];
+}
+
+/** Cards de várias matérias, sem repetir. */
+export async function cardsDasMaterias(db: Db, materiaIds: number[]): Promise<Card[]> {
+  const vistos = new Map<number, Card>();
+  for (const id of materiaIds) for (const c of await cardsDaMateria(db, id)) vistos.set(c.id, c);
+  return [...vistos.values()];
+}

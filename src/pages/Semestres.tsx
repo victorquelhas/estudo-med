@@ -15,7 +15,7 @@ import { SeletorTopico } from "../components/SeletorTopico";
 /** Avisa a barra lateral para atualizar o resumo do semestre atual. */
 const avisarMudanca = () => window.dispatchEvent(new Event("semestre-mudou"));
 
-export function PaginaSemestres() {
+export function PaginaSemestres({ materiaInicial = null }: { materiaInicial?: number | null } = {}) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [semestres, setSemestres] = useState<Semestre[]>([]);
@@ -72,7 +72,7 @@ export function PaginaSemestres() {
         </div>
       </aside>
       <section className="flex-1 overflow-auto p-8">
-        {atual ? <DetalheSemestre key={atual.id} semestre={atual} ehAtual={atual.id === atualId} aoMudar={carregar} /> : (
+        {atual ? <DetalheSemestre key={atual.id} semestre={atual} ehAtual={atual.id === atualId} aoMudar={carregar} materiaInicial={materiaInicial} /> : (
           <div className="mx-auto mt-24 max-w-md text-center text-apagado">
             <p className="text-lg font-medium text-tinta-2">Comece criando um semestre</p>
             <p className="mt-2 text-sm">Depois adicione as matérias e os tópicos de cada uma. Eles vão organizar as questões, os flashcards e os materiais.</p>
@@ -83,7 +83,7 @@ export function PaginaSemestres() {
   );
 }
 
-function DetalheSemestre({ semestre, ehAtual, aoMudar }: { semestre: Semestre; ehAtual: boolean; aoMudar: () => Promise<void> }) {
+function DetalheSemestre({ semestre, ehAtual, aoMudar, materiaInicial }: { semestre: Semestre; ehAtual: boolean; aoMudar: () => Promise<void>; materiaInicial: number | null }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [materias, setMaterias] = useState<Materia[]>([]);
@@ -91,7 +91,7 @@ function DetalheSemestre({ semestre, ehAtual, aoMudar }: { semestre: Semestre; e
   const [editando, setEditando] = useState(false);
   const [form, setForm] = useState({ nome: semestre.nome, inicio: semestre.inicio ?? "", fim: semestre.fim ?? "" });
   const [nova, setNova] = useState({ nome: "", especialidade: "" });
-  const [aberta, setAberta] = useState<number | null>(null);
+  const [aberta, setAberta] = useState<number | null>(materiaInicial);
   const [plano, setPlano] = useState(false);
 
   const carregar = useCallback(async () => {

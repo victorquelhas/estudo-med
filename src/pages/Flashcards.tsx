@@ -16,10 +16,10 @@ import { readFile } from "../importar/arquivo";
 /** Baralhos do Anki usam "::" para subbaralhos; na tela, "Medicina › Cardio". */
 const nomeDoBaralho = (n: string) => n.split("::").map((p) => p.trim()).join(" › ");
 
-type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | null; materia?: { materiaId: number; nome: string } } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
+type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | null; materia?: { materiaId: number; nome: string; materiaIds?: number[] } } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
 
-export function PaginaFlashcards({ materia = null }: { materia?: { materiaId: number; nome: string } | null }) {
-  const [tela, setTela] = useState<Tela>(materia ? { tipo: "revisar", baralho: null, materia } : { tipo: "lista" });
+export function PaginaFlashcards({ materia = null, revisarTudo = false }: { materia?: { materiaId: number; nome: string; materiaIds?: number[] } | null; revisarTudo?: boolean }) {
+  const [tela, setTela] = useState<Tela>(materia ? { tipo: "revisar", baralho: null, materia } : revisarTudo ? { tipo: "revisar", baralho: null } : { tipo: "lista" });
   if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} materia={tela.materia} aoSair={() => setTela({ tipo: "lista" })} />;
   if (tela.tipo === "baralho") return <DetalheBaralho id={tela.id} aoVoltar={() => setTela({ tipo: "lista" })} aoNovo={() => setTela({ tipo: "novo", baralho: tela.id })} aoEstudar={() => setTela({ tipo: "revisar", baralho: tela.id })} />;
   if (tela.tipo === "novo") return <NovoCard baralhoInicial={tela.baralho} aoVoltar={() => setTela(tela.baralho ? { tipo: "baralho", id: tela.baralho } : { tipo: "lista" })} />;
@@ -103,7 +103,7 @@ function lados(c: Card) {
 
 const ROTULOS: Record<Nota, string> = { 1: "Errei", 2: "Difícil", 3: "Bom", 4: "Fácil" };
 
-function Revisao({ baralho, materia, aoSair }: { baralho: number | null; materia?: { materiaId: number; nome: string }; aoSair: () => void }) {
+function Revisao({ baralho, materia, aoSair }: { baralho: number | null; materia?: { materiaId: number; nome: string; materiaIds?: number[] }; aoSair: () => void }) {
   const db = useBanco();
   const [fila, setFila] = useState<Card[] | null>(null);
   const [virado, setVirado] = useState(false);
@@ -111,7 +111,7 @@ function Revisao({ baralho, materia, aoSair }: { baralho: number | null; materia
 
   const recarregar = useCallback(async () => {
     const a = await repo.obterAjustes(db);
-    const guids = materia ? (await mt.cardsDaMateria(db, materia.materiaId)).map((c) => c.guid) : undefined;
+    const guids = materia ? (await mt.cardsDasMaterias(db, materia.materiaIds ?? [materia.materiaId])).map((c) => c.guid) : undefined;
     setFila(await fc.filaDeRevisao(db, baralho, new Date(), a.novosPorDia, guids));
     setVirado(false);
   }, [db, baralho, materia]);

@@ -29,7 +29,8 @@ const MODOS: { id: Modo; rotulo: string; dica: string }[] = [
 const cardDoErro = async (db: Db, e: fc.ErroDeQuestao) => fc.criarCardDoErro(db, e, await mt.topicoPorCaminho(db, e.caminho));
 const NACIONAL = (presets.presets as unknown as PerfilProva[]).find((p) => p.id === "enamed")!;
 
-export type MateriaPratica = { materiaId: number; nome: string };
+/** Prática de uma matéria, ou de várias (o semestre inteiro) quando materiaIds vem preenchido. */
+export type MateriaPratica = { materiaId: number; nome: string; materiaIds?: number[] };
 
 export function PaginaQuestoes({ temasIniciais = [], materia = null }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null }) {
   const [estado, setEstado] = useState<"verificando" | "faltando" | Db>("verificando");
@@ -90,7 +91,7 @@ function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasInic
   }, [db, banco]);
 
   useEffect(() => {
-    if (materia) void mt.questoesDaMateria(db, banco, materia.materiaId).then((l) => setNaMateria(l.length));
+    if (materia) void mt.questoesDasMaterias(db, banco, materia.materiaIds ?? [materia.materiaId]).then((l) => setNaMateria(l.length));
   }, [db, banco, materia]);
 
   const perfis = alvos.map((a) => a.perfil);
@@ -101,7 +102,7 @@ function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasInic
     const feitas = await bq.questoesFeitas(db);
     if (materia) {
       // Questões da matéria: os temas dela, menos as que o usuário tirou, mais as que adicionou.
-      const cands = (await mt.soAsDoEstudo(db, await mt.questoesDaMateria(db, banco, materia.materiaId))).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
+      const cands = (await mt.soAsDoEstudo(db, await mt.questoesDasMaterias(db, banco, materia.materiaIds ?? [materia.materiaId]))).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
       if (cands.length === 0) { setErro("Essa matéria ainda não tem questões. Escolha temas para ela em Semestres."); return; }
       const r = escolherQuestoes(priorizar ? perfis : [], cands, n);
       setSessao({ modo: "tema", questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos: null });
@@ -150,7 +151,7 @@ function Treino({ banco, temasIniciais, materiaInicial }: { banco: Db; temasInic
 
       {materia && (
         <div className="mb-5 flex items-center justify-between rounded-xl border border-tinta bg-superficie p-4">
-          <span><span className="lbl block">Matéria</span><span className="font-semibold">{materia.nome}</span> <span className="num text-sm text-apagado">· {naMateria ?? "…"} questões</span></span>
+          <span><span className="lbl block">{materia.materiaIds ? "Semestre" : "Matéria"}</span><span className="font-semibold">{materia.nome}</span> <span className="num text-sm text-apagado">· {naMateria ?? "…"} questões</span></span>
           <Botao variante="fantasma" onClick={() => setMateria(null)}>Escolher outro modo</Botao>
         </div>
       )}
