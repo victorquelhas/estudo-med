@@ -28,6 +28,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "tentativas",
         sql: include_str!("../migrations/0003_tentativas.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 4,
+        description: "flashcards",
+        sql: include_str!("../migrations/0004_flashcards.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 
@@ -61,6 +67,18 @@ fn instalar_banco(app: tauri::AppHandle, origem: String) -> Result<u64, String> 
     Ok(bytes)
 }
 
+/// Lê um arquivo escolhido pelo usuário na janela de abrir (importar .apkg).
+#[tauri::command]
+fn ler_arquivo(caminho: String) -> Result<tauri::ipc::Response, String> {
+    fs::read(&caminho).map(tauri::ipc::Response::new).map_err(|e| format!("Não consegui ler: {e}"))
+}
+
+/// Grava um arquivo escolhido pelo usuário na janela de salvar (exportar .apkg).
+#[tauri::command]
+fn salvar_arquivo(caminho: String, dados: Vec<u8>) -> Result<(), String> {
+    fs::write(&caminho, dados).map_err(|e| format!("Não consegui salvar: {e}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -70,7 +88,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco])
+        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

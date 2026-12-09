@@ -29,3 +29,15 @@ export function abrirBancoQuestoes(): Promise<Db> {
   }));
   return conexaoBanco;
 }
+
+export const salvarArquivo = (caminho: string, dados: Uint8Array) => invoke<void>("salvar_arquivo", { caminho, dados: Array.from(dados) });
+
+let sqlJs: Promise<import("sql.js").SqlJsStatic> | null = null;
+/** sql.js (SQLite no navegador) para ler e gerar arquivos do Anki. O .wasm vai junto com o app. */
+export function carregarSqlJs() {
+  sqlJs ??= (async () => {
+    const [{ default: init }, { default: wasm }] = await Promise.all([import("sql.js"), import("sql.js/dist/sql-wasm.wasm?url")]);
+    return init({ locateFile: () => wasm });
+  })();
+  return sqlJs;
+}

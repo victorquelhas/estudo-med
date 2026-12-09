@@ -11,12 +11,33 @@ export function PaginaAjustes() {
   return (
     <div className="mx-auto max-w-3xl p-8">
       <h1 className="mb-6 text-[32px] font-semibold leading-tight tracking-tight">Ajustes</h1>
+      <section className="mb-5 rounded-xl border border-linha bg-superficie p-5">
+        <p className="lbl mb-3">Tela de entrada</p>
+        <label className="flex items-center gap-3 px-2 text-sm">
+          <span className="font-medium">Como te chamar</span>
+          <input className="h-9 w-56 rounded-lg border border-borda-campo bg-superficie px-3" placeholder="Seu nome" defaultValue={a.nome}
+            onBlur={async (e) => setA(await repo.salvarAjustes(db, { nome: e.target.value.trim() }))} />
+        </label>
+      </section>
       <section className="rounded-xl border border-linha bg-superficie p-5">
         <p className="lbl mb-3">Questões por tema e por área</p>
         <Opcao marcada={a.priorizarBancasNoTema} aoMudar={async () => setA(await repo.salvarAjustes(db, { priorizarBancasNoTema: true }))}
           titulo="Priorizar minhas bancas-alvo" texto="Mostra mais questões das provas-alvo e das bancas irmãs mais parecidas, sem sair do tema escolhido." />
         <Opcao marcada={!a.priorizarBancasNoTema} aoMudar={async () => setA(await repo.salvarAjustes(db, { priorizarBancasNoTema: false }))}
           titulo="Só pelo tema" texto="Todas as bancas valem o mesmo. Os simulados continuam seguindo as provas-alvo." />
+      </section>
+      <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
+        <p className="lbl mb-3">Flashcards</p>
+        <label className="flex cursor-pointer gap-3 rounded-lg px-2 py-2.5 hover:bg-realce">
+          <input type="checkbox" className="mt-1 accent-tinta" checked={a.cardsDosErros} onChange={async (e) => setA(await repo.salvarAjustes(db, { cardsDosErros: e.target.checked }))} />
+          <span><span className="block font-medium">Criar flashcard das questões que eu errar</span>
+            <span className="text-sm text-apagado">Vai para o baralho "Erros de questões". Desligado, você ainda pode criar o card de um erro pelo botão na própria questão. Nos simulados, os cards são criados no fim.</span></span>
+        </label>
+        <label className="mt-2 flex items-center gap-3 px-2 py-2.5 text-sm">
+          <span className="font-medium">Cards novos por dia</span>
+          <input type="number" min={0} max={500} className="h-9 w-24 rounded-lg border border-borda-campo bg-superficie px-3" value={a.novosPorDia}
+            onChange={async (e) => setA(await repo.salvarAjustes(db, { novosPorDia: Math.max(0, Math.min(500, Number(e.target.value) || 0)) }))} />
+        </label>
       </section>
     </div>
   );

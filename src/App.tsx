@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { BancoContexto } from "./contexto";
 import { abrirBanco } from "./db/tauri";
 import { listarMaterias, obterSemestreAtual, semearProvas, semearTopicosSeVazio } from "./db/repo";
@@ -8,6 +8,8 @@ import { PaginaTopicos } from "./pages/Topicos";
 import { PaginaProvas } from "./pages/Provas";
 import { PaginaQuestoes } from "./pages/Questoes";
 import { PaginaAjustes } from "./pages/Ajustes";
+import { PaginaFlashcards } from "./pages/Flashcards";
+import { Entrada } from "./pages/Entrada";
 
 type Pagina = "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "materiais" | "ajustes";
 
@@ -26,7 +28,7 @@ const MENU: { id: Pagina; rotulo: string; etapa?: number }[] = [
   { id: "topicos", rotulo: "Tópicos" },
   { id: "provas", rotulo: "Provas-alvo" },
   { id: "questoes", rotulo: "Questões" },
-  { id: "flashcards", rotulo: "Flashcards", etapa: 3 },
+  { id: "flashcards", rotulo: "Flashcards" },
   { id: "materiais", rotulo: "Biblioteca", etapa: 4 },
   { id: "ajustes", rotulo: "Ajustes" },
 ];
@@ -61,6 +63,8 @@ export default function App() {
   const [db, setDb] = useState<Db | null>(null);
   const [falha, setFalha] = useState<string | null>(null);
   const [pagina, setPagina] = useState<Pagina>("semestres");
+  const [entrou, setEntrou] = useState(false);
+  const entrar = useCallback(() => setEntrou(true), []);
   const [temasIniciais, setTemasIniciais] = useState<{ especialidade: string; topico: string }[]>([]);
 
   useEffect(() => {
@@ -90,6 +94,8 @@ export default function App() {
   }
   if (!db) return <p className="mt-24 text-center text-apagado">Abrindo…</p>;
 
+  if (!entrou) return <BancoContexto.Provider value={db}><Entrada aoEntrar={entrar} /></BancoContexto.Provider>;
+
   const item = MENU.find((m) => m.id === pagina)!;
 
   return (
@@ -117,6 +123,7 @@ export default function App() {
           {pagina === "provas" && <PaginaProvas />}
           {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify(temasIniciais)} temasIniciais={temasIniciais} />}
           {pagina === "ajustes" && <PaginaAjustes />}
+          {pagina === "flashcards" && <PaginaFlashcards />}
           {item.etapa && (
             <div className="mx-auto mt-24 max-w-md text-center text-apagado">
               <p className="text-lg font-medium text-tinta-2">{item.rotulo}</p>

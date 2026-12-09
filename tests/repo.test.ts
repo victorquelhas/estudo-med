@@ -176,3 +176,19 @@ describe("ajustes", () => {
     expect((await repo.obterAjustes(db)).priorizarBancasNoTema).toBe(false);
   });
 });
+
+describe("dias seguidos de uso", () => {
+  it("conta os dias seguidos até hoje e zera quando pula um dia", async () => {
+    const db = bancoDeTeste();
+    expect(await repo.registrarUso(db, new Date(2026, 11, 5, 9))).toBe(1);
+    expect(await repo.registrarUso(db, new Date(2026, 11, 6, 22))).toBe(2);
+    expect(await repo.registrarUso(db, new Date(2026, 11, 6, 23))).toBe(2);   // mesmo dia
+    expect(await repo.registrarUso(db, new Date(2026, 11, 7, 0, 30))).toBe(3);
+    expect(await repo.registrarUso(db, new Date(2026, 11, 9, 8))).toBe(1);   // pulou o dia 8
+  });
+  it("saudação pela hora", () => {
+    expect(repo.saudacao(new Date(2026, 0, 1, 8))).toBe("Bom dia");
+    expect(repo.saudacao(new Date(2026, 0, 1, 14))).toBe("Boa tarde");
+    expect(repo.saudacao(new Date(2026, 0, 1, 21))).toBe("Boa noite");
+  });
+});

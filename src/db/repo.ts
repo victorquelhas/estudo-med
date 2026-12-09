@@ -306,8 +306,14 @@ export async function alternarProvaAlvo(db: Db, id: number): Promise<void> {
 export interface Ajustes {
   /** Nas questões por tema/área, puxar primeiro as bancas-alvo e irmãs (padrão) ou só seguir o tema. */
   priorizarBancasNoTema: boolean;
+  /** Criar flashcard sozinho a cada questão errada (fora de simulado). Padrão: não. */
+  cardsDosErros: boolean;
+  /** Cards novos por dia. */
+  novosPorDia: number;
+  /** Como o app chama o usuário na tela de entrada. */
+  nome: string;
 }
-const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true };
+const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "" };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");
@@ -322,3 +328,28 @@ export async function salvarAjustes(db: Db, mudancas: Partial<Ajustes>): Promise
   );
   return novos;
 }
+
+// ---------- Dias de uso ----------
+
+/** Data local no formato AAAA-MM-DD. */
+export const dataLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Marca o dia de hoje como dia de uso e devolve quantos dias seguidos (terminando hoje) o app foi usado. */
+export async function registrarUso(db: Db, agora = new Date()): Promise<number> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'dias_de_uso'");
+  const dias = new Set<string>(c ? (JSON.parse(c.valor) as string[]) : []);
+  dias.add(dataLocal(agora));
+  // Guarda só os últimos 400 dias.
+  const lista = [...dias].sort().slice(-400);
+  await db.execute(
+    "INSERT INTO config (chave, valor) VALUES ('dias_de_uso', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
+    [JSON.stringify(lista)],
+  );
+  let seguidos = 0;
+  const d = new Date(agora);
+  while (dias.has(dataLocal(d))) { seguidos++; d.setDate(d.getDate() - 1); }
+  return seguidos;
+}
+
+/** Saudação pela hora local. */
+export const saudacao = (agora = new Date()) => (agora.getHours() < 5 ? "Boa noite" : agora.getHours() < 12 ? "Bom dia" : agora.getHours() < 18 ? "Boa tarde" : "Boa noite");

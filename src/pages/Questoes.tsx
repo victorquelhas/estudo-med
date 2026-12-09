@@ -3,6 +3,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import * as repo from "../db/repo";
 import type { ProvaAlvo } from "../db/repo";
 import * as bq from "../db/questoes";
+import * as fc from "../db/flashcards";
 import type { Questao } from "../db/questoes";
 import { abrirBancoQuestoes, bancoInstalado, instalarBanco } from "../db/tauri";
 import type { Db } from "../db/tipos";
@@ -229,16 +230,24 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
     void bq.obterQuestao(banco, atual.id).then(setQ);
   }, [banco, atual, fim]);
 
+  const [cardsAuto, setCardsAuto] = useState(false);
+  const [cardCriado, setCardCriado] = useState<boolean | null>(null);
+  useEffect(() => { void repo.obterAjustes(db).then((a) => setCardsAuto(a.cardsDosErros)); }, [db]);
+  const erroDe = (x: Questao, resp: string | null, caminho: string): fc.ErroDeQuestao =>
+    ({ ref: x.ref, enunciado: x.enunciado, banca: x.banca, ano: x.ano, alternativas: x.alternativas, gabarito: x.gabarito, resposta: resp, caminho: x.topicos[0] ?? caminho });
+
   const responder = async (letra: string | null) => {
     if (!q || escolha !== null) return;
     const acertou = !!letra && letra === q.gabarito;
+    setCardCriado(null);
     await bq.registrarTentativa(db, { ref: q.ref, banca: q.banca, especialidade: atual.especialidade, resposta: letra, acertou, modo });
+    if (!acertou && q.gabarito && cardsAuto && !simulado) { await fc.criarCardDoErro(db, erroDe(q, letra, atual.caminho)); setCardCriado(true); }
     setRespostas((r) => [...r, { questao: q, especialidade: atual.especialidade, resposta: letra, acertou }]);
     setEscolha(letra ?? "");
     if (simulado) setI(i + 1);
   };
 
-  if (fim) return <Resultado respostas={respostas} total={questoes.length} esgotou={esgotou} porOrigem={porOrigem} aoSair={aoSair} />;
+  if (fim) return <Resultado cardsAuto={cardsAuto && simulado} respostas={respostas} total={questoes.length} esgotou={esgotou} porOrigem={porOrigem} aoSair={aoSair} />;
   const revelar = !simulado && escolha !== null;
 
   return (
@@ -285,7 +294,12 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
               <p className={`text-sm font-semibold ${q.gabarito && escolha === q.gabarito ? "text-acerto" : "text-acento-texto"}`}>
                 {q.gabarito ? (escolha === q.gabarito ? "Acertou." : `Gabarito: ${q.gabarito}.`) : "Sem gabarito no banco (anulada ou discursiva)."}
               </p>
-              <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>
+              <div className="flex items-center gap-2">
+                {q.gabarito && escolha !== q.gabarito && (cardCriado
+                  ? <span className="text-xs text-apagado">Card criado em "Erros de questões"</span>
+                  : <Botao variante="secundario" onClick={async () => { await fc.criarCardDoErro(db, erroDe(q, escolha, atual.caminho)); setCardCriado(true); }}>Criar flashcard</Botao>)}
+                <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>
+              </div>
             </div>
           )}
         </article>
@@ -296,8 +310,18 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
 
 const relogio = (s: number) => `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}:` : ""}${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-function Resultado({ respostas, total, esgotou, porOrigem, aoSair }: { respostas: Resposta[]; total: number; esgotou: boolean; porOrigem: { propria: number; irmas: number; outras: number }; aoSair: () => void }) {
+function Resultado({ cardsAuto, respostas, total, esgotou, porOrigem, aoSair }: { cardsAuto: boolean; respostas: Resposta[]; total: number; esgotou: boolean; porOrigem: { propria: number; irmas: number; outras: number }; aoSair: () => void }) {
+  const db = useBanco();
   const acertos = respostas.filter((r) => r.acertou).length;
+  const erradas = respostas.filter((r) => !r.acertou && r.questao.gabarito);
+  const [cards, setCards] = useState<number | null>(null);
+  const criarCards = useCallback(async () => {
+    let n = 0;
+    for (const r of erradas) if (await fc.criarCardDoErro(db, { ref: r.questao.ref, enunciado: r.questao.enunciado, banca: r.questao.banca, ano: r.questao.ano, alternativas: r.questao.alternativas, gabarito: r.questao.gabarito, resposta: r.resposta, caminho: r.questao.topicos[0] ?? r.especialidade })) n++;
+    setCards(n);
+  }, [db, erradas]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (cardsAuto && erradas.length) void criarCards(); }, []);
   const porEsp = useMemo(() => {
     const m = new Map<string, { feitas: number; acertos: number }>();
     for (const r of respostas) { const x = m.get(r.especialidade) ?? { feitas: 0, acertos: 0 }; x.feitas++; if (r.acertou) x.acertos++; m.set(r.especialidade, x); }
@@ -322,7 +346,12 @@ function Resultado({ respostas, total, esgotou, porOrigem, aoSair }: { respostas
           </li>
         ))}
       </ol>
-      <Botao className="mt-6" onClick={aoSair}>Voltar</Botao>
+      <div className="mt-6 flex items-center gap-3">
+        <Botao onClick={aoSair}>Voltar</Botao>
+        {erradas.length > 0 && (cards === null
+          ? <Botao variante="secundario" onClick={criarCards}>Criar flashcards dos {erradas.length} erros</Botao>
+          : <span className="text-sm text-apagado">{cards} {cards === 1 ? "card criado" : "cards criados"} em "Erros de questões"{erradas.length - cards ? ` (${erradas.length - cards} já existiam)` : ""}.</span>)}
+      </div>
     </div>
   );
 }

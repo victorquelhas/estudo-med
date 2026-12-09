@@ -1,0 +1,281 @@
+import { useCallback, useEffect, useState } from "react";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import * as fc from "../db/flashcards";
+import type { Baralho, Card, Nota } from "../db/flashcards";
+import * as repo from "../db/repo";
+import { useAcao, useBanco } from "../contexto";
+import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
+import { carregarSqlJs, salvarArquivo } from "../db/tauri";
+import { lerApkg } from "../anki/importar";
+import { exportarApkg } from "../anki/exportar";
+import { frenteDaLacuna, numerosDasLacunas, versoDaLacuna } from "../flashcards/lacuna";
+import { htmlSeguro, textoPuro } from "../flashcards/html";
+import { readFile } from "../importar/arquivo";
+
+type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | null } | { tipo: "baralho"; id: number } | { tipo: "novo"; baralho: number | null };
+
+export function PaginaFlashcards() {
+  const [tela, setTela] = useState<Tela>({ tipo: "lista" });
+  if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} aoSair={() => setTela({ tipo: "lista" })} />;
+  if (tela.tipo === "baralho") return <DetalheBaralho id={tela.id} aoVoltar={() => setTela({ tipo: "lista" })} aoNovo={() => setTela({ tipo: "novo", baralho: tela.id })} aoEstudar={() => setTela({ tipo: "revisar", baralho: tela.id })} />;
+  if (tela.tipo === "novo") return <NovoCard baralhoInicial={tela.baralho} aoVoltar={() => setTela(tela.baralho ? { tipo: "baralho", id: tela.baralho } : { tipo: "lista" })} />;
+  return <Lista ir={setTela} />;
+}
+
+function Lista({ ir }: { ir: (t: Tela) => void }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [baralhos, setBaralhos] = useState<Baralho[]>([]);
+  const [aviso, setAviso] = useState<string | null>(null);
+  const carregar = useCallback(async () => setBaralhos(await fc.listarBaralhos(db)), [db]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  const hoje = baralhos.reduce((s, b) => s + b.vencidos + Math.min(b.novos, 20), 0);
+
+  const importarAnki = () => rodar(async () => {
+    const caminho = await open({ multiple: false, filters: [{ name: "Baralho do Anki", extensions: ["apkg", "colpkg"] }] });
+    if (!caminho) return;
+    const notas = lerApkg(await carregarSqlJs(), await readFile(caminho));
+    const r = await fc.importarNotasAnki(db, notas);
+    setAviso(`${r.notas} notas (${r.cards} cards) importadas${r.puladas ? `, ${r.puladas} já existiam` : ""}. Baralhos: ${r.baralhos.join(", ") || "—"}. Imagens e áudio ainda não são mostrados.`);
+    await carregar();
+  });
+
+  const exportar = (ids: number[], nome: string) => rodar(async () => {
+    const escolhido = await save({ defaultPath: `${nome.replace(/::/g, " - ").replace(/[\/:*?"<>|]/g, "-")}.apkg`, filters: [{ name: "Baralho do Anki", extensions: ["apkg"] }] });
+    if (!escolhido) return;
+    const destino = /\.apkg$/i.test(escolhido) ? escolhido : `${escolhido}.apkg`;
+    const lista = [];
+    for (const id of ids) lista.push({ nome: baralhos.find((b) => b.id === id)!.nome, cards: await fc.listarCards(db, id) });
+    await salvarArquivo(destino, await exportarApkg(await carregarSqlJs(), lista));
+    setAviso(`Exportado para ${destino}. No Anki: Arquivo › Importar.`);
+  });
+
+  return (
+    <div className="mx-auto max-w-4xl p-8">
+      <header className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Flashcards</h1>
+          <p className="text-sm text-apagado"><span className="num">{hoje}</span> {hoje === 1 ? "card para hoje" : "cards para hoje"}.</p>
+        </div>
+        <div className="flex gap-2">
+          <Botao variante="secundario" onClick={importarAnki}>Importar do Anki</Botao>
+          <Botao variante="secundario" disabled={!baralhos.length} onClick={() => exportar(baralhos.map((b) => b.id), "Estudo Med")}>Exportar tudo</Botao>
+          <Botao variante="secundario" onClick={() => ir({ tipo: "novo", baralho: null })}>Novo card</Botao>
+          <Botao variante="acento" disabled={!hoje} onClick={() => ir({ tipo: "revisar", baralho: null })}>Estudar</Botao>
+        </div>
+      </header>
+      <Erro mensagem={erro} />
+      {aviso && <p className="mb-4 rounded-xl border border-linha bg-superficie px-4 py-3 text-sm">{aviso}</p>}
+      {baralhos.length === 0 ? (
+        <div className="mt-16 text-center text-apagado">
+          <p className="text-lg font-medium text-tinta-2">Nenhum baralho ainda</p>
+          <p className="mt-1 text-sm">Crie um card, importe um baralho do Anki ou ligue os cards de erros em Ajustes.</p>
+        </div>
+      ) : (
+        <ul className="divide-y divide-linha-suave rounded-xl border border-linha bg-superficie">
+          {baralhos.map((b) => (
+            <li key={b.id} className="flex items-center gap-4 px-5 py-3">
+              <button className="flex-1 text-left" onClick={() => ir({ tipo: "baralho", id: b.id })}>
+                <span className="font-medium">{b.nome}</span>
+                <span className="ml-2 text-xs text-apagado">{b.total} cards</span>
+              </button>
+              <span className="num w-20 text-right text-sm"><span className="text-acerto">{b.novos}</span> novos</span>
+              <span className="num w-24 text-right text-sm"><span className="text-acento-texto">{b.vencidos}</span> a revisar</span>
+              <Botao variante="fantasma" onClick={() => exportar([b.id], b.nome)}>.apkg</Botao>
+              <Botao disabled={!b.vencidos && !b.novos} onClick={() => ir({ tipo: "revisar", baralho: b.id })}>Estudar</Botao>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Frente e verso prontos para mostrar (lacuna ou básico). */
+function lados(c: Card) {
+  if (c.tipo === "lacuna") return { frente: frenteDaLacuna(c.frente, c.ord + 1), verso: versoDaLacuna(c.frente, c.ord + 1) + (c.verso ? `<hr>${c.verso}` : "") };
+  return { frente: c.frente, verso: c.verso };
+}
+
+const ROTULOS: Record<Nota, string> = { 1: "Errei", 2: "Difícil", 3: "Bom", 4: "Fácil" };
+
+function Revisao({ baralho, aoSair }: { baralho: number | null; aoSair: () => void }) {
+  const db = useBanco();
+  const [fila, setFila] = useState<Card[] | null>(null);
+  const [virado, setVirado] = useState(false);
+  const [feitos, setFeitos] = useState(0);
+
+  const recarregar = useCallback(async () => {
+    const a = await repo.obterAjustes(db);
+    setFila(await fc.filaDeRevisao(db, baralho, new Date(), a.novosPorDia));
+    setVirado(false);
+  }, [db, baralho]);
+  useEffect(() => { void recarregar(); }, [recarregar]);
+
+  const card = fila?.[0];
+  const responder = useCallback(async (n: Nota) => {
+    if (!card) return;
+    await fc.responder(db, card.id, n);
+    setFeitos((x) => x + 1);
+    await recarregar();
+  }, [card, db, recarregar]);
+
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (!virado && (e.key === " " || e.key === "Enter")) { e.preventDefault(); setVirado(true); }
+      else if (virado && ["1", "2", "3", "4"].includes(e.key)) void responder(Number(e.key) as Nota);
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [virado, responder]);
+
+  if (!fila) return <p className="mt-24 text-center text-apagado">Carregando…</p>;
+  if (!card) {
+    return (
+      <div className="mx-auto mt-24 max-w-md text-center">
+        <p className="text-2xl font-semibold">Tudo em dia</p>
+        <p className="mt-2 text-sm text-apagado">{feitos} {feitos === 1 ? "card revisado" : "cards revisados"} agora.</p>
+        <Botao className="mt-6" onClick={aoSair}>Voltar</Botao>
+      </div>
+    );
+  }
+  const l = lados(card);
+  const prev = fc.previsao(card);
+  return (
+    <div className="mx-auto max-w-3xl p-8">
+      <div className="mb-4 flex items-center gap-3">
+        <Botao variante="fantasma" onClick={aoSair}>← Sair</Botao>
+        <span className="num text-sm text-apagado">{fila.length} na fila · {feitos} feitos</span>
+        <div className="flex-1" />
+        <Botao variante="fantasma" disabled={!feitos} onClick={async () => { await fc.desfazerUltima(db); setFeitos((x) => Math.max(0, x - 1)); await recarregar(); }}>Desfazer</Botao>
+      </div>
+      <article className="min-h-64 rounded-xl border border-linha bg-superficie p-8 text-lg leading-relaxed [&_.lacuna]:text-acento-texto [&_hr]:my-3 [&_hr]:border-linha">
+        <div dangerouslySetInnerHTML={{ __html: htmlSeguro(l.frente) }} />
+        {virado && <><hr className="my-5 border-linha" /><div dangerouslySetInnerHTML={{ __html: htmlSeguro(l.verso) }} /></>}
+      </article>
+      <div className="mt-5 flex justify-center gap-3">
+        {!virado ? <Botao className="w-56" onClick={() => setVirado(true)}>Mostrar resposta <span className="opacity-60">(espaço)</span></Botao> : (
+          ([1, 2, 3, 4] as Nota[]).map((n) => (
+            <button key={n} onClick={() => void responder(n)}
+              className={`flex w-28 flex-col items-center rounded-xl border py-2 ${n === 1 ? "border-acento-texto/40 text-acento-texto" : n === 3 ? "border-acerto/50 text-acerto" : "border-linha"} hover:bg-realce`}>
+              <span className="font-semibold">{ROTULOS[n]}</span>
+              <span className="num text-xs text-apagado">{prev[n]} · {n}</span>
+            </button>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DetalheBaralho({ id, aoVoltar, aoNovo, aoEstudar }: { id: number; aoVoltar: () => void; aoNovo: () => void; aoEstudar: () => void }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [cards, setCards] = useState<Card[]>([]);
+  const [b, setB] = useState<Baralho | null>(null);
+  const [editando, setEditando] = useState<string | null>(null);
+  const [form, setForm] = useState({ frente: "", verso: "" });
+  const carregar = useCallback(async () => {
+    setCards(await fc.listarCards(db, id));
+    setB((await fc.listarBaralhos(db)).find((x) => x.id === id) ?? null);
+  }, [db, id]);
+  useEffect(() => { void carregar(); }, [carregar]);
+  const notas = [...new Map(cards.map((c) => [c.guid, c])).values()];
+  return (
+    <div className="mx-auto max-w-4xl p-8">
+      <div className="mb-4"><Botao variante="fantasma" onClick={aoVoltar}>← Flashcards</Botao></div>
+      <header className="mb-5 flex items-end justify-between">
+        <div>
+          <h1 className="text-[32px] font-semibold leading-tight tracking-tight">{b?.nome}</h1>
+          <p className="text-sm text-apagado">{notas.length} notas · {cards.length} cards</p>
+        </div>
+        <div className="flex gap-2">
+          <BotaoApagar rotulo="Apagar baralho" aviso="Apaga todos os cards" aoConfirmar={() => rodar(async () => { await fc.apagarBaralho(db, id); aoVoltar(); })} />
+          <Botao variante="secundario" onClick={aoNovo}>Novo card</Botao>
+          <Botao variante="acento" onClick={aoEstudar}>Estudar</Botao>
+        </div>
+      </header>
+      <Erro mensagem={erro} />
+      <ul className="divide-y divide-linha-suave rounded-xl border border-linha bg-superficie">
+        {notas.map((c) => (
+          <li key={c.guid} className="px-5 py-3 text-sm">
+            {editando === c.guid ? (
+              <div className="space-y-2">
+                <AreaTexto valor={form.frente} aoMudar={(v) => setForm({ ...form, frente: v })} placeholder="Frente" />
+                <AreaTexto valor={form.verso} aoMudar={(v) => setForm({ ...form, verso: v })} placeholder={c.tipo === "lacuna" ? "Extra (opcional)" : "Verso"} />
+                <div className="flex gap-2">
+                  <Botao onClick={() => rodar(async () => { await fc.editarNota(db, c.guid, form.frente, form.verso); setEditando(null); await carregar(); })}>Salvar</Botao>
+                  <Botao variante="fantasma" onClick={() => setEditando(null)}>Cancelar</Botao>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2">{textoPuro(c.frente)}</p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-apagado">
+                    {c.tipo === "lacuna" ? `Lacuna · ${numerosDasLacunas(c.frente).length} cards` : textoPuro(c.verso)}{c.origem !== "usuario" ? ` · ${c.origem}` : ""}
+                  </p>
+                </div>
+                <Botao variante="fantasma" onClick={() => { setEditando(c.guid); setForm({ frente: c.frente, verso: c.verso }); }}>Editar</Botao>
+                <BotaoApagar aoConfirmar={() => rodar(async () => { await fc.apagarNota(db, c.guid); await carregar(); })} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function AreaTexto({ valor, aoMudar, placeholder, linhas = 3 }: { valor: string; aoMudar: (v: string) => void; placeholder: string; linhas?: number }) {
+  return <textarea value={valor} onChange={(e) => aoMudar(e.target.value)} rows={linhas} placeholder={placeholder}
+    className="w-full rounded-lg border border-borda-campo bg-superficie p-3 text-sm outline-none focus:border-tinta" />;
+}
+
+function NovoCard({ baralhoInicial, aoVoltar }: { baralhoInicial: number | null; aoVoltar: () => void }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [baralhos, setBaralhos] = useState<Baralho[]>([]);
+  const [baralho, setBaralho] = useState<string>(baralhoInicial ? String(baralhoInicial) : "");
+  const [novoBaralho, setNovoBaralho] = useState("");
+  const [frente, setFrente] = useState("");
+  const [verso, setVerso] = useState("");
+  const [criados, setCriados] = useState(0);
+  useEffect(() => { void fc.listarBaralhos(db).then((bs) => { setBaralhos(bs); if (!baralhoInicial && bs[0]) setBaralho(String(bs[0].id)); }); }, [db, baralhoInicial]);
+  const lacunas = numerosDasLacunas(frente);
+
+  const salvar = () => rodar(async () => {
+    const id = baralho === "novo" || !baralho ? await fc.criarBaralho(db, novoBaralho) : Number(baralho);
+    const ids = await fc.criarCards(db, id, { frente, verso });
+    setCriados((n) => n + ids.length); setFrente(""); setVerso("");
+    if (baralho === "novo" || !baralho) { setBaralho(String(id)); setBaralhos(await fc.listarBaralhos(db)); }
+  });
+
+  return (
+    <div className="mx-auto max-w-3xl p-8">
+      <div className="mb-4"><Botao variante="fantasma" onClick={aoVoltar}>← Voltar</Botao></div>
+      <h1 className="mb-5 text-[32px] font-semibold leading-tight tracking-tight">Novo card</h1>
+      <div className="space-y-4 rounded-xl border border-linha bg-superficie p-5">
+        <div className="flex items-center gap-2">
+          <span className="lbl">Baralho</span>
+          <Selecao value={baralho || "novo"} onChange={(e) => setBaralho(e.target.value)}>
+            {baralhos.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
+            <option value="novo">Novo baralho…</option>
+          </Selecao>
+          {(baralho === "novo" || !baralho) && <Campo placeholder="Nome do baralho" value={novoBaralho} onChange={(e) => setNovoBaralho(e.target.value)} />}
+        </div>
+        <AreaTexto valor={frente} aoMudar={setFrente} linhas={4} placeholder={"Frente. Para lacuna, marque o trecho: O {{c1::sulfato de magnésio}} previne convulsão."} />
+        <AreaTexto valor={verso} aoMudar={setVerso} placeholder={lacunas.length ? "Extra (opcional): explicação ou fonte" : "Verso"} />
+        <p className="text-xs text-apagado">
+          {lacunas.length ? `Card de lacuna: vira ${lacunas.length} ${lacunas.length === 1 ? "card" : "cards"} (c${lacunas.join(", c")}).` : "Card básico. Use {{c1::…}}, {{c2::…}} para lacunas; <b>negrito</b> funciona."}
+        </p>
+        <Erro mensagem={erro} />
+        <div className="flex items-center gap-3">
+          <Botao variante="acento" disabled={!frente.trim()} onClick={salvar}>Adicionar</Botao>
+          {criados > 0 && <span className="text-sm text-acerto">{criados} {criados === 1 ? "card criado" : "cards criados"}.</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
