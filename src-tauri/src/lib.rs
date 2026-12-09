@@ -61,6 +61,18 @@ pub fn migrations() -> Vec<Migration> {
     }]
 }
 
+/// Programa externo (curl, open, explorer). No Windows, sem abrir janela de console.
+fn comando(prog: &str) -> std::process::Command {
+    #[allow(unused_mut)]
+    let mut c = std::process::Command::new(prog);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    c
+}
+
 fn caminho_banco(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
     let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -209,7 +221,7 @@ fn ler_midia(app: tauri::AppHandle, nome: String) -> Result<tauri::ipc::Response
 #[tauri::command]
 fn baixar_imagem(url: String) -> Result<tauri::ipc::Response, String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) { return Err("Endereço inválido.".into()); }
-    let saida = std::process::Command::new("curl")
+    let saida = comando("curl")
         .args(["-sSfL", "--max-time", "20", "--max-filesize", "20000000", "-A", "Mozilla/5.0", "--", &url])
         .output()
         .map_err(|e| format!("Não consegui baixar: {e}"))?;
@@ -255,7 +267,7 @@ fn ler_material(app: tauri::AppHandle, nome: String) -> Result<tauri::ipc::Respo
     fs::read(caminho).map(tauri::ipc::Response::new).map_err(|e| format!("Não consegui ler: {e}"))
 }
 
-/// Abre o arquivo no app padrão do Mac (Preview para PDF, etc.).
+/// Abre o arquivo no app padrão do sistema (Preview no Mac, o leitor de PDF no Windows, etc.).
 #[tauri::command]
 fn abrir_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
     let caminho = pasta_biblioteca(&app)?.join(nome_seguro(&nome)?);
@@ -266,7 +278,7 @@ fn abrir_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
     let prog = "explorer";
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     let prog = "xdg-open";
-    std::process::Command::new(prog).arg(&caminho).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
+    comando(prog).arg(&caminho).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
     Ok(())
 }
 
@@ -280,7 +292,7 @@ fn abrir_link(url: String) -> Result<(), String> {
     let prog = "explorer";
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     let prog = "xdg-open";
-    std::process::Command::new(prog).arg(&url).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
+    comando(prog).arg(&url).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
     Ok(())
 }
 
@@ -301,7 +313,7 @@ fn apagar_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
 async fn ler_texto_url(url: String) -> Result<String, String> {
     if !url.starts_with("https://") { return Err("O link precisa começar com https://".into()); }
     tauri::async_runtime::spawn_blocking(move || {
-        let saida = std::process::Command::new("curl")
+        let saida = comando("curl")
             .args(["-sSfL", "--max-time", "20", "--max-filesize", "100000", "--", &url])
             .output()
             .map_err(|e| format!("Não consegui acessar o link: {e}"))?;
@@ -319,7 +331,7 @@ async fn baixar_banco(app: tauri::AppHandle, url: String) -> Result<u64, String>
     let pendente = destino.with_extension("db.pendente");
     tauri::async_runtime::spawn_blocking(move || {
         let _ = fs::remove_file(&baixando);
-        let saida = std::process::Command::new("curl")
+        let saida = comando("curl")
             .args(["-sSfL", "--retry", "2", "--max-time", "3600", "-o"])
             .arg(&baixando)
             .args(["--", &url])

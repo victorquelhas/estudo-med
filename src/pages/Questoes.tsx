@@ -47,7 +47,7 @@ export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = n
       <div className="mx-auto mt-20 max-w-lg rounded-xl border border-linha bg-superficie p-8">
         <h1 className="text-2xl font-semibold tracking-tight">Instalar o banco de questões</h1>
         <p className="mt-2 text-sm text-apagado">
-          Escolha o arquivo <span className="font-medium text-tinta">questoes.sqlite</span> (pasta banco-questoes do projeto). O app copia o arquivo para a pasta dele no Mac e funciona sem internet. Isso é feito uma vez só.
+          Escolha o arquivo <span className="font-medium text-tinta">questoes.sqlite</span> (pasta banco-questoes do projeto). O app copia o arquivo para a pasta dele no computador e funciona sem internet. Isso é feito uma vez só.
         </p>
         <Erro mensagem={erro} />
         <Botao variante="acento" className="mt-5" onClick={() => rodar(async () => {

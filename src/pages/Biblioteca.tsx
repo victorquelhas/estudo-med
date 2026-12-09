@@ -11,6 +11,8 @@ import { abrirLink, abrirMaterial, apagarArquivoMaterial, guardarMaterial, guard
 import { linhasDoPdf } from "../importar/pdf";
 import { textoDaLinha } from "../importar/estrategia";
 import { markdownParaHtml } from "../biblioteca/markdown";
+
+const NO_MAC = /Mac/i.test(navigator.platform);
 import { PrevisaoPdf } from "../biblioteca/PrevisaoPdf";
 
 const TIPOS: { id: TipoMaterial | null; rotulo: string }[] = [
@@ -130,7 +132,7 @@ function Lista({ pasta, setPasta, abrir, novoResumo }: { pasta: Pasta; setPasta:
       <header className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Biblioteca</h1>
-          <p className="text-sm text-apagado">PDFs de aula, livros, slides, resumos e links, ligados às suas matérias e aos temas. Tudo fica guardado no Mac.</p>
+          <p className="text-sm text-apagado">PDFs de aula, livros, slides, resumos e links, ligados às suas matérias e aos temas. Tudo fica guardado no computador.</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <Botao variante="secundario" onClick={() => setLink(link ? null : { titulo: "", url: "" })}>Adicionar link</Botao>
@@ -264,7 +266,7 @@ function DetalheMaterial({ id, aoVoltar }: { id: number; aoVoltar: () => void })
   }, [conteudo, titulo, m, db, id]);
 
   const html = useMemo(() => markdownParaHtml(conteudo), [conteudo]);
-  // Links dentro do resumo abrem no navegador do Mac.
+  // Links dentro do resumo abrem no navegador.
   const cliqueNoResumo = (e: React.MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
     if (a?.href) { e.preventDefault(); void rodar(() => abrirLink(a.href)); }
@@ -282,7 +284,7 @@ function DetalheMaterial({ id, aoVoltar }: { id: number; aoVoltar: () => void })
         <div className="flex shrink-0 items-center gap-2">
           {m.tipo === "resumo" && <span className="text-xs text-apagado">{salvo ? "Salvo" : "Salvando…"}</span>}
           {m.tipo === "resumo" && <Botao variante="secundario" onClick={() => setEditando(!editando)}>{editando ? "Ver" : "Editar"}</Botao>}
-          {m.tipo === "arquivo" && m.arquivo && <Botao variante="acento" onClick={() => rodar(() => abrirMaterial(m.arquivo!))}>Abrir no Mac</Botao>}
+          {m.tipo === "arquivo" && m.arquivo && <Botao variante="acento" onClick={() => rodar(() => abrirMaterial(m.arquivo!))}>{NO_MAC ? "Abrir no Mac" : "Abrir no computador"}</Botao>}
           {m.tipo === "link" && m.url && <Botao variante="acento" onClick={() => rodar(() => abrirLink(m.url!))}>Abrir link</Botao>}
           <BotaoApagar aoConfirmar={() => rodar(async () => { const arq = await bb.apagarMaterial(db, id); if (arq) await apagarArquivoMaterial(arq); aoVoltar(); })} />
         </div>
@@ -316,7 +318,7 @@ function DetalheMaterial({ id, aoVoltar }: { id: number; aoVoltar: () => void })
 
       {m.tipo === "arquivo" && m.arquivo && /\.pdf$/i.test(m.arquivo) && <PrevisaoPdf arquivo={m.arquivo} />}
       {m.tipo === "arquivo" && (
-        <p className="mt-2 text-sm text-apagado">{m.nome_original}{m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}. {m.arquivo && /\.pdf$/i.test(m.arquivo) ? "Para anotar ou imprimir, use Abrir no Mac." : "O arquivo abre no app padrão do Mac (Preview, Keynote…)."}</p>
+        <p className="mt-2 text-sm text-apagado">{m.nome_original}{m.tamanho ? ` · ${tamanho(m.tamanho)}` : ""}. {m.arquivo && /\.pdf$/i.test(m.arquivo) ? (NO_MAC ? "Para anotar ou imprimir, use Abrir no Mac." : "Para anotar ou imprimir, use Abrir no computador.") : "O arquivo abre no app padrão do computador."}</p>
       )}
       {m.tipo === "link" && (
         <Campo className="w-full" value={m.url ?? ""} onChange={(e) => setM({ ...m, url: e.target.value })} onBlur={(e) => rodar(async () => { await bb.editarMaterial(db, id, { url: e.target.value.trim() }); })} />

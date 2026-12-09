@@ -1,6 +1,6 @@
-# Gera o instalador .dmg para Mac (Intel e Apple Silicon) a cada push na main
-# ou manualmente em Actions > "Gerar app para Mac" > Run workflow.
-name: Gerar app para Mac
+# Gera os instaladores: .dmg para Mac (Intel e Apple Silicon) e .exe para Windows, a cada push na main
+# ou manualmente em Actions > "Gerar app para Mac e Windows" > Run workflow.
+name: Gerar app para Mac e Windows
 
 on:
   push:
@@ -41,3 +41,23 @@ jobs:
         with:
           name: Estudo-Med-mac
           path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+
+  windows:
+    needs: testes
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npx tauri build --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Estudo-Med-windows
+          path: src-tauri/target/release/bundle/nsis/*.exe

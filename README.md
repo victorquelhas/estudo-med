@@ -25,11 +25,19 @@ O plano completo está no doc "Arquitetura do app de estudo de medicina".
 
 ## Instalar no Mac (sem programar)
 
-1. Em **Actions › Gerar app para Mac**, abra a execução mais recente e baixe `Estudo-Med-mac`.
+1. Em **Actions › Gerar app para Mac e Windows**, abra a execução mais recente e baixe `Estudo-Med-mac`.
 2. Abra o `.dmg` e arraste o app para Aplicativos.
 3. Na primeira vez, o macOS bloqueia (o app não é assinado pela Apple). Vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 
 Os dados ficam em `~/Library/Application Support/med.estudo.app/estudo.db`. Para fazer backup, copie esse arquivo.
+
+## Instalar no Windows
+
+1. Na mesma execução de **Actions**, baixe `Estudo-Med-windows` e abra o instalador `.exe`.
+2. O Windows pode mostrar "O Windows protegeu o computador" (o app não é assinado): clique em **Mais informações › Executar assim mesmo**.
+3. Precisa do WebView2 (já vem no Windows 10 atualizado e no 11; se faltar, o instalador baixa).
+
+Os dados ficam em `%APPDATA%\med.estudo.app\estudo.db`. O banco de questões entra por **Ajustes › Banco de questões**.
 
 ## Desenvolver
 
