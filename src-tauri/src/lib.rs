@@ -88,7 +88,36 @@ fn instalar_banco(app: tauri::AppHandle, origem: String) -> Result<u64, String> 
     let temp = destino.with_extension("db.novo");
     let bytes = fs::copy(&origem, &temp).map_err(|e| format!("Falha ao copiar: {e}"))?;
     fs::rename(&temp, &destino).map_err(|e| format!("Falha ao gravar: {e}"))?;
+    // Se houver uma pasta imagens/ ao lado do banco escolhido, ela vem junto (figuras das questões).
+    if let Some(pasta) = std::path::Path::new(&origem).parent().map(|p| p.join("imagens")) {
+        if pasta.is_dir() {
+            let alvo = destino.parent().ok_or("pasta do banco")?.join("imagens");
+            copiar_pasta(&pasta, &alvo).map_err(|e| format!("Falha ao copiar as imagens: {e}"))?;
+        }
+    }
     Ok(bytes)
+}
+
+fn copiar_pasta(de: &std::path::Path, para: &std::path::Path) -> std::io::Result<()> {
+    fs::create_dir_all(para)?;
+    for item in fs::read_dir(de)? {
+        let item = item?;
+        let destino = para.join(item.file_name());
+        if item.file_type()?.is_dir() { copiar_pasta(&item.path(), &destino)?; } else { fs::copy(item.path(), destino)?; }
+    }
+    Ok(())
+}
+
+/// Lê uma figura de questão guardada em imagens/ ao lado do banco (quando o banco não traz os bytes).
+#[tauri::command]
+fn ler_imagem_banco(app: tauri::AppHandle, caminho: String) -> Result<tauri::ipc::Response, String> {
+    let valido = caminho.starts_with("imagens/")
+        && !caminho.contains("..")
+        && caminho.chars().all(|c| c.is_ascii_alphanumeric() || "/_-.".contains(c));
+    if !valido { return Err("Caminho de imagem inválido.".into()); }
+    let base = caminho_banco(&app)?;
+    let arquivo = base.parent().ok_or("pasta do banco")?.join(&caminho);
+    fs::read(arquivo).map(tauri::ipc::Response::new).map_err(|e| format!("Imagem não encontrada: {e}"))
 }
 
 /// Lê um arquivo escolhido pelo usuário na janela de abrir (importar .apkg).
@@ -220,7 +249,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes])
+        .invoke_handler(tauri::generate_handler![banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, guardar_material_bytes, ler_imagem_banco])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

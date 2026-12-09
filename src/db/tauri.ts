@@ -51,3 +51,5 @@ export const abrirLink = (url: string) => invoke<void>("abrir_link", { url });
 /** Guarda na biblioteca um arquivo arrastado (sem caminho, só os bytes). */
 export const guardarMaterialBytes = (nome: string, dados: Uint8Array) =>
   invoke<[string, number]>("guardar_material_bytes", dados, { headers: { nome: encodeURIComponent(nome) } });
+/** Figura de questão guardada em imagens/ ao lado do banco de questões. */
+export const lerImagemBanco = async (caminho: string) => new Uint8Array(await invoke<ArrayBuffer>("ler_imagem_banco", { caminho }));

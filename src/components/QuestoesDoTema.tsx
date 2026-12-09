@@ -6,6 +6,7 @@ import { useAcao, useBanco, useEscopo } from "../contexto";
 import * as mt from "../db/materias";
 import { Botao, Campo, Erro } from "./ui";
 import { BuscaTema } from "../pages/Importar";
+import { Figuras, useFiguras } from "../questoes/Figuras";
 
 /**
  * Lista as questões de um tema (fim da árvore). A caixa de cada uma diz se ela aparece quando
@@ -112,6 +113,7 @@ export function EditorQuestao({ banco, id, especialidade, topico, aoFechar }: { 
   const [q, setQ] = useState<Questao | null>(null);
   const [form, setForm] = useState<{ enunciado: string; alternativas: { letra: string; texto: string }[]; gabarito: string | null; banca: string; ano: string } | null>(null);
   const [mover, setMover] = useState<{ especialidade: string; topico: string }[]>([]);
+  const figuras = useFiguras(banco, id);
   useEffect(() => {
     void bq.obterQuestao(banco, id).then((x) => {
       setQ(x);
@@ -128,6 +130,7 @@ export function EditorQuestao({ banco, id, especialidade, topico, aoFechar }: { 
       </div>
       <textarea value={form.enunciado} rows={5} onChange={(e) => setForm({ ...form, enunciado: e.target.value })}
         className="w-full rounded-lg border border-borda-campo bg-superficie p-2 outline-none focus:border-tinta" />
+      <Figuras figuras={figuras} compacto />
       {form.alternativas.filter((a) => a.texto.trim()).map((a) => (
         <div key={a.letra} className="flex items-center gap-2">
           <button title="Marcar como gabarito" onClick={() => setForm({ ...form, gabarito: a.letra })}

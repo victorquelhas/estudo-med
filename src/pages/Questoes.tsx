@@ -8,6 +8,7 @@ import * as mt from "../db/materias";
 import type { Questao } from "../db/questoes";
 import { abrirBancoQuestoes, bancoInstalado, instalarBanco } from "../db/tauri";
 import type { Db } from "../db/tipos";
+import { Figuras, useFiguras } from "../questoes/Figuras";
 import { useAcao, useBanco, useEscopo, useModo } from "../contexto";
 import { Botao, Campo, Erro } from "../components/ui";
 import { escolherQuestoes, montarSimulado, perfilCombinado, type Candidata } from "../simulado/planejar";
@@ -274,6 +275,7 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
   const fim = i >= questoes.length;
   const atual = questoes[i];
   const [restante, setRestante] = useState(segundos);
+  const figuras = useFiguras(banco, fim ? null : atual.id);
   const [esgotou, setEsgotou] = useState(false);
 
   useEffect(() => {
@@ -332,7 +334,8 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
             {(q.topicos.length ? q.topicos : [atual.caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
           </header>
           <p className="whitespace-pre-line leading-relaxed">{q.enunciado}</p>
-          {q.tem_imagem === 1 && <p className="mt-3 rounded-lg bg-linha-suave px-3 py-2 text-xs text-apagado">Esta questão tem imagem, que ainda não foi extraída do PDF.</p>}
+          <Figuras figuras={figuras} />
+          {q.tem_imagem === 1 && figuras !== null && figuras.length === 0 && <p className="mt-3 rounded-lg bg-linha-suave px-3 py-2 text-xs text-apagado">Esta questão tem imagem, que ainda não está no seu banco de questões.</p>}
           {q.tipo === "discursiva" || q.alternativas.length === 0 ? (
             <div className="mt-5 flex gap-2">
               <Botao variante="secundario" onClick={() => responder(null)}>Ver gabarito</Botao>
@@ -346,13 +349,14 @@ function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco:
                   <li key={a.letra}>
                     <button disabled={escolha !== null} onClick={() => responder(a.letra)}
                       className={`flex w-full gap-3 rounded-lg border px-4 py-3 text-left ${certa ? "border-acerto bg-acerto/10" : errada ? "border-acento-texto bg-acento/10" : "border-linha hover:bg-realce disabled:hover:bg-transparent"}`}>
-                      <span className="font-semibold">{a.letra}</span><span>{a.texto}</span>
+                      <span className="font-semibold">{a.letra}</span><span>{a.texto}<Figuras figuras={figuras} local={a.letra} compacto /></span>
                     </button>
                   </li>
                 );
               })}
             </ol>
           )}
+          {revelar && <Figuras figuras={figuras} local="comentario" />}
           {revelar && (
             <div className="mt-5 flex items-center justify-between">
               <p className={`text-sm font-semibold ${q.gabarito && escolha === q.gabarito ? "text-acerto" : "text-acento-texto"}`}>
