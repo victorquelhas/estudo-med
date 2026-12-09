@@ -25,6 +25,7 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
   const [fora, setFora] = useState<Set<string>>(new Set());
   const [aberta, setAberta] = useState<number | null>(null);
   const [limite, setLimite] = useState(20);
+  const [verOcultas, setVerOcultas] = useState(false);
   const caminho = `${especialidade} › ${topico}`.normalize("NFC");
   const carregar = useCallback(async () => {
     setLista(await bq.questoesDoTema(banco, especialidade, topico));
@@ -35,8 +36,11 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
   if (!lista) return <p className="py-2 text-xs text-apagado" style={{ paddingLeft: recuo }}>Carregando questões…</p>;
   const noEstudo = lista.filter((q) => !fora.has(q.ref)).length;
   const marcar = async (refs: string[], incluir: boolean) => { await mt.definirNoEstudo(db, caminho, refs, incluir, escopo); await carregar(); };
-  const visiveis = ehAlvo ? lista.filter((q) => ehAlvo(q.banca)) : lista;
-  const ocultas = lista.filter((q) => !visiveis.includes(q));
+  const doAlvo = ehAlvo ? lista.filter((q) => ehAlvo(q.banca)) : lista;
+  const ocultas = lista.filter((q) => !doAlvo.includes(q));
+  // "Ver as ocultas": as de outras bancas aparecem depois das bancas-alvo, apagadas, e podem ser marcadas.
+  const visiveis = verOcultas ? [...doAlvo, ...ocultas] : doAlvo;
+  const ehOculta = (q: ResumoQuestao) => !!ehAlvo && !ehAlvo(q.banca);
   const ocultasNoEstudo = ocultas.filter((q) => !fora.has(q.ref));
   return (
     <div className="my-1 rounded-lg border border-linha-suave bg-fundo/50 p-2" style={{ marginLeft: recuo }}>
@@ -53,7 +57,11 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
       {ehAlvo && ocultas.length > 0 && (
         <div className="mb-1 flex items-center justify-between gap-2 rounded-md bg-realce/60 px-2 py-1 text-xs text-tinta-2">
           <span>{ocultas.length} {ocultas.length === 1 ? "questão oculta" : "questões ocultas"} (de outras bancas ou sem banca){ocultasNoEstudo.length ? `, ${ocultasNoEstudo.length} ainda no estudo` : ""}.</span>
-          {ocultasNoEstudo.length > 0 && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(ocultasNoEstudo.map((q) => q.ref), false)}>Tirar do estudo</Botao>}
+          <span className="flex shrink-0 gap-1">
+            <Botao variante="fantasma" className="h-7 text-xs" onClick={() => setVerOcultas(!verOcultas)}>{verOcultas ? "Esconder de novo" : "Ver as ocultas"}</Botao>
+            {ocultasNoEstudo.length > 0 && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(ocultasNoEstudo.map((q) => q.ref), false)}>Tirar todas do estudo</Botao>}
+            {ocultasNoEstudo.length < ocultas.length && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(ocultas.map((q) => q.ref), true)}>Pôr todas no estudo</Botao>}
+          </span>
         </div>
       )}
       <ul className="space-y-1">
@@ -62,13 +70,14 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
             {aberta === q.id
               ? <EditorQuestao banco={banco} id={q.id} especialidade={especialidade} topico={topico} aoFechar={async () => { setAberta(null); await carregar(); }} />
               : (
-                <div className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-superficie ${fora.has(q.ref) ? "opacity-50" : ""}`}>
+                <div className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm hover:bg-superficie ${fora.has(q.ref) ? "opacity-50" : ""} ${ehOculta(q) && verOcultas ? "border-l-2 border-dashed border-contorno" : ""}`}>
                   <input type="checkbox" className="accent-tinta" title="Aparece no estudo por questões" checked={!fora.has(q.ref)} onChange={() => void marcar([q.ref], fora.has(q.ref))} />
                   {detalhado ? (
                     <button onClick={() => setAberta(q.id)} className="min-w-0 flex-1 py-1 text-left">
                       <span className="flex items-center gap-2">
                         <span className={`shrink-0 rounded px-1.5 text-xs font-semibold ${q.banca ? (ehAlvo?.(q.banca) ? "bg-tinta text-superficie" : "bg-realce") : "bg-realce text-apagado"}`}>{q.banca ?? "Sem banca"}</span>
                         {q.ano && <span className="num shrink-0 text-xs text-apagado">{q.ano}</span>}
+                        {ehOculta(q) && <span className="shrink-0 text-[11px] text-apagado">fora das bancas-alvo</span>}
                         <span className="min-w-0 flex-1 truncate text-tinta-2">{q.enunciado}</span>
                         {q.origem === "usuario" && <span className="text-xs text-apagado">sua</span>}
                         {q.revisada === 1 && <span className="text-xs text-acerto">corrigida</span>}
