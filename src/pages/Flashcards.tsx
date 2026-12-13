@@ -165,7 +165,8 @@ function OpcaoOsler({ semestre, aoMudar }: { semestre: { id: number; nome: strin
       aoAvancar: (f, t) => { if (t > 300) setProgresso(`Copiando cards Osler: ${f} de ${t} notas…`); },
     });
     setProgresso(null);
-    if (r.notas) setAviso(`${r.notas} notas Osler (${r.cards} cards) adicionadas${r.imagens ? `, com ${r.imagens} imagens` : ""}${semestre ? ", dos temas das suas matérias" : ""}.`);
+    const espera = r.semImagens ? ` ${r.semImagens.toLocaleString("pt-BR")} notas com imagem entram quando o banco trouxer as imagens do Osler.` : "";
+    if (r.notas) setAviso(`${r.notas.toLocaleString("pt-BR")} notas Osler (${r.cards.toLocaleString("pt-BR")} cards) adicionadas${r.imagens ? `, com ${r.imagens} imagens` : ""}${semestre ? ", dos temas das suas matérias" : ""}.${espera}`);
     else if (!silencioso) setAviso(semestre ? "Os cards Osler dos temas das suas matérias já estão aqui." : "Os cards Osler já estão aqui.");
     await aoMudar();
   }, [db, banco, semestre?.id]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -13,7 +13,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { classificar, prepararModelo } from "./classificar.mjs";
+import { classificarTodas, pontuar } from "./classificar.mjs";
+import { REGRAS, TEMAS_NOVOS } from "./mapa-baralhos.mjs";
 
 const ZSTD = [0x28, 0xb5, 0x2f, 0xfd];
 const ehZstd = (b) => ZSTD.every((x, i) => b[i] === x);
@@ -120,15 +121,64 @@ col.close();
 console.log(`${notas.length} notas lidas (${[...modelos.values()].map((m) => m.nome).join(", ")}).`);
 
 const banco = new Database(bancoCaminho);
-const modelo = prepararModelo(banco);
-const porTema = new Map(), porConf = new Map(), semTemaTags = new Map();
-const linhas = notas.map((n) => {
-  const c = classificar(n, modelo);
+
+// Temas novos que o Osler cobre e o banco não tinha (não duplica se já existirem).
+let criados = 0;
+banco.transaction(() => {
+  for (const [materia, temas] of Object.entries(TEMAS_NOVOS)) {
+    banco.prepare("INSERT OR IGNORE INTO materias (nome) VALUES (?)").run(materia);
+    const { id } = banco.prepare("SELECT id FROM materias WHERE nome = ?").get(materia);
+    for (const t of temas) criados += banco.prepare("INSERT OR IGNORE INTO topicos (materia_id, nome) VALUES (?, ?)").run(id, t).changes;
+  }
+})();
+if (criados) console.log(`${criados} temas novos criados no banco.`);
+
+// Toda regra precisa apontar para um tema que existe (um nome errado passaria em silêncio).
+const existe = banco.prepare("SELECT 1 FROM topicos t JOIN materias m ON m.id = t.materia_id WHERE m.nome = ? AND t.nome = ?");
+const faltando = REGRAS.flatMap(([, m, t]) => (t ? [t].flat() : []).filter((x) => !existe.get(m, x)).map((x) => `${m} › ${x}`));
+if (faltando.length) { console.error("Regras com tema que não existe no banco:", faltando); process.exit(1); }
+
+console.time("classificação");
+const { resultado, modelo } = classificarTodas(notas, banco);
+console.timeEnd("classificação");
+const porTema = new Map(), porConf = new Map(), semTemaBaralho = new Map();
+const linhas = notas.map((n, i) => {
+  const c = resultado[i];
   porConf.set(c.confianca, (porConf.get(c.confianca) ?? 0) + 1);
   if (c.topicoId) porTema.set(c.topicoId, (porTema.get(c.topicoId) ?? 0) + 1);
-  else for (const t of n.tags.split(/\s+/).filter(Boolean)) semTemaTags.set(t, (semTemaTags.get(t) ?? 0) + 1);
+  else semTemaBaralho.set(n.baralho, (semTemaBaralho.get(n.baralho) ?? 0) + 1);
   return { ...n, ...c };
 });
+
+// Questões dos temas novos: uma questão cuja especialidade ganhou temas novos passa a um tema novo
+// quando o texto dela fica claramente mais perto dele do que dos temas antigos. As ligações das
+// planilhas da Estratégia ("arquivo", "tag", "manual") ficam; as automáticas daquela especialidade saem.
+const novos = new Set();
+for (const [materia, temas] of Object.entries(TEMAS_NOVOS)) for (const t of temas) {
+  const r = banco.prepare("SELECT t.id FROM topicos t JOIN materias m ON m.id = t.materia_id WHERE m.nome = ? AND t.nome = ?").get(materia, t);
+  if (r) novos.add(r.id);
+}
+const materiasComNovos = new Set(modelo.temas.filter((t) => novos.has(t.id)).map((t) => t.materia));
+const questoes = banco.prepare(`SELECT q.id, q.enunciado, m.nome AS materia, group_concat(qt.topico_id || ':' || qt.confianca) AS ligacoes
+    FROM questoes q JOIN questao_topicos qt ON qt.questao_id = q.id JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id
+   GROUP BY q.id, m.id`).all().filter((q) => materiasComNovos.has(q.materia));
+// Questões que o banco ainda não ligou a tema nenhum concorrem entre todos os temas.
+const soltas = banco.prepare("SELECT q.id, q.enunciado, NULL AS materia, '' AS ligacoes FROM questoes q WHERE NOT EXISTS (SELECT 1 FROM questao_topicos x WHERE x.questao_id = q.id)").all();
+const ligar = banco.prepare("INSERT OR IGNORE INTO questao_topicos (questao_id, topico_id, confianca, margem) VALUES (?, ?, 'similaridade', ?)");
+const desligar = banco.prepare("DELETE FROM questao_topicos WHERE questao_id = ? AND topico_id = ? AND confianca IN ('automatica','similaridade')");
+const alt = banco.prepare("SELECT group_concat(texto, ' ') AS t FROM alternativas WHERE questao_id = ?");
+const redistribuidas = new Map();
+banco.transaction(() => {
+  for (const q of [...questoes, ...soltas]) {
+    const concorrem = q.materia ? modelo.temas.filter((t) => t.materia === q.materia) : modelo.temas;
+    const [p, seg] = pontuar(`${q.enunciado} ${alt.get(q.id)?.t ?? ""}`, modelo, concorrem);
+    const margem = p ? p.s - (seg?.s ?? 0) : 0;
+    if (!p || !novos.has(p.t.id) || p.s < 0.08 || margem < 0.015) continue;
+    ligar.run(q.id, p.t.id, Number(margem.toFixed(4)));
+    for (const l of q.ligacoes.split(",").filter(Boolean)) { const [id] = l.split(":"); if (Number(id) !== p.t.id) desligar.run(q.id, Number(id)); }
+    redistribuidas.set(p.t.id, (redistribuidas.get(p.t.id) ?? 0) + 1);
+  }
+})();
 
 banco.exec(`
   DROP TABLE IF EXISTS osler_notas;
@@ -177,7 +227,7 @@ if (flags.has("--midia")) {
   }
   console.log();
 }
-banco.prepare("INSERT OR REPLACE INTO osler_info (chave, valor) VALUES ('montado_em', ?), ('fonte', ?), ('notas', ?)").run(new Date().toISOString(), fonte.split(/[\\/]/).pop(), String(linhas.length));
+banco.prepare("INSERT OR REPLACE INTO osler_info (chave, valor) VALUES ('montado_em', ?), ('fonte', ?), ('notas', ?)").run(new Date().toISOString(), fonte.split(/[\\/]/).pop(), String(banco.prepare("SELECT COUNT(*) AS n FROM osler_notas").get().n));
 
 // ---------- relatório ----------
 const nomes = new Map(modelo.temas.map((t) => [t.id, `${t.materia} › ${t.nome}`]));
@@ -185,7 +235,9 @@ console.log("Classificação:", Object.fromEntries(porConf));
 console.log("Temas com mais cards:");
 for (const [id, n] of [...porTema].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(`  ${String(n).padStart(6)}  ${nomes.get(id)}`);
 console.log(`Temas sem nenhum card: ${modelo.temas.filter((t) => !porTema.has(t.id)).length} de ${modelo.temas.length}`);
-console.log("Tags mais comuns entre as notas sem tema:");
-for (const [t, n] of [...semTemaTags].sort((a, b) => b[1] - a[1]).slice(0, 30)) console.log(`  ${String(n).padStart(6)}  ${t}`);
+console.log("Questões levadas aos temas novos:");
+for (const [id, n] of [...redistribuidas].sort((a, b) => b[1] - a[1])) console.log(`  ${String(n).padStart(6)}  ${nomes.get(id)}`);
+console.log("Baralhos com mais notas sem tema:");
+for (const [t, n] of [...semTemaBaralho].sort((a, b) => b[1] - a[1]).slice(0, 20)) console.log(`  ${String(n).padStart(6)}  ${t}`);
 banco.close();
 rmSync(tmp, { recursive: true, force: true });

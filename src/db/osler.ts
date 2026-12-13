@@ -111,7 +111,11 @@ async function topicosDoApp(db: Db): Promise<Map<string, number>> {
   return new Map(l.map((x) => [`${normalizar(x.pai)}|${normalizar(x.nome)}`, x.id]));
 }
 
-export interface ResultadoOsler { notas: number; cards: number; imagens: number }
+export interface ResultadoOsler {
+  notas: number; cards: number; imagens: number;
+  /** Notas que ficaram de fora porque as imagens delas ainda não estão no banco. */
+  semImagens: number;
+}
 
 /**
  * Copia para o app as notas Osler dos temas pedidos (caminhos "Especialidade › Tema" do app;
@@ -123,7 +127,7 @@ export async function copiarOsler(
   opcoes: { caminhos: string[] | null; guardarImagem?: (nome: string, bytes: Uint8Array) => Promise<unknown>; aoAvancar?: (feitas: number, total: number) => void; agora?: Date },
 ): Promise<ResultadoOsler> {
   const agora = opcoes.agora ?? new Date();
-  const r: ResultadoOsler = { notas: 0, cards: 0, imagens: 0 };
+  const r: ResultadoOsler = { notas: 0, cards: 0, imagens: 0, semImagens: 0 };
   if (!(await notasOslerNoBanco(banco))) return r;
   const todas = await banco.select<NotaOsler>(
     `SELECT o.guid, o.frente, o.verso, o.lacuna, o.tags, COALESCE(m.nome, o.materia) AS materia, t.nome AS topico
@@ -132,7 +136,15 @@ export async function copiarOsler(
   const alvo = opcoes.caminhos && new Set(opcoes.caminhos.map((c) => normalizar(c)));
   const caminhoDe = (n: NotaOsler) => (n.materia && n.topico ? `${especialidadeNoApp(n.materia)} › ${n.topico}` : null);
   const ja = new Set((await db.select<{ guid: string }>("SELECT DISTINCT guid FROM cards")).map((x) => x.guid));
-  const notas = todas.filter((n) => !ja.has(n.guid) && (!alvo || (caminhoDe(n) !== null && alvo.has(normalizar(caminhoDe(n)!)))));
+  // Nota com imagem só entra quando as imagens dela estão no banco (o Osler pode vir sem mídia):
+  // um card com "[imagem não encontrada]" atrapalha mais do que ajuda.
+  let midias = new Set<string>();
+  try { midias = new Set((await banco.select<{ nome: string }>("SELECT nome FROM osler_midia")).map((x) => x.nome)); } catch { /* banco sem a tabela */ }
+  const imagensDe = (n: NotaOsler) => [...`${n.frente} ${n.verso}`.matchAll(/<img[^>]*src=["']?([^"'>]+)["']?/gi)].map((m) => m[1]).filter((x) => !/^(https?:|data:)/i.test(x)).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+  const completa = (n: NotaOsler) => imagensDe(n).every((x) => midias.has(x));
+  const doAlvo = todas.filter((n) => !ja.has(n.guid) && (!alvo || (caminhoDe(n) !== null && alvo.has(normalizar(caminhoDe(n)!)))));
+  const notas = doAlvo.filter(completa);
+  r.semImagens = doAlvo.length - notas.length;
   if (!notas.length) return r;
 
   const topicos = await topicosDoApp(db);
@@ -164,7 +176,7 @@ export async function copiarOsler(
         valores.push(b, n.guid, ord, n.lacuna ? "lacuna" : "basico", n.frente, verso, topicoId, tags, vence, fsrs);
       }
       r.notas++;
-      for (const m of `${n.frente} ${n.verso}`.matchAll(/<img[^>]*src=["']?([^"'>]+)["']?/gi)) if (!/^(https?:|data:)/i.test(m[1])) imagens.add(decodeURIComponent(m[1]));
+      for (const x of imagensDe(n)) imagens.add(x);
     }
     if (linhas.length) {
       const x = await db.execute(
