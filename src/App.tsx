@@ -6,10 +6,11 @@ import type { Db } from "./db/tipos";
 import { PaginaSemestres } from "./pages/Semestres";
 import { PaginaTopicos } from "./pages/Topicos";
 import { PaginaProvas } from "./pages/Provas";
-import { PaginaQuestoes, type MateriaPratica } from "./pages/Questoes";
+import { PaginaQuestoes, type MateriaPratica, type SeriePronta } from "./pages/Questoes";
 import { PaginaBiblioteca } from "./pages/Biblioteca";
 import { PaginaAjustes } from "./pages/Ajustes";
-import { PaginaFlashcards } from "./pages/Flashcards";
+import { PaginaFlashcards, type FocoRevisao } from "./pages/Flashcards";
+import { PaginaDesempenho } from "./pages/Desempenho";
 import { escuroAgora, salvarTema } from "./tema";
 import { Entrada } from "./pages/Entrada";
 import { InicioSemestre, InicioTreino } from "./pages/Inicio";
@@ -17,7 +18,7 @@ import { PaginaMateria } from "./pages/Materia";
 import { BuscaGeral } from "./components/BuscaGeral";
 import { AvisoBancoNovo, ReaplicarApendices } from "./components/AtualizarBanco";
 
-type Pagina = "inicio" | "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "materiais" | "ajustes";
+type Pagina = "inicio" | "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "desempenho" | "materiais" | "ajustes";
 
 const ICONES: Record<Pagina, ReactNode> = {
   inicio: <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
@@ -26,6 +27,7 @@ const ICONES: Record<Pagina, ReactNode> = {
   provas: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.5" /></>,
   questoes: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" /></>,
   flashcards: <><rect x="3" y="8" width="14" height="12" rx="2" /><path d="M7 5h12a2 2 0 0 1 2 2v10" /></>,
+  desempenho: <path d="M4 20h16M7 16v-4M12 16V8M17 16v-7" />,
   ajustes: <><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></>,
   materiais: <><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z" /><path d="M5 18a2 2 0 0 1 2-2h11" /></>,
 };
@@ -38,6 +40,7 @@ const MENUS: Record<Modo, { id: Pagina; rotulo: string }[]> = {
     { id: "materiais", rotulo: "Biblioteca" },
     { id: "questoes", rotulo: "Questões" },
     { id: "flashcards", rotulo: "Flashcards" },
+    { id: "desempenho", rotulo: "Desempenho" },
     { id: "provas", rotulo: "Provas-alvo" },
     { id: "topicos", rotulo: "Tópicos" },
   ],
@@ -45,6 +48,7 @@ const MENUS: Record<Modo, { id: Pagina; rotulo: string }[]> = {
     { id: "inicio", rotulo: "Início" },
     { id: "questoes", rotulo: "Questões" },
     { id: "flashcards", rotulo: "Flashcards" },
+    { id: "desempenho", rotulo: "Desempenho" },
     { id: "provas", rotulo: "Provas-alvo" },
     { id: "topicos", rotulo: "Tópicos" },
   ],
@@ -114,6 +118,9 @@ export default function App() {
   const [materiaPratica, setMateriaPratica] = useState<MateriaPratica | null>(null);
   const [materiaRevisao, setMateriaRevisao] = useState<MateriaPratica | null>(null);
   const [materialAberto, setMaterialAberto] = useState<number | null>(null);
+  // Vindos do monitor de desempenho: série de questões pronta e revisão dos cards de alguns temas.
+  const [serie, setSerie] = useState<SeriePronta | null>(null);
+  const [foco, setFoco] = useState<FocoRevisao | null>(null);
 
   useEffect(() => {
     const ir = (e: Event) => { setMateriaPratica(null); setQuestaoAberta(null); setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
@@ -126,6 +133,10 @@ export default function App() {
     const abrirQuestao = (e: Event) => { setTemasIniciais([]); setMateriaPratica(null); setQuestaoAberta((e as CustomEvent).detail); setPagina("questoes"); };
     const abrirCard = (e: Event) => { setMateriaRevisao(null); setRevisarTudo(false); setCardAberto((e as CustomEvent).detail); setPagina("flashcards"); };
     window.addEventListener("abrir-questao", abrirQuestao);
+    const praticarSerie = (e: Event) => { setTemasIniciais([]); setMateriaPratica(null); setQuestaoAberta(null); setSerie((e as CustomEvent).detail); setPagina("questoes"); };
+    const revisarFoco = (e: Event) => { setMateriaRevisao(null); setRevisarTudo(false); setCardAberto(null); setFoco((e as CustomEvent).detail); setPagina("flashcards"); };
+    window.addEventListener("praticar-serie", praticarSerie);
+    window.addEventListener("revisar-foco", revisarFoco);
     window.addEventListener("abrir-card", abrirCard);
     // Cmd+K (Ctrl+K fora do Mac) abre a busca geral de qualquer tela.
     const atalho = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setBuscaAberta((a) => !a); } };
@@ -135,7 +146,7 @@ export default function App() {
     window.addEventListener("praticar", ir);
     window.addEventListener("praticar-materia", irMateria);
     window.addEventListener("revisar-materia", revisar);
-    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); window.removeEventListener("abrir-material", abrirMat); window.removeEventListener("revisar-tudo", revisarTodos); window.removeEventListener("abrir-materia", abrirMateria); window.removeEventListener("abrir-questao", abrirQuestao); window.removeEventListener("abrir-card", abrirCard); window.removeEventListener("keydown", atalho); };
+    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); window.removeEventListener("abrir-material", abrirMat); window.removeEventListener("revisar-tudo", revisarTodos); window.removeEventListener("abrir-materia", abrirMateria); window.removeEventListener("abrir-questao", abrirQuestao); window.removeEventListener("abrir-card", abrirCard); window.removeEventListener("keydown", atalho); window.removeEventListener("praticar-serie", praticarSerie); window.removeEventListener("revisar-foco", revisarFoco); };
   }, []);
 
   useEffect(() => {
@@ -169,7 +180,7 @@ export default function App() {
 
   if (!modo) return <BancoContexto.Provider value={db}><Entrada aoEntrar={entrar} /></BancoContexto.Provider>;
 
-  const limpar = () => { setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); setMaterialAberto(null); setMateriaAberta(null); setRevisarTudo(false); setQuestaoAberta(null); setCardAberto(null); };
+  const limpar = () => { setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); setMaterialAberto(null); setMateriaAberta(null); setRevisarTudo(false); setQuestaoAberta(null); setCardAberto(null); setSerie(null); setFoco(null); };
   const ir = (p: Pagina, materia?: number) => { limpar(); setPagina(p); setNav((n) => n + 1); if (materia) setMateriaAberta(materia); };
   const itemMenu = (m: { id: Pagina; rotulo: string }) => (
     <button key={m.id} onClick={() => ir(m.id)} aria-current={pagina === m.id ? "page" : undefined}
@@ -209,13 +220,14 @@ export default function App() {
           {pagina === "inicio" && (modo === "semestre"
             ? <InicioSemestre key="s" ir={(p, m) => ir(p, m)} />
             : <InicioTreino key="t" ir={(p) => ir(p)} />)}
+          {pagina === "desempenho" && <PaginaDesempenho key={modo} />}
           {pagina === "semestres" && (materiaAberta ? <PaginaMateria key={materiaAberta} materiaId={materiaAberta} aoVoltar={() => setMateriaAberta(null)} /> : <PaginaSemestres />)}
           {pagina === "topicos" && <PaginaTopicos />}
           {pagina === "provas" && <PaginaProvas />}
-          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify([temasIniciais, materiaPratica, questaoAberta])} temasIniciais={temasIniciais} materia={materiaPratica} questao={questaoAberta} />}
+          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify([temasIniciais, materiaPratica, questaoAberta, serie?.questoes.length ?? 0])} temasIniciais={temasIniciais} materia={materiaPratica} questao={questaoAberta} serie={serie} />}
           {pagina === "ajustes" && <PaginaAjustes />}
           {pagina === "materiais" && <PaginaBiblioteca key={materialAberto ?? 0} inicial={materialAberto} />}
-          {pagina === "flashcards" && <PaginaFlashcards key={`${materiaRevisao?.materiaId ?? 0}-${revisarTudo}-${cardAberto?.guid ?? ""}`} materia={materiaRevisao} revisarTudo={revisarTudo} card={cardAberto} />}
+          {pagina === "flashcards" && <PaginaFlashcards key={`${materiaRevisao?.materiaId ?? 0}-${revisarTudo}-${cardAberto?.guid ?? ""}-${foco?.guids.length ?? 0}`} materia={materiaRevisao} revisarTudo={revisarTudo} card={cardAberto} foco={foco} />}
         </main>
       </div>
       <BuscaGeral aberta={buscaAberta} aoFechar={() => setBuscaAberta(false)} />

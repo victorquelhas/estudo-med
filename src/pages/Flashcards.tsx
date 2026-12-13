@@ -4,6 +4,7 @@ import * as fc from "../db/flashcards";
 import type { Baralho, Card, NoBaralho, Nota } from "../db/flashcards";
 import * as repo from "../db/repo";
 import * as mt from "../db/materias";
+import { filaDeReforco } from "../db/desempenho";
 import { useAcao, useBanco, useModo } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
 import { carregarSqlJs, guardarMidia, imagemCopiada, lerMidia, salvarArquivo } from "../db/tauri";
@@ -31,11 +32,14 @@ function useEscopoBaralhos() {
 /** Baralhos do Anki usam "::" para subbaralhos; na tela, "Medicina › Cardio". */
 const nomeDoBaralho = (n: string) => n.split("::").map((p) => p.trim()).join(" › ");
 
-type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] } } | { tipo: "baralho"; id: number; guid?: string } | { tipo: "novo"; baralho: number | null };
+/** Reforço de alguns cards (monitor de desempenho): entram também os que ainda não venceram. */
+export type FocoRevisao = { nome: string; guids: string[] };
 
-export function PaginaFlashcards({ materia = null, revisarTudo = false, card = null }: { materia?: { materiaId: number; nome: string; materiaIds?: number[] } | null; revisarTudo?: boolean; card?: { baralho: number; guid: string } | null }) {
-  const [tela, setTela] = useState<Tela>(materia ? { tipo: "revisar", baralho: null, materia } : revisarTudo ? { tipo: "revisar", baralho: null } : card ? { tipo: "baralho", id: card.baralho, guid: card.guid } : { tipo: "lista" });
-  if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} nome={tela.nome} materia={tela.materia} aoSair={() => setTela({ tipo: "lista" })} />;
+type Tela = { tipo: "lista" } | { tipo: "revisar"; baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] }; foco?: FocoRevisao } | { tipo: "baralho"; id: number; guid?: string } | { tipo: "novo"; baralho: number | null };
+
+export function PaginaFlashcards({ materia = null, revisarTudo = false, card = null, foco = null }: { materia?: { materiaId: number; nome: string; materiaIds?: number[] } | null; revisarTudo?: boolean; card?: { baralho: number; guid: string } | null; foco?: FocoRevisao | null }) {
+  const [tela, setTela] = useState<Tela>(foco ? { tipo: "revisar", baralho: null, nome: foco.nome, foco } : materia ? { tipo: "revisar", baralho: null, materia } : revisarTudo ? { tipo: "revisar", baralho: null } : card ? { tipo: "baralho", id: card.baralho, guid: card.guid } : { tipo: "lista" });
+  if (tela.tipo === "revisar") return <Revisao baralho={tela.baralho} nome={tela.nome} materia={tela.materia} foco={tela.foco} aoSair={() => setTela({ tipo: "lista" })} />;
   if (tela.tipo === "baralho") return <DetalheBaralho id={tela.id} destaque={tela.guid} aoVoltar={() => setTela({ tipo: "lista" })} aoNovo={() => setTela({ tipo: "novo", baralho: tela.id })} aoEstudar={() => setTela({ tipo: "revisar", baralho: tela.id })} />;
   if (tela.tipo === "novo") return <NovoCard baralhoInicial={tela.baralho} aoVoltar={() => setTela(tela.baralho ? { tipo: "baralho", id: tela.baralho } : { tipo: "lista" })} />;
   return <Lista ir={setTela} />;
@@ -230,24 +234,32 @@ function lados(c: Card) {
 
 const ROTULOS: Record<Nota, string> = { 1: "Errei", 2: "Difícil", 3: "Bom", 4: "Fácil" };
 
-function Revisao({ baralho, nome, materia, aoSair }: { baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] }; aoSair: () => void }) {
+function Revisao({ baralho, nome, materia, foco, aoSair }: { baralho: number | number[] | null; nome?: string; materia?: { materiaId: number; nome: string; materiaIds?: number[] }; foco?: FocoRevisao; aoSair: () => void }) {
   const db = useBanco();
   const [fila, setFila] = useState<Card[] | null>(null);
   const [virado, setVirado] = useState(false);
   const [feitos, setFeitos] = useState(0);
 
+  const vistos = useRef(new Set<number>());
   const recarregar = useCallback(async () => {
+    if (foco) {
+      const cards = foco.guids.length ? await db.select<Card>(`SELECT * FROM cards WHERE guid IN (${foco.guids.map(() => "?").join(",")})`, foco.guids) : [];
+      setFila(filaDeReforco(cards, { vistos: vistos.current }));
+      setVirado(false);
+      return;
+    }
     const a = await repo.obterAjustes(db);
     const guids = materia ? (await mt.cardsDasMaterias(db, materia.materiaIds ?? [materia.materiaId])).map((c) => c.guid) : undefined;
     setFila(await fc.filaDeRevisao(db, baralho, new Date(), a.novosPorDia, guids));
     setVirado(false);
-  }, [db, baralho, materia]);
+  }, [db, baralho, materia, foco]);
   useEffect(() => { void recarregar(); }, [recarregar]);
 
   const card = fila?.[0];
   const responder = useCallback(async (n: Nota) => {
     if (!card) return;
     await fc.responder(db, card.id, n);
+    vistos.current.add(card.id);
     setFeitos((x) => x + 1);
     await recarregar();
   }, [card, db, recarregar]);
@@ -280,7 +292,7 @@ function Revisao({ baralho, nome, materia, aoSair }: { baralho: number | number[
         <Botao variante="fantasma" onClick={aoSair}>← Sair</Botao>
         <span className="num text-sm text-apagado">{materia ? `${materia.nome} · ` : nome ? `${nome} · ` : ""}{fila.length} na fila · {feitos} feitos</span>
         <div className="flex-1" />
-        <Botao variante="fantasma" disabled={!feitos} onClick={async () => { await fc.desfazerUltima(db); setFeitos((x) => Math.max(0, x - 1)); await recarregar(); }}>Desfazer</Botao>
+        <Botao variante="fantasma" disabled={!feitos} onClick={async () => { const id = await fc.desfazerUltima(db); if (id) vistos.current.delete(id); setFeitos((x) => Math.max(0, x - 1)); await recarregar(); }}>Desfazer</Botao>
       </div>
       <article className="min-h-64 rounded-xl border border-linha bg-superficie p-8 text-lg leading-relaxed [&_.lacuna]:text-acento-texto [&_hr]:my-3 [&_hr]:border-linha">
         <HtmlCard html={l.frente} />

@@ -37,8 +37,10 @@ const NACIONAL = (presets.presets as unknown as PerfilProva[]).find((p) => p.id 
 
 /** Prática de uma matéria, ou de várias (o semestre inteiro) quando materiaIds vem preenchido. */
 export type MateriaPratica = { materiaId: number; nome: string; materiaIds?: number[] };
+/** Série já montada (monitor de desempenho): abre direto na sessão. */
+export type SeriePronta = { nome: string; questoes: Cand[] };
 
-export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = null }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null; questao?: number | null }) {
+export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = null, serie = null }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null; questao?: number | null; serie?: SeriePronta | null }) {
   const [estado, setEstado] = useState<"verificando" | "faltando" | Db>("verificando");
   const { erro, rodar } = useAcao();
 
@@ -63,10 +65,10 @@ export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = n
       </div>
     );
   }
-  return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} questaoInicial={questao} />;
+  return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} questaoInicial={questao} serie={serie} />;
 }
 
-function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }: { banco: Db; temasIniciais: { especialidade: string; topico: string }[]; materiaInicial: MateriaPratica | null; questaoInicial?: number | null }) {
+function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, serie = null }: { banco: Db; temasIniciais: { especialidade: string; topico: string }[]; materiaInicial: MateriaPratica | null; questaoInicial?: number | null; serie?: SeriePronta | null }) {
   const db = useBanco();
   const escopo = useEscopo();
   const { modo: modoApp, semestreId, semestreNome } = useModo();
@@ -82,7 +84,8 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null }:
   const [contagem, setContagem] = useState<Record<string, number>>({});
   const [especialidades, setEspecialidades] = useState<string[]>([]);
   const [topicos, setTopicos] = useState<{ especialidade: string; topico: string }[]>(temasIniciais);
-  const [sessao, setSessao] = useState<{ modo: Modo; questoes: Cand[]; porOrigem: Origem; segundos: number | null } | null>(null);
+  const [sessao, setSessao] = useState<{ modo: Modo; questoes: Cand[]; porOrigem: Origem; segundos: number | null } | null>(
+    serie?.questoes.length ? { modo: "tema", questoes: serie.questoes, porOrigem: { propria: 0, irmas: 0, outras: serie.questoes.length }, segundos: null } : null);
   const [importando, setImportando] = useState(false);
   const [todasProvas, setTodasProvas] = useState<ProvaAlvo[]>([]);
   // Simulado: geral (média das provas-alvo), de uma prova, ou de um tema.

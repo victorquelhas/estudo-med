@@ -7,6 +7,7 @@ import { filaDeRevisao } from "../db/flashcards";
 import type { Materia, Semestre, TopicoDaMateria } from "../db/tipos";
 import { useBanco, useBancoQuestoes } from "../contexto";
 import { ProximasAulas } from "../components/ProximasAulas";
+import { WidgetDesempenho } from "../components/Desempenho";
 import type { ProximaAula } from "../db/agenda";
 
 const disparar = (nome: string, detalhe?: unknown) => window.dispatchEvent(new CustomEvent(nome, { detail: detalhe }));
@@ -124,7 +125,7 @@ function PontosFracos({ temas, banco, vazio }: { temas: ini.DesempenhoTema[] | n
 
 interface ResumoMateria { materia: Materia; temas: TopicoDaMateria[]; comAula: number; cardsHoje: number }
 
-export function InicioSemestre({ ir }: { ir: (pagina: "semestres" | "materiais", materia?: number) => void }) {
+export function InicioSemestre({ ir }: { ir: (pagina: "semestres" | "materiais" | "desempenho", materia?: number) => void }) {
   const db = useBanco();
   const banco = useBancoQuestoes();
   const [semestre, setSemestre] = useState<Semestre | null | undefined>(undefined);
@@ -252,6 +253,7 @@ export function InicioSemestre({ ir }: { ir: (pagina: "semestres" | "materiais",
           )}
         </section>
         <div className="flex flex-col gap-4">
+          <WidgetDesempenho aoAbrir={() => ir("desempenho")} />
           <PontosFracos temas={fracos} banco={!!banco} vazio="Ainda sem erros suficientes nos temas do semestre. Faça questões das matérias para aparecerem aqui." />
           <Cartao titulo="Biblioteca">
             <p className="mb-3 text-sm text-apagado">Resumos, apostilas e links das matérias.</p>
@@ -265,7 +267,7 @@ export function InicioSemestre({ ir }: { ir: (pagina: "semestres" | "materiais",
 
 // ---------- Início do treino ----------
 
-export function InicioTreino({ ir }: { ir: (pagina: "questoes" | "flashcards" | "provas") => void }) {
+export function InicioTreino({ ir }: { ir: (pagina: "questoes" | "flashcards" | "provas" | "desempenho") => void }) {
   const db = useBanco();
   const banco = useBancoQuestoes();
   const [nome, setNome] = useState("");
@@ -308,16 +310,19 @@ export function InicioTreino({ ir }: { ir: (pagina: "questoes" | "flashcards" | 
             <BotaoEscuro acento disabled={!cardsPendentes} onClick={() => disparar("revisar-tudo")}>Revisar cards</BotaoEscuro>
             <BotaoEscuro onClick={() => ir("questoes")}>Fazer questões</BotaoEscuro>
           </>} />
+        <div className="flex flex-col gap-4">
+        <WidgetDesempenho aoAbrir={() => ir("desempenho")} />
         <Cartao titulo="Provas-alvo" acao={<button className="text-xs font-medium text-tinta-2 hover:underline" onClick={() => ir("provas")}>Mudar</button>}>
           {!provas.length ? <p className="text-sm text-apagado">Escolha as provas que você vai fazer. Os simulados e a prioridade das bancas seguem essa escolha.</p> : (
             <ul className="flex flex-col gap-2">
-              {provas.slice(0, 5).map((p) => (
+              {provas.slice(0, 3).map((p) => (
                 <li key={p.id}><span className="block truncate font-medium">{p.nome}</span>{p.instituicao && <span className="block truncate text-xs text-apagado">{p.instituicao}</span>}</li>
               ))}
-              {provas.length > 5 && <li className="text-xs text-apagado">e mais {provas.length - 5}</li>}
+              {provas.length > 3 && <li className="text-xs text-apagado">e mais {provas.length - 3}</li>}
             </ul>
           )}
         </Cartao>
+        </div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-4">
         <PontosFracos temas={temas && ini.pontosFracos(temas, { limite: 6 })} banco={!!banco} vazio="Ainda sem erros suficientes. Os temas aparecem aqui depois de 3 questões feitas." />
