@@ -263,6 +263,8 @@ describe("ajustes: tutoriais e links padrão do banco", () => {
     const db = await bancoDeTeste();
     let a = await repo.obterAjustes(db);
     expect(a.tutoriais).toEqual({});
+    expect(a.atualizarAppSozinho).toBe(true);
+    expect((await repo.salvarAjustes(db, { atualizarAppSozinho: false })).atualizarAppSozinho).toBe(false);
     expect(a.bancoLinkArquivo).toBe(repo.LINK_BANCO_PADRAO);
     expect(a.bancoLinkVersao).toBe(repo.LINK_VERSAO_PADRAO);
     await repo.marcarTutorialVisto(db, "geral");

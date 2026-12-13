@@ -43,7 +43,7 @@ export const TOUR_GERAL: Passo[] = [
     texto: <>
       <p><Caminho>Banco de questões</Caminho>: em Ajustes ficam dois links, o do arquivo do banco e o de um arquivo de texto com a versão (ex.: 2026-12-09). Já vêm com os links oficiais do Google Drive. Toda vez que o app abre, ele lê a versão e, se houver uma mais nova, pergunta se você quer atualizar. Para usar outro banco, cole os seus links ali; apague o campo para voltar ao padrão. Suas respostas e cards continuam.</p>
       <p>Questões extras, como as inéditas feitas por IA, entram como apêndices, sem apagar nada.</p>
-      <p><Caminho>O próprio app</Caminho>: ao abrir, ele procura versões novas no GitHub e oferece instalar. Em Ajustes › Atualizações do app dá para procurar na hora.</p>
+      <p><Caminho>O próprio app</Caminho>: ao abrir, ele procura versões novas no GitHub e oferece instalar. Em Ajustes › Atualizações do app dá para procurar na hora ou desligar as atualizações automáticas.</p>
     </>,
   },
   {
