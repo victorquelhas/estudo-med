@@ -24,24 +24,28 @@ export function mimeDosBytes(b, nome = "") {
   return "application/octet-stream";
 }
 
-/** Reduz a imagem (lado maior até `ladoMax`, JPEG); null se não houver ferramenta ou não ficar menor. */
-export function reduzir(arquivo, ladoMax = 1200) {
+/**
+ * Reduz a imagem para WebP (lado maior até `ladoMax`, qualidade 60; GIF animado vira WebP animado,
+ * até 480 px e 10 quadros/s). Devolve null se não houver ferramenta ou se não ficar menor.
+ * As imagens do Osler completo somam 2,7 GB; assim ficam em cerca de 420 MB.
+ */
+export function reduzir(arquivo, ladoMax = 1000) {
   const original = readFileSync(arquivo);
-  // PNG pequeno (esquemas, tabelas) fica como está: converter estraga o fundo transparente.
-  if (mimeDosBytes(original) === "image/png" && original.length < 150_000) return null;
-  if (mimeDosBytes(original) === "image/gif") return null;
-  const saida = `${arquivo}.reduzida.jpg`;
-  const tentativas = [
-    ["convert", [`${arquivo}[0]`, "-resize", `${ladoMax}x${ladoMax}>`, "-strip", "-quality", "70", "-background", "white", "-flatten", saida]],
-    ["sips", ["-Z", String(ladoMax), "-s", "format", "jpeg", "-s", "formatOptions", "70", arquivo, "--out", saida]],
-  ];
+  const mime = mimeDosBytes(original);
+  if (original[0] === 0x3c) return null; // SVG (texto) fica como está
+  const saida = `${arquivo}.reduzida.webp`;
+  const tentativas = mime === "image/gif"
+    ? [["ffmpeg", ["-v", "error", "-y", "-i", arquivo, "-vf", "fps=10,scale=min(480\\,iw):-2", "-c:v", "libwebp_anim", "-quality", "40", "-loop", "0", saida]],
+       ["convert", [arquivo, "-coalesce", "-resize", "480x480>", "-quality", "40", saida]]]
+    : [["convert", [`${arquivo}[0]`, "-resize", `${ladoMax}x${ladoMax}>`, "-strip", "-quality", "60", saida]],
+       ["cwebp", ["-quiet", "-q", "60", "-resize", "0", "0", arquivo, "-o", saida]]];
   for (const [cmd, a] of tentativas) {
     try {
-      execFileSync(cmd, a, { stdio: "pipe" });
+      execFileSync(cmd, a, { stdio: "pipe", timeout: 120_000 });
       const b = readFileSync(saida);
       rmSync(saida, { force: true });
       return b.length < original.length ? b : null;
-    } catch { /* tenta a próxima */ }
+    } catch { rmSync(saida, { force: true }); /* tenta a próxima */ }
   }
   return null;
 }
@@ -113,7 +117,7 @@ export function abrirApkg(fonte) {
     while (i < b.length) {
       const k = varint(), t = k & 7;
       if (t !== 2) { if (t === 0) varint(); else if (t === 5) i += 4; else if (t === 1) i += 8; else break; continue; }
-      const fim = i + varint(); let nome = "";
+      const tam = varint(), fim = i + tam; let nome = "";
       if ((k >> 3) === 1) while (i < fim) {
         const k2 = varint(), t2 = k2 & 7;
         if (t2 === 2) { const n = varint(); if ((k2 >> 3) === 1) nome = Buffer.from(b.subarray(i, i + n)).toString("utf8"); i += n; }
