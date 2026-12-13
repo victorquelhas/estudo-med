@@ -220,3 +220,20 @@ describe("nomes em NFC", () => {
     expect(t.nome).toBe("Obstetrícia".normalize("NFC"));
   });
 });
+
+describe("ajustes: tutoriais e links padrão do banco", () => {
+  it("marca tutorial visto sem apagar os outros e usa os links do Drive quando em branco", async () => {
+    const db = await bancoDeTeste();
+    let a = await repo.obterAjustes(db);
+    expect(a.tutoriais).toEqual({});
+    expect(a.bancoLinkArquivo).toBe(repo.LINK_BANCO_PADRAO);
+    expect(a.bancoLinkVersao).toBe(repo.LINK_VERSAO_PADRAO);
+    await repo.marcarTutorialVisto(db, "geral");
+    a = await repo.marcarTutorialVisto(db, "treino");
+    expect(a.tutoriais).toEqual({ geral: true, treino: true });
+    await repo.salvarAjustes(db, { bancoLinkArquivo: "https://exemplo.com/b.sqlite", bancoLinkVersao: "" });
+    a = await repo.obterAjustes(db);
+    expect(a.bancoLinkArquivo).toBe("https://exemplo.com/b.sqlite");
+    expect(a.bancoLinkVersao).toBe(repo.LINK_VERSAO_PADRAO);
+  });
+});

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import * as repo from "../db/repo";
 import type { Modo } from "../db/repo";
 import { useBanco } from "../contexto";
+import { TutorialPrimeiroUso } from "../tutoriais/PrimeiroUso";
 
 const MODOS: { id: Modo; tecla: string; titulo: string; texto: string; icone: ReactNode }[] = [
   {
@@ -45,7 +46,7 @@ export function Entrada({ aoEntrar }: { aoEntrar: (modo: Modo) => void }) {
         {dias !== null && (dias === 1 ? "Primeiro dia da sequência. Bora começar." : <><span className="num font-semibold text-acento-texto">{dias}</span> dias seguidos de estudo.</>)}
       </p>
       <p className="lbl mb-4 mt-12">O que vamos fazer hoje?</p>
-      <div className="grid w-full max-w-3xl grid-cols-2 gap-4">
+      <div data-tour="entrada-modos" className="grid w-full max-w-3xl grid-cols-2 gap-4">
         {MODOS.map((m) => (
           <button key={m.id} onClick={() => aoEntrar(m.id)}
             className={`group flex flex-col items-start gap-3 rounded-2xl border bg-superficie p-6 text-left transition hover:border-tinta hover:shadow-sm ${ultimo === m.id ? "border-tinta" : "border-linha"}`}>
@@ -61,6 +62,7 @@ export function Entrada({ aoEntrar }: { aoEntrar: (modo: Modo) => void }) {
           </button>
         ))}
       </div>
+      <TutorialPrimeiroUso tipo="geral" />
     </div>
   );
 }
