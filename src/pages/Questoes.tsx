@@ -96,12 +96,12 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
   const [infoIneditas, setInfoIneditas] = useState<{ total: number; temas: number }>({ total: 0, temas: 0 });
 
   useEffect(() => {
-    void repo.obterProvasAlvo(db).then(setAlvos);
+    void repo.obterProvasAlvo(db, modoApp).then(setAlvos);
     void repo.listarProvas(db).then(setTodasProvas);
     void repo.obterAjustes(db).then((a) => setUso(a.usoBancasAlvo));
     void bq.contarPorEspecialidade(banco).then(setContagem);
     void bq.resumoIneditas(banco).then(setInfoIneditas);
-  }, [db, banco]);
+  }, [db, banco, modoApp]);
 
   // Matérias do semestre e as áreas delas (a especialidade de cada matéria e as dos temas escolhidos).
   useEffect(() => {

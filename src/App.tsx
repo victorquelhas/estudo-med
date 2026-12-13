@@ -59,9 +59,9 @@ const MENUS: Record<Modo, { id: Pagina; rotulo: string }[]> = {
 const NOME_DO_MODO: Record<Modo, string> = { semestre: "Semestre", treino: "Treino" };
 
 /** Rodapé no modo treino: as provas-alvo escolhidas. */
-function ProvasAtuais({ db, pagina }: { db: Db; pagina: Pagina }) {
+function ProvasAtuais({ db, pagina, modo }: { db: Db; pagina: Pagina; modo: Modo }) {
   const [nomes, setNomes] = useState<string[] | null>(null);
-  useEffect(() => { void obterProvasAlvo(db).then((p) => setNomes(p.map((x) => x.nome))); }, [db, pagina]);
+  useEffect(() => { void obterProvasAlvo(db, modo).then((p) => setNomes(p.map((x) => x.nome))); }, [db, pagina, modo]);
   if (!nomes) return null;
   return (
     <div data-tour="provas-atuais" className="flex flex-col gap-0.5 border-t border-linha px-3 pt-4">
@@ -187,7 +187,7 @@ export default function App() {
           <div className="flex-1" />
           {itemMenu({ id: "ajustes", rotulo: "Ajustes" })}
           <div className="h-3" />
-          {modo === "semestre" ? <SemestreAtual db={db} pagina={pagina} /> : <ProvasAtuais db={db} pagina={pagina} />}
+          {modo === "semestre" ? <SemestreAtual db={db} pagina={pagina} /> : <ProvasAtuais db={db} pagina={pagina} modo={modo} />}
         </nav>
         <main key={nav} className="flex-1 overflow-auto">
           <Tela rota={rota} modo={modo} />

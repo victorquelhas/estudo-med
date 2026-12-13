@@ -111,6 +111,7 @@ export const TOUR_SEMESTRE: Passo[] = [
     texto: <>
       <p><Caminho>Desempenho</Caminho> mostra o acerto por área e os pontos fracos dos temas do semestre.</p>
       <p><Caminho>Provas-alvo</Caminho> diz para quais provas você estuda: as questões dessas bancas vêm primeiro.</p>
+      <p>Por padrão, as provas-alvo são as mesmas no Semestre e no Treino. Desmarque <Caminho>Usar as mesmas provas-alvo no Semestre e no Treino</Caminho> para ter provas diferentes em cada modo, como o ENAMED para treinar no semestre e só as de residência no Treino.</p>
     </>,
   },
   {
@@ -141,6 +142,7 @@ export const TOUR_TREINO: Passo[] = [
     texto: <>
       <p>Comece aqui. Marque as provas que vai fazer (ENAMED, USP, Unifesp, Unicamp…) ou "não tenho preferência".</p>
       <p>O sorteio das questões pesa os temas pela incidência nessas provas, puxa primeiro as bancas-alvo e as bancas irmãs, e o simulado segue a divisão por área de cada prova. Dá para criar e importar presets próprios.</p>
+      <p>As provas-alvo são as mesmas do modo Semestre, a não ser que você desmarque <Caminho>Usar as mesmas provas-alvo no Semestre e no Treino</Caminho> na página: aí cada modo guarda as suas.</p>
     </>,
   },
   {

@@ -393,33 +393,80 @@ export async function apagarProva(db: Db, id: number): Promise<void> {
   const [p] = await db.select<{ origem: string }>("SELECT origem FROM provas_alvo WHERE id = ?", [id]);
   if (!p) return;
   if (p.origem !== "usuario") throw new Error("Os presets do app não podem ser apagados.");
-  const alvos = (await obterProvasAlvo(db)).map((x) => x.id).filter((x) => x !== id);
   await db.execute("DELETE FROM provas_alvo WHERE id = ?", [id]);
-  await definirProvasAlvo(db, alvos);
+  // Sai da lista comum e das listas de cada modo.
+  for (const chave of CHAVES_PROVAS) {
+    const ids = await lerIdsProvas(db, chave);
+    if (ids?.includes(id)) await gravarIdsProvas(db, chave, ids.filter((x) => x !== id));
+  }
 }
 
-/** As provas-alvo escolhidas. Lista vazia = "não tenho preferência". */
-export async function obterProvasAlvo(db: Db): Promise<ProvaAlvo[]> {
-  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'provas_alvo'");
-  if (!c) return [];
-  const ids = JSON.parse(c.valor) as number[];
-  return (await listarProvas(db)).filter((p) => ids.includes(p.id));
+/**
+ * As provas-alvo ficam numa lista comum aos dois modos ('provas_alvo') ou, com a sincronização
+ * desligada nos ajustes, numa lista para cada modo ('provas_alvo_semestre' e 'provas_alvo_treino').
+ */
+const CHAVES_PROVAS = ["provas_alvo", "provas_alvo_semestre", "provas_alvo_treino"] as const;
+
+async function lerIdsProvas(db: Db, chave: string): Promise<number[] | null> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = ?", [chave]);
+  return c ? (JSON.parse(c.valor) as number[]) : null;
 }
 
-/** Grava as provas-alvo escolhidas; lista vazia volta ao modo sem preferência. */
-export async function definirProvasAlvo(db: Db, ids: number[]): Promise<void> {
-  const existentes = new Set((await listarProvas(db)).map((p) => p.id));
-  if (ids.some((id) => !existentes.has(id))) throw new Error("Prova não encontrada.");
+async function gravarIdsProvas(db: Db, chave: string, ids: number[]): Promise<void> {
   await db.execute(
-    "INSERT INTO config (chave, valor) VALUES ('provas_alvo', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
-    [JSON.stringify([...new Set(ids)])],
+    "INSERT INTO config (chave, valor) VALUES (?, ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor",
+    [chave, JSON.stringify([...new Set(ids)])],
   );
 }
 
-/** Liga ou desliga uma prova na seleção. */
-export async function alternarProvaAlvo(db: Db, id: number): Promise<void> {
-  const atuais = (await obterProvasAlvo(db)).map((p) => p.id);
-  await definirProvasAlvo(db, atuais.includes(id) ? atuais.filter((x) => x !== id) : [...atuais, id]);
+/** A chave da lista que vale para o modo (sem modo, ou sincronizadas: a lista comum). */
+async function chaveProvas(db: Db, modo?: Modo): Promise<string> {
+  if (!modo) return "provas_alvo";
+  return (await obterAjustes(db)).provasAlvoSincronizadas ? "provas_alvo" : `provas_alvo_${modo}`;
+}
+
+/** Ids das provas-alvo do modo. Um modo que ainda não tem lista própria começa com a lista comum. */
+async function idsProvasAlvo(db: Db, modo?: Modo): Promise<number[]> {
+  const chave = await chaveProvas(db, modo);
+  return (await lerIdsProvas(db, chave)) ?? (chave === "provas_alvo" ? [] : (await lerIdsProvas(db, "provas_alvo")) ?? []);
+}
+
+/** As provas-alvo escolhidas (do modo, se as listas não estão sincronizadas). Lista vazia = "não tenho preferência". */
+export async function obterProvasAlvo(db: Db, modo?: Modo): Promise<ProvaAlvo[]> {
+  const ids = await idsProvasAlvo(db, modo);
+  return (await listarProvas(db)).filter((p) => ids.includes(p.id));
+}
+
+/** Grava as provas-alvo escolhidas (do modo, se não sincronizadas); lista vazia volta ao modo sem preferência. */
+export async function definirProvasAlvo(db: Db, ids: number[], modo?: Modo): Promise<void> {
+  const existentes = new Set((await listarProvas(db)).map((p) => p.id));
+  if (ids.some((id) => !existentes.has(id))) throw new Error("Prova não encontrada.");
+  await gravarIdsProvas(db, await chaveProvas(db, modo), ids);
+}
+
+/** Liga ou desliga uma prova na seleção (do modo, se não sincronizadas). */
+export async function alternarProvaAlvo(db: Db, id: number, modo?: Modo): Promise<void> {
+  const atuais = await idsProvasAlvo(db, modo);
+  await definirProvasAlvo(db, atuais.includes(id) ? atuais.filter((x) => x !== id) : [...atuais, id], modo);
+}
+
+/**
+ * Liga ou desliga a sincronização das provas-alvo entre Semestre e Treino.
+ * Ao desligar, cada modo começa com a lista que valia para os dois. Ao ligar, a lista do modo em
+ * que o usuário está passa a valer para os dois.
+ */
+export async function definirProvasSincronizadas(db: Db, sincronizar: boolean, modoAtual: Modo): Promise<void> {
+  const a = await obterAjustes(db);
+  if (a.provasAlvoSincronizadas === sincronizar) return;
+  if (sincronizar) {
+    const ids = await idsProvasAlvo(db, modoAtual);
+    await gravarIdsProvas(db, "provas_alvo", ids);
+  } else {
+    const comum = (await lerIdsProvas(db, "provas_alvo")) ?? [];
+    await gravarIdsProvas(db, "provas_alvo_semestre", comum);
+    await gravarIdsProvas(db, "provas_alvo_treino", comum);
+  }
+  await salvarAjustes(db, { provasAlvoSincronizadas: sincronizar });
 }
 
 // ---------- Ajustes ----------
@@ -450,6 +497,8 @@ export interface Ajustes {
   calendarioIcs: string;
   /** Tutoriais de primeiro uso já vistos (cada um aparece sozinho uma vez só). */
   tutoriais: Partial<Record<Tutorial, boolean>>;
+  /** As mesmas provas-alvo no Semestre e no Treino (padrão). Desligado, cada modo tem as suas. */
+  provasAlvoSincronizadas: boolean;
 }
 export type Tutorial = "geral" | "semestre" | "treino";
 export type Modo = "semestre" | "treino";
@@ -457,7 +506,7 @@ export type UsoBancasAlvo = "priorizar" | "so" | "ignorar";
 /** Links padrão do banco de questões no Google Drive (atualização pela internet). */
 export const LINK_BANCO_PADRAO = "https://drive.google.com/file/d/1KkSdbbCHXXlbGyiy8LS7GX3En5tVoB-p/view?usp=drive_link";
 export const LINK_VERSAO_PADRAO = "https://drive.google.com/file/d/1TOBr40PWI8FC-SF289dy6bchGaMo5Ft2/view?usp=drive_link";
-const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {} };
+const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {}, provasAlvoSincronizadas: true };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");

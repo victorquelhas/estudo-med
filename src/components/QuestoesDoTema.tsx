@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import * as bq from "../db/questoes";
 import type { Questao, ResumoQuestao } from "../db/questoes";
 import type { Db } from "../db/tipos";
-import { useAcao, useBanco, useEscopo } from "../contexto";
+import { useAcao, useBanco, useEscopo, useModo } from "../contexto";
 import * as mt from "../db/materias";
 import { Botao, Campo, Erro } from "./ui";
 import { BuscaTema } from "../pages/Importar";
@@ -16,14 +16,15 @@ import { ehBancaAlvo } from "../simulado/planejar";
  */
 export function useFiltroBancasAlvo(): ((banca: string | null) => boolean) | null {
   const db = useBanco();
+  const { modo } = useModo();
   const [filtro, setFiltro] = useState<{ fn: (banca: string | null) => boolean } | null>(null);
   useEffect(() => {
     void (async () => {
-      const [a, provas] = await Promise.all([repo.obterAjustes(db), repo.obterProvasAlvo(db)]);
+      const [a, provas] = await Promise.all([repo.obterAjustes(db), repo.obterProvasAlvo(db, modo)]);
       const perfis = provas.map((p) => p.perfil);
       setFiltro(a.usoBancasAlvo === "so" && perfis.length ? { fn: (b) => ehBancaAlvo(perfis, b) } : null);
     })();
-  }, [db]);
+  }, [db, modo]);
   return filtro?.fn ?? null;
 }
 

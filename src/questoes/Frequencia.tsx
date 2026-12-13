@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useBanco } from "../contexto";
+import { useBanco, useModo } from "../contexto";
 import { obterProvasAlvo } from "../db/repo";
 import { temasDoBanco } from "../db/questoes";
 import type { Db } from "../db/tipos";
@@ -13,18 +13,19 @@ let cache: { chave: string; mapa: Map<string, Frequencia> } | null = null;
  */
 export function useFrequencia(banco: Db | null): (caminho: string) => Frequencia | null {
   const db = useBanco();
+  const { modo } = useModo();
   const [mapa, setMapa] = useState<Map<string, Frequencia>>(cache?.mapa ?? new Map());
   useEffect(() => {
     if (!banco) return;
     let vivo = true;
     void (async () => {
-      const alvos = await obterProvasAlvo(db);
+      const alvos = await obterProvasAlvo(db, modo);
       const chave = alvos.map((a) => `${a.id}:${JSON.stringify(a.perfil).length}`).join(",");
       if (cache?.chave !== chave) cache = { chave, mapa: mapaDeFrequencia(alvos.map((a) => a.perfil), await temasDoBanco(banco)) };
       if (vivo) setMapa(cache.mapa);
     })();
     return () => { vivo = false; };
-  }, [db, banco]);
+  }, [db, banco, modo]);
   return (caminho) => frequenciaNoMapa(mapa, caminho);
 }
 
