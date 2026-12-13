@@ -394,6 +394,26 @@ export function pesoDaBancaParaProvas(perfis: PerfilProva[], banca: string): { o
  * puxando primeiro as bancas escolhidas, depois as irmãs mais parecidas, e por último as outras.
  * Sem provas-alvo, todas as bancas valem o mesmo. Questões já feitas pesam menos.
  */
+/** Banca conta como alvo: é de uma prova-alvo ou uma banca irmã. Sem prova-alvo, todas contam. */
+export function ehBancaAlvo(perfis: PerfilProva[], banca: string | null | undefined): boolean {
+  if (!perfis.length) return true;
+  return !!banca && pesoDaBancaParaProvas(perfis, banca).origem !== "outras";
+}
+
+/**
+ * Aplica a opção "Como usar as bancas-alvo" fora do simulado: devolve as candidatas e os perfis
+ * que o sorteio deve usar. "so" deixa só as bancas-alvo e irmãs (se não sobrar nenhuma, mantém todas);
+ * "ignorar" sorteia sem preferência de banca.
+ */
+export function aplicarUsoDasBancas<T extends Candidata>(uso: "priorizar" | "so" | "ignorar", perfis: PerfilProva[], cands: T[]): { cands: T[]; perfis: PerfilProva[] } {
+  if (uso === "ignorar") return { cands, perfis: [] };
+  if (uso === "so" && perfis.length) {
+    const so = cands.filter((c) => ehBancaAlvo(perfis, c.banca));
+    return { cands: so.length ? so : cands, perfis };
+  }
+  return { cands, perfis };
+}
+
 export function escolherQuestoes(perfis: PerfilProva[], candidatas: Candidata[], n: number, aleatorio: () => number = Math.random) {
   const pool = candidatas.map((q) => {
     const b = pesoDaBancaParaProvas(perfis, q.banca);

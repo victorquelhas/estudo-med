@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
 import * as repo from "../db/repo";
 import type { Ajustes } from "../db/repo";
-import { useBanco } from "../contexto";
+import { useBanco, useBancoQuestoes } from "../contexto";
+import { Importar } from "./Importar";
 import { SecaoBanco } from "../components/AtualizarBanco";
 import { salvarTema, temaSalvo, type Tema } from "../tema";
 
-export function PaginaAjustes() {
+/** Ajustes do app. `importar` abre direto a tela de importar questões (parte do banco de questões). */
+export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
   const db = useBanco();
+  const banco = useBancoQuestoes();
   const [a, setA] = useState<Ajustes | null>(null);
+  const [importando, setImportando] = useState(importar);
   useEffect(() => { void repo.obterAjustes(db).then(setA); }, [db]);
+  if (importando && banco) return <Importar banco={banco} aoVoltar={() => setImportando(false)} />;
   if (!a) return null;
   return (
     <div className="mx-auto max-w-4xl p-8">
@@ -31,13 +36,6 @@ export function PaginaAjustes() {
           <span className="text-apagado">O anel do Início soma essa meta aos cards que vencem no dia.</span>
         </label>
       </section>
-      <section className="rounded-xl border border-linha bg-superficie p-5">
-        <p className="lbl mb-3">Questões por tema e por área</p>
-        <Opcao marcada={a.priorizarBancasNoTema} aoMudar={async () => setA(await repo.salvarAjustes(db, { priorizarBancasNoTema: true }))}
-          titulo="Priorizar minhas bancas-alvo" texto="Mostra mais questões das provas-alvo e das bancas irmãs mais parecidas, sem sair do tema escolhido." />
-        <Opcao marcada={!a.priorizarBancasNoTema} aoMudar={async () => setA(await repo.salvarAjustes(db, { priorizarBancasNoTema: false }))}
-          titulo="Só pelo tema" texto="Todas as bancas valem o mesmo. Os simulados continuam seguindo as provas-alvo." />
-      </section>
       <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
         <p className="lbl mb-3">Flashcards</p>
         <label className="flex cursor-pointer gap-3 rounded-lg px-2 py-2.5 hover:bg-realce">
@@ -51,17 +49,8 @@ export function PaginaAjustes() {
             onChange={async (e) => setA(await repo.salvarAjustes(db, { novosPorDia: Math.max(0, Math.min(500, Number(e.target.value) || 0)) }))} />
         </label>
       </section>
-      <SecaoBanco />
+      <SecaoBanco aoImportar={banco ? () => setImportando(true) : undefined} />
     </div>
-  );
-}
-
-function Opcao({ marcada, aoMudar, titulo, texto }: { marcada: boolean; aoMudar: () => void; titulo: string; texto: string }) {
-  return (
-    <label className="flex cursor-pointer gap-3 rounded-lg px-2 py-2.5 hover:bg-realce">
-      <input type="radio" className="mt-1 accent-tinta" checked={marcada} onChange={aoMudar} />
-      <span><span className="block font-medium">{titulo}</span><span className="text-sm text-apagado">{texto}</span></span>
-    </label>
   );
 }
 

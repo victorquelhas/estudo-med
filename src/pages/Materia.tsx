@@ -3,15 +3,13 @@ import * as repo from "../db/repo";
 import * as mt from "../db/materias";
 import * as ini from "../db/inicio";
 import * as bb from "../db/biblioteca";
-import { filaDeRevisao } from "../db/flashcards";
 import type { Materia, Topico, TopicoDaMateria } from "../db/tipos";
-import { useBanco, useBancoQuestoes } from "../contexto";
-import { CartaoMateria } from "./Semestres";
-import { Botao } from "../components/ui";
+import { useAcao, useBanco, useBancoQuestoes } from "../contexto";
+import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
 import { MarcadorFrequencia, useFrequencia } from "../questoes/Frequencia";
-
-const disparar = (nome: string, detalhe?: unknown) => window.dispatchEvent(new CustomEvent(nome, { detail: detalhe }));
-const pct = (a: number, f: number) => (f ? Math.round((a / f) * 100) : 0);
+import { AbaCards, AbaMateriais, AbaTemas } from "../materia/Abas";
+import { abrirMaterial, navegar, praticarMateria, praticarTemas, revisarMateria, type AbaMateria } from "../navegacao";
+import { avisarSemestreMudou, pct } from "../util";
 
 type Status = "estudado" | "andamento" | "nao";
 const ROTULO: Record<Status, string> = { estudado: "Estudado", andamento: "Em andamento", nao: "Não iniciado" };
@@ -34,8 +32,13 @@ function Bolinha({ s }: { s: Status }) {
 
 interface LinhaTema { tema: TopicoDaMateria; especialidade: string; topico: string; noBanco: number | null; feitas: number; acertos: number; cards: number; status: Status }
 
-/** Página completa de uma matéria: números, tabela dos temas, resumos e materiais. */
-export function PaginaMateria({ materiaId, aoVoltar }: { materiaId: number; aoVoltar: () => void }) {
+const ABAS: [AbaMateria, string][] = [["geral", "Visão geral"], ["temas", "Temas"], ["cards", "Cards"], ["materiais", "Materiais"]];
+
+/**
+ * A casa da matéria: tudo dela fica aqui, em abas. Visão geral (números, tabela dos temas,
+ * sumário e materiais), Temas (escolher temas, datas e questões), Cards e Materiais.
+ */
+export function PaginaMateria({ materiaId, abaInicial = "geral" }: { materiaId: number; abaInicial?: AbaMateria }) {
   const db = useBanco();
   const banco = useBancoQuestoes();
   const freq = useFrequencia(banco);
@@ -43,21 +46,16 @@ export function PaginaMateria({ materiaId, aoVoltar }: { materiaId: number; aoVo
   const [linhas, setLinhas] = useState<LinhaTema[] | null>(null);
   const [cards, setCards] = useState({ total: 0, hoje: 0 });
   const [materiais, setMateriais] = useState<bb.Material[]>([]);
-  const [organizando, setOrganizando] = useState(false);
+  const [aba, setAba] = useState<AbaMateria>(abaInicial);
   const [especialidades, setEspecialidades] = useState<Topico[]>([]);
   const [versao, setVersao] = useState(0);
 
   const carregar = useCallback(async () => {
-    const s = await repo.listarSemestres(db);
-    let m: Materia | null = null;
-    for (const x of s) { m = (await repo.listarMaterias(db, x.id)).find((y) => y.id === materiaId) ?? null; if (m) break; }
+    const m = await repo.obterMateria(db, materiaId);
     setMateria(m);
     if (!m) return;
     setEspecialidades(await repo.listarEspecialidades(db));
-    const a = await repo.obterAjustes(db);
-    const cs = await mt.cardsDaMateria(db, materiaId);
-    const guids = [...new Set(cs.map((c) => c.guid))];
-    setCards({ total: guids.length, hoje: guids.length ? (await filaDeRevisao(db, null, new Date(), a.novosPorDia, guids)).length : 0 });
+    setCards(await mt.cardsDeHojeDasMaterias(db, [materiaId]));
     setMateriais(await bb.listarMateriais(db, { materiaId }));
     setVersao((v) => v + 1);
   }, [db, materiaId]);
@@ -84,6 +82,7 @@ export function PaginaMateria({ materiaId, aoVoltar }: { materiaId: number; aoVo
   }, [db, banco, materiaId, versao]);
 
   if (materia === null) return <p className="mt-24 text-center text-apagado">Abrindo…</p>;
+  const esta = { materiaId, nome: materia.nome };
 
   const feitas = (linhas ?? []).reduce((s, l) => s + l.feitas, 0);
   const acertos = (linhas ?? []).reduce((s, l) => s + l.acertos, 0);
@@ -95,24 +94,32 @@ export function PaginaMateria({ materiaId, aoVoltar }: { materiaId: number; aoVo
 
   return (
     <div className="mx-auto max-w-6xl p-8">
-      <header className="mb-6 flex flex-wrap items-end gap-4">
+      <header className="mb-5 flex flex-wrap items-end gap-4">
         <div className="min-w-0 flex-1">
-          <p className="lbl"><button className="hover:text-tinta hover:underline" onClick={aoVoltar}>Matérias</button> / {materia.especialidade_nome ?? "Sem especialidade"}</p>
+          <p className="lbl"><button className="hover:text-tinta hover:underline" onClick={() => navegar({ pagina: "materias" })}>Matérias</button> / {materia.especialidade_nome ?? "Sem especialidade"}</p>
           <h1 className="mt-1 text-[32px] font-semibold leading-tight tracking-tight">{materia.nome}</h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Botao variante="secundario" onClick={() => setOrganizando(!organizando)}>{organizando ? "Fechar organização" : "Organizar temas e cards"}</Botao>
-          <Botao variante="secundario" disabled={!cards.hoje} onClick={() => disparar("revisar-materia", { materiaId, nome: materia.nome })}>Revisar cards</Botao>
-          <Botao onClick={() => disparar("praticar-materia", { materiaId, nome: materia.nome })}>Resolver questões da matéria</Botao>
+          <Botao variante="secundario" disabled={!cards.hoje} onClick={() => revisarMateria(esta)}>Revisar cards</Botao>
+          <Botao onClick={() => praticarMateria(esta)}>Resolver questões da matéria</Botao>
         </div>
       </header>
 
-      {organizando && (
-        <div className="mb-6">
-          <CartaoMateria materia={materia} especialidades={especialidades} aberta aoAlternar={() => setOrganizando(false)} aoMudar={carregar} />
-        </div>
-      )}
+      <div className="mb-6 flex items-center gap-1 border-b border-linha pb-3">
+        {ABAS.map(([id, r]) => (
+          <button key={id} onClick={() => setAba(id)} aria-pressed={aba === id}
+            className={`h-8 rounded-full px-3.5 text-sm ${aba === id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce"}`}>
+            {r}{id === "temas" && linhas ? <span className="num ml-1.5 opacity-60">{linhas.length}</span> : id === "cards" && cards.total ? <span className="num ml-1.5 opacity-60">{cards.total}</span> : id === "materiais" && materiais.length ? <span className="num ml-1.5 opacity-60">{materiais.length}</span> : null}
+          </button>
+        ))}
+        <div className="flex-1" />
+        <EditarMateria materia={materia} especialidades={especialidades} aoMudar={carregar} />
+      </div>
 
+      {aba === "temas" && <AbaTemas materia={materia} aoMudar={() => void carregar()} />}
+      {aba === "cards" && <AbaCards materiaId={materiaId} />}
+      {aba === "materiais" && <AbaMateriais materiaId={materiaId} />}
+      {aba === "geral" && <>
       <section className="mb-6 grid grid-cols-4 gap-px overflow-hidden rounded-xl border border-linha bg-linha">
         {[
           ["Tópicos estudados", <>{estudados}<span className="font-normal text-apagado">/{linhas?.length ?? "…"}</span></>],
@@ -140,12 +147,12 @@ export function PaginaMateria({ materiaId, aoVoltar }: { materiaId: number; aoVo
             </thead>
             <tbody>
               {linhas === null && <tr><td colSpan={4} className="px-5 py-6 text-apagado">Carregando temas…</td></tr>}
-              {linhas?.length === 0 && <tr><td colSpan={4} className="px-5 py-6 text-apagado">Nenhum tema ainda. Use "Organizar temas e cards" para escolher os temas desta matéria.</td></tr>}
+              {linhas?.length === 0 && <tr><td colSpan={4} className="px-5 py-6 text-apagado">Nenhum tema ainda. <button className="font-medium text-tinta hover:underline" onClick={() => setAba("temas")}>Escolha os temas na aba Temas.</button></td></tr>}
               {linhas?.map((l) => {
                 const p = pct(l.acertos, l.feitas);
                 return (
                   <tr key={l.tema.topico_id} title="Clique para praticar este tema" className="group cursor-pointer border-b border-linha-suave last:border-0 hover:bg-lateral"
-                    onClick={() => disparar("praticar", [{ especialidade: l.especialidade, topico: l.topico }])}>
+                    onClick={() => praticarTemas([{ especialidade: l.especialidade, topico: l.topico }])}>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <Bolinha s={l.status} />
@@ -192,17 +199,17 @@ export function PaginaMateria({ materiaId, aoVoltar }: { materiaId: number; aoVo
             {resumo ? (
               <>
                 <ul className="mb-2 list-disc space-y-1.5 pl-4 text-[13px] text-tinta-2">{pontos.map((x, i) => <li key={i}>{x}</li>)}</ul>
-                <button className="text-left text-[13px] font-medium hover:underline" onClick={() => disparar("abrir-material", resumo.id)}>Abrir "{resumo.titulo}" →</button>
+                <button className="text-left text-[13px] font-medium hover:underline" onClick={() => abrirMaterial(resumo.id)}>Abrir "{resumo.titulo}" →</button>
               </>
-            ) : <p className="text-[13px] text-apagado">Escreva um resumo na Biblioteca, na pasta desta matéria, e os primeiros pontos aparecem aqui.</p>}
+            ) : <p className="text-[13px] text-apagado">Escreva um resumo na aba Materiais e os primeiros pontos aparecem aqui.</p>}
           </div>
           <div className="rounded-xl border border-linha bg-superficie p-5">
             <p className="lbl mb-2">Materiais vinculados</p>
-            {!materiais.length ? <p className="text-[13px] text-apagado">Nenhum material ainda. Arraste PDFs para a pasta desta matéria na Biblioteca.</p> : (
+            {!materiais.length ? <p className="text-[13px] text-apagado">Nenhum material ainda. Adicione na aba Materiais ou na pasta desta matéria na Biblioteca.</p> : (
               <ul className="flex flex-col gap-2">
                 {materiais.slice(0, 8).map((x) => (
                   <li key={x.id}>
-                    <button className="flex w-full items-center gap-2.5 text-left hover:underline" onClick={() => disparar("abrir-material", x.id)}>
+                    <button className="flex w-full items-center gap-2.5 text-left hover:underline" onClick={() => abrirMaterial(x.id)}>
                       <svg className="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5" /></svg>
                       <span className="min-w-0 flex-1 truncate">{x.titulo}</span>
                       <span className="text-[11px] text-apagado">{x.tipo === "arquivo" ? (x.nome_original?.split(".").pop() ?? "").toUpperCase() : x.tipo === "resumo" ? "Resumo" : "Link"}</span>
@@ -214,6 +221,36 @@ export function PaginaMateria({ materiaId, aoVoltar }: { materiaId: number; aoVo
           </div>
         </aside>
       </div>
+      </>}
     </div>
+  );
+}
+
+/** Editar nome e especialidade, ou apagar a matéria (no canto das abas). */
+function EditarMateria({ materia, especialidades, aoMudar }: { materia: Materia; especialidades: Topico[]; aoMudar: () => Promise<void> }) {
+  const db = useBanco();
+  const { erro, rodar } = useAcao();
+  const [editando, setEditando] = useState(false);
+  const [form, setForm] = useState({ nome: materia.nome, especialidade: materia.especialidade_id ? String(materia.especialidade_id) : "" });
+  if (!editando) {
+    return (
+      <span className="flex items-center gap-1">
+        <Botao variante="fantasma" onClick={() => setEditando(true)}>Editar matéria</Botao>
+        <BotaoApagar rotulo="Apagar" aviso="Apaga a matéria; os temas e cards continuam no app." aoConfirmar={() => rodar(async () => { await repo.apagarMateria(db, materia.id); avisarSemestreMudou(); navegar({ pagina: "materias" }); })} />
+        <Erro mensagem={erro} />
+      </span>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Selecao value={form.especialidade} onChange={(e) => setForm({ ...form, especialidade: e.target.value })}>
+        <option value="">Sem especialidade</option>
+        {especialidades.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
+      </Selecao>
+      <Campo value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} />
+      <Botao onClick={() => rodar(async () => { await repo.editarMateria(db, materia.id, form.nome, form.especialidade ? Number(form.especialidade) : null); setEditando(false); avisarSemestreMudou(); await aoMudar(); })}>Salvar</Botao>
+      <Botao variante="fantasma" onClick={() => setEditando(false)}>Cancelar</Botao>
+      <Erro mensagem={erro} />
+    </span>
   );
 }

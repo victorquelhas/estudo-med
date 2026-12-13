@@ -44,3 +44,21 @@ export function dataBr(iso: string | null): string {
   const [a, m, d] = iso.split("-");
   return `${d}/${m}/${a}`;
 }
+
+/** Cartão branco com rótulo em cima (Início, Desempenho, matéria). */
+export function Cartao({ titulo, acao, children, className = "" }: { titulo: ReactNode; acao?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-2xl border border-linha bg-superficie p-5 ${className}`}>
+      <div className="mb-3 flex items-center justify-between gap-2"><p className="lbl">{titulo}</p>{acao}</div>
+      {children}
+    </section>
+  );
+}
+
+/** Barra fina de progresso (0 a 100). */
+export function Barra({ valor, cor = "bg-tinta" }: { valor: number; cor?: string }) {
+  return <div className="h-1.5 w-full overflow-hidden rounded-full bg-realce"><div className={`h-full rounded-full ${cor}`} style={{ width: `${Math.max(0, Math.min(100, valor))}%` }} /></div>;
+}
+
+/** Cor da taxa de acerto: abaixo de 50% laranja, até 75% grafite, acima verde. */
+export const corDoAcerto = (p: number) => (p < 50 ? "bg-acento" : p < 75 ? "bg-tinta-2" : "bg-acerto");

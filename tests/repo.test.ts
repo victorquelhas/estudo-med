@@ -171,9 +171,25 @@ describe("provas-alvo", () => {
 describe("ajustes", () => {
   it("por padrão prioriza as bancas-alvo no tema; dá para desligar", async () => {
     const db = bancoDeTeste();
-    expect((await repo.obterAjustes(db)).priorizarBancasNoTema).toBe(true);
-    await repo.salvarAjustes(db, { priorizarBancasNoTema: false });
-    expect((await repo.obterAjustes(db)).priorizarBancasNoTema).toBe(false);
+    expect((await repo.obterAjustes(db)).usoBancasAlvo).toBe("priorizar");
+    await repo.salvarAjustes(db, { usoBancasAlvo: "ignorar" });
+    expect((await repo.obterAjustes(db)).usoBancasAlvo).toBe("ignorar");
+  });
+
+  it("converte as duas opções antigas de bancas-alvo na opção única", async () => {
+    const casos: [Record<string, boolean>, string][] = [
+      [{ priorizarBancasNoTema: false, soBancasAlvoNosTopicos: true }, "ignorar"],
+      [{ priorizarBancasNoTema: true, soBancasAlvoNosTopicos: true }, "so"],
+      [{ priorizarBancasNoTema: true, soBancasAlvoNosTopicos: false }, "priorizar"],
+    ];
+    for (const [antigo, esperado] of casos) {
+      const db = bancoDeTeste();
+      await db.execute("INSERT INTO config (chave, valor) VALUES ('ajustes', ?)", [JSON.stringify({ ...antigo, nome: "Ana" })]);
+      const a = await repo.obterAjustes(db);
+      expect(a.usoBancasAlvo).toBe(esperado);
+      expect(a.nome).toBe("Ana");
+      expect("priorizarBancasNoTema" in a).toBe(false);
+    }
   });
 });
 

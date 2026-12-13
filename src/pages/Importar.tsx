@@ -9,7 +9,7 @@ import { bancaAnoDoArquivo, lerPaginas } from "../importar/estrategia";
 import { linhasDoPdf } from "../importar/pdf";
 
 type Aba = "pdf" | "colar" | "formulario" | "print";
-type Tema = { especialidade: string; topico: string };
+import type { Tema } from "../navegacao";
 
 /** Tela "Importar questões": PDF, texto colado ou formulário. Tudo entra com origem = usuário. */
 export function Importar({ banco, aoVoltar }: { banco: Db; aoVoltar: () => void }) {
@@ -52,7 +52,7 @@ export function Importar({ banco, aoVoltar }: { banco: Db; aoVoltar: () => void 
 
   return (
     <div className="mx-auto max-w-4xl p-8">
-      <div className="mb-4"><Botao variante="fantasma" onClick={aoVoltar}>← Questões</Botao></div>
+      <div className="mb-4"><Botao variante="fantasma" onClick={aoVoltar}>← Ajustes</Botao></div>
       <h1 className="text-[32px] font-semibold leading-tight tracking-tight">Importar questões</h1>
       <p className="mb-5 text-sm text-apagado">As questões entram no seu banco marcadas como suas. Questões que já existem (mesmo código ou mesmo enunciado) são puladas.</p>
 

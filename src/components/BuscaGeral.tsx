@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useBanco, useBancoQuestoes } from "../contexto";
 import { buscarTudo, type ResultadoBusca } from "../db/busca";
 
-const disparar = (nome: string, detalhe?: unknown) => window.dispatchEvent(new CustomEvent(nome, { detail: detalhe }));
+import { abrirMateria, abrirMaterial, navegar, praticarTemas } from "../navegacao";
 
 interface Item { chave: string; grupo: string; titulo: string; detalhe?: string; acao: () => void }
 
@@ -10,11 +10,11 @@ const GRUPOS = ["Matérias", "Temas", "Questões", "Flashcards", "Biblioteca"];
 
 function itensDe(r: ResultadoBusca): Item[] {
   return [
-    ...r.materias.map((m) => ({ chave: `m${m.id}`, grupo: "Matérias", titulo: m.nome, detalhe: `Semestre ${m.semestre}`, acao: () => disparar("abrir-materia", m.id) })),
-    ...r.temas.map((t) => ({ chave: `t${t.id}`, grupo: "Temas", titulo: t.topico || t.especialidade, detalhe: t.topico ? `${t.especialidade} · praticar questões` : "Especialidade inteira · praticar questões", acao: () => disparar("praticar", [{ especialidade: t.especialidade, topico: t.topico }]) })),
-    ...r.questoes.map((q) => ({ chave: `q${q.id}`, grupo: "Questões", titulo: q.trecho, detalhe: [q.banca ?? "Banca não informada", q.ano, q.tema].filter(Boolean).join(" · "), acao: () => disparar("abrir-questao", q.id) })),
-    ...r.cards.map((c) => ({ chave: `c${c.guid}`, grupo: "Flashcards", titulo: c.frente, detalhe: `${c.baralho.split("::").join(" › ")}${c.verso ? ` · ${c.verso}` : ""}`, acao: () => disparar("abrir-card", { baralho: c.baralhoId, guid: c.guid }) })),
-    ...r.materiais.map((m) => ({ chave: `b${m.id}`, grupo: "Biblioteca", titulo: m.titulo, detalhe: m.tipo === "arquivo" ? "Arquivo" : m.tipo === "resumo" ? "Resumo" : "Link", acao: () => disparar("abrir-material", m.id) })),
+    ...r.materias.map((m) => ({ chave: `m${m.id}`, grupo: "Matérias", titulo: m.nome, detalhe: `Semestre ${m.semestre}`, acao: () => abrirMateria(m.id) })),
+    ...r.temas.map((t) => ({ chave: `t${t.id}`, grupo: "Temas", titulo: t.topico || t.especialidade, detalhe: t.topico ? `${t.especialidade} · praticar questões` : "Especialidade inteira · praticar questões", acao: () => praticarTemas([{ especialidade: t.especialidade, topico: t.topico }]) })),
+    ...r.questoes.map((q) => ({ chave: `q${q.id}`, grupo: "Questões", titulo: q.trecho, detalhe: [q.banca ?? "Banca não informada", q.ano, q.tema].filter(Boolean).join(" · "), acao: () => navegar({ pagina: "questoes", questao: q.id }) })),
+    ...r.cards.map((c) => ({ chave: `c${c.guid}`, grupo: "Flashcards", titulo: c.frente, detalhe: `${c.baralho.split("::").join(" › ")}${c.verso ? ` · ${c.verso}` : ""}`, acao: () => navegar({ pagina: "flashcards", card: { baralho: c.baralhoId, guid: c.guid } }) })),
+    ...r.materiais.map((m) => ({ chave: `b${m.id}`, grupo: "Biblioteca", titulo: m.titulo, detalhe: m.tipo === "arquivo" ? "Arquivo" : m.tipo === "resumo" ? "Resumo" : "Link", acao: () => abrirMaterial(m.id) })),
   ];
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import presets from "../src/db/presets-provas.json";
 import type { PerfilProva } from "../src/simulado/perfil";
-import { cotas, escolherQuestoes, perfilCombinado, montarSimulado, pesoDaBanca, pesoDoTema, pesosPorEspecialidade, type Candidata } from "../src/simulado/planejar";
+import { aplicarUsoDasBancas, cotas, ehBancaAlvo, escolherQuestoes, perfilCombinado, montarSimulado, pesoDaBanca, pesoDoTema, pesosPorEspecialidade, type Candidata } from "../src/simulado/planejar";
 import seed from "../src/db/topicos-seed.json";
 
 const P = (id: string) => (presets.presets as unknown as PerfilProva[]).find((p) => p.id === id)!;
@@ -157,5 +157,24 @@ describe("inéditas (IA) no simulado", () => {
     // Livre (simulado de tema): completa com qualquer inédita do pool.
     expect(misturarIneditas(reais, ia, 1, { livre: true }).trocadas).toBe(3);
     expect(misturarIneditas(reais, ia, 0).questoes).toBe(reais);
+  });
+});
+
+describe("opção única de bancas-alvo", () => {
+  const cands: Candidata[] = [
+    { id: 1, banca: "UNICAMP", especialidade: "Pediatria", caminho: "Pediatria › Imunizações" },
+    { id: 2, banca: "UEPA", especialidade: "Pediatria", caminho: "Pediatria › Imunizações" },
+    { id: 3, banca: "BANCA QUALQUER", especialidade: "Pediatria", caminho: "Pediatria › Imunizações" },
+  ];
+  it("priorizar mantém todas e os perfis; ignorar tira os perfis", () => {
+    expect(aplicarUsoDasBancas("priorizar", [P("unicamp")], cands)).toEqual({ cands, perfis: [P("unicamp")] });
+    expect(aplicarUsoDasBancas("ignorar", [P("unicamp")], cands)).toEqual({ cands, perfis: [] });
+  });
+  it("só elas deixa a banca da prova e as irmãs; sem prova-alvo, não filtra", () => {
+    const so = aplicarUsoDasBancas("so", [P("unicamp")], cands).cands.map((c) => c.banca);
+    expect(so).toContain("UNICAMP");
+    expect(so).not.toContain("BANCA QUALQUER");
+    expect(aplicarUsoDasBancas("so", [], cands).cands).toEqual(cands);
+    expect(ehBancaAlvo([], null)).toBe(true);
   });
 });

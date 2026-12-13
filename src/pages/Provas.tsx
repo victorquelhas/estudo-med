@@ -10,6 +10,34 @@ import { salvarArquivo } from "../db/tauri";
 import { arquivoDePresets, lerArquivoPresets } from "../provas/arquivo";
 import type { PerfilProva } from "../simulado/perfil";
 
+const USOS: [repo.UsoBancasAlvo, string, string][] = [
+  ["priorizar", "Priorizar", "Mais questões destas bancas e das irmãs, sem esconder as outras."],
+  ["so", "Só elas", "Só questões destas bancas e das irmãs, nas listas e nos temas das matérias."],
+  ["ignorar", "Ignorar", "Todas as bancas valem o mesmo fora do simulado."],
+];
+
+/** A opção única de bancas-alvo para as questões fora do simulado (treino rápido e temas). */
+function UsoDasBancas() {
+  const db = useBanco();
+  const [uso, setUso] = useState<repo.UsoBancasAlvo | null>(null);
+  useEffect(() => { void repo.obterAjustes(db).then((a) => setUso(a.usoBancasAlvo)); }, [db]);
+  if (!uso) return null;
+  return (
+    <fieldset className="mt-4 border-t border-linha-suave pt-3">
+      <legend className="lbl mb-2 pt-3">Como usar as bancas-alvo nas questões fora do simulado</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {USOS.map(([id, rotulo, texto]) => (
+          <label key={id} className={`flex cursor-pointer gap-2 rounded-lg border p-3 text-sm ${uso === id ? "border-tinta ring-1 ring-tinta" : "border-linha hover:bg-lateral"}`}>
+            <input type="radio" name="uso-bancas" className="mt-1 accent-tinta" checked={uso === id}
+              onChange={async () => { setUso(id); await repo.salvarAjustes(db, { usoBancasAlvo: id }); }} />
+            <span><span className="block font-medium">{rotulo}</span><span className="text-xs text-apagado">{texto}</span></span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 type Edicao = { base: PerfilProva | null; idExistente?: string } | null;
 
 /** Escolhe um arquivo .json de presets e grava os presets dele. Devolve um resumo para mostrar. */
@@ -87,8 +115,9 @@ export function PaginaProvas() {
         <p className="mt-2 text-xs text-apagado">
           {alvos.length === 0
             ? "Questões de todas as bancas, sem peso. Escolha uma ou mais provas para o app puxar mais questões delas."
-            : "Nas questões por tema e nos simulados, o app puxa primeiro estas bancas, depois as bancas irmãs mais parecidas, e só então as outras."}
+            : "Os simulados seguem estas provas: a distribuição por área, os temas mais cobrados e as bancas irmãs quando falta questão da própria banca."}
         </p>
+        {alvos.length > 0 && <UsoDasBancas />}
       </div>
       <div className="flex gap-6">
         <ul className="w-56 shrink-0 space-y-1">

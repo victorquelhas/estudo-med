@@ -1,8 +1,8 @@
 import type { Db } from "./tipos";
 import type { Card } from "./flashcards";
-import { baralhosDoRamo, criarBaralho } from "./flashcards";
+import { baralhosDoRamo, criarBaralho, filaDeRevisao } from "./flashcards";
 import { listarCandidatas, especialidadeNoApp, refDaQuestao } from "./questoes";
-import { listarMaterias, listarTopicosDaMateria, normalizar, obterSemestreAtual } from "./repo";
+import { listarMaterias, listarTopicosDaMateria, normalizar, obterAjustes, obterSemestreAtual } from "./repo";
 import type { Candidata } from "../simulado/planejar";
 import { guidsOslerOcultos } from "./osler";
 
@@ -189,6 +189,22 @@ export async function cardsDasMaterias(db: Db, materiaIds: number[]): Promise<Ca
   const vistos = new Map<number, Card>();
   for (const id of materiaIds) for (const c of await cardsDaMateria(db, id)) vistos.set(c.id, c);
   return [...vistos.values()];
+}
+
+/**
+ * Quantos cards uma lista de guids tem e quantos estão para revisar hoje (vencidos e novos do dia).
+ * É a conta que o Início, a página da matéria e o menu usam.
+ */
+export async function cardsDeHoje(db: Db, guids: Iterable<string>, agora = new Date()): Promise<{ total: number; hoje: number }> {
+  const lista = [...new Set(guids)];
+  if (!lista.length) return { total: 0, hoje: 0 };
+  const { novosPorDia } = await obterAjustes(db);
+  return { total: lista.length, hoje: (await filaDeRevisao(db, null, agora, novosPorDia, lista)).length };
+}
+
+/** Cards de hoje de uma ou mais matérias. */
+export async function cardsDeHojeDasMaterias(db: Db, materiaIds: number[], agora = new Date()) {
+  return cardsDeHoje(db, (await cardsDasMaterias(db, materiaIds)).map((c) => c.guid), agora);
 }
 
 // ---------- Baralho de cada matéria ----------

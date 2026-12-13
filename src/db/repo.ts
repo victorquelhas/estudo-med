@@ -199,6 +199,55 @@ export async function listarMaterias(db: Db, semestreId: number): Promise<Materi
   );
 }
 
+/** Todas as matérias de todos os semestres, com o nome do semestre (mais recentes primeiro). */
+export async function listarTodasAsMaterias(db: Db): Promise<(Materia & { semestre: string })[]> {
+  return db.select<Materia & { semestre: string }>(
+    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, e.nome AS especialidade_nome, s.nome AS semestre,
+            (SELECT COUNT(*) FROM materia_topicos mt WHERE mt.materia_id = m.id) AS total_topicos
+       FROM materias m JOIN semestres s ON s.id = m.semestre_id LEFT JOIN topicos e ON e.id = m.especialidade_id
+      ORDER BY COALESCE(s.inicio, s.criado_em) DESC, s.id DESC, m.nome COLLATE NOCASE`,
+  );
+}
+
+/** Uma matéria pelo id, de qualquer semestre. */
+export async function obterMateria(db: Db, id: number): Promise<Materia | null> {
+  const [m] = await db.select<Materia>(
+    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, e.nome AS especialidade_nome,
+            (SELECT COUNT(*) FROM materia_topicos mt WHERE mt.materia_id = m.id) AS total_topicos
+       FROM materias m LEFT JOIN topicos e ON e.id = m.especialidade_id
+      WHERE m.id = ?`,
+    [id],
+  );
+  return m ?? null;
+}
+
+/** Matéria do semestre com os temas dela, numa consulta só. */
+export interface MateriaComTemas { materia: Materia; temas: TopicoDaMateria[] }
+
+/**
+ * As matérias de um semestre e os temas de cada uma (na mesma ordem de listarMaterias
+ * e listarTopicosDaMateria). Substitui o laço "uma consulta por matéria".
+ */
+export async function temasDoSemestre(db: Db, semestreId: number | null): Promise<MateriaComTemas[]> {
+  if (!semestreId) return [];
+  const materias = await listarMaterias(db, semestreId);
+  if (!materias.length) return [];
+  const linhas = await db.select<{ materia_id: number; topico_id: number; nome: string; data_aula: string | null; pai_nome: string | null }>(
+    `SELECT mt.materia_id, mt.topico_id, t.nome, mt.data_aula, p.nome AS pai_nome
+       FROM materia_topicos mt JOIN materias m ON m.id = mt.materia_id
+       JOIN topicos t ON t.id = mt.topico_id LEFT JOIN topicos p ON p.id = t.pai_id
+      WHERE m.semestre_id = ?
+      ORDER BY mt.data_aula IS NULL, mt.data_aula, t.nome COLLATE NOCASE`,
+    [semestreId],
+  );
+  const porMateria = new Map<number, TopicoDaMateria[]>(materias.map((m) => [m.id, []]));
+  for (const l of linhas) porMateria.get(l.materia_id)?.push({ topico_id: l.topico_id, nome: l.nome, data_aula: l.data_aula, caminho: l.pai_nome ? `${l.pai_nome} › ${l.nome}` : l.nome });
+  return materias.map((materia) => ({ materia, temas: porMateria.get(materia.id)! }));
+}
+
+/** Caminhos "Especialidade › Tema" dos temas de uma lista (só os temas do banco, não as especialidades). */
+export const caminhosDeTemas = (temas: TopicoDaMateria[]) => temas.map((t) => t.caminho).filter((c) => c.includes(" › "));
+
 export async function criarMateria(db: Db, semestreId: number, nome: string, especialidadeId: number | null): Promise<number> {
   const limpo = exigirNome(nome, "da matéria");
   return idInserido(
@@ -376,8 +425,12 @@ export async function alternarProvaAlvo(db: Db, id: number): Promise<void> {
 // ---------- Ajustes ----------
 
 export interface Ajustes {
-  /** Nas questões por tema/área, puxar primeiro as bancas-alvo e irmãs (padrão) ou só seguir o tema. */
-  priorizarBancasNoTema: boolean;
+  /**
+   * Como as bancas-alvo entram nas questões fora do simulado: puxar primeiro as provas-alvo e as
+   * bancas irmãs (padrão), mostrar só elas, ou ignorar (todas valem o mesmo). Os simulados sempre
+   * seguem as provas-alvo.
+   */
+  usoBancasAlvo: UsoBancasAlvo;
   /** Criar flashcard sozinho a cada questão errada (fora de simulado). Padrão: não. */
   cardsDosErros: boolean;
   /** Cards novos por dia. */
@@ -388,8 +441,6 @@ export interface Ajustes {
   metaQuestoes: number;
   /** Último modo escolhido na entrada: estudo do semestre ou treino de flashcards e questões. */
   modo: Modo | null;
-  /** Em Tópicos (modo semestre), mostrar só as questões das bancas-alvo e irmãs. */
-  soBancasAlvoNosTopicos: boolean;
   /** Link do banco de questões na internet (Drive, GitHub ou link direto) e do arquivo com a versão. */
   bancoLinkArquivo: string;
   bancoLinkVersao: string;
@@ -399,11 +450,18 @@ export interface Ajustes {
   calendarioIcs: string;
 }
 export type Modo = "semestre" | "treino";
-const AJUSTES_PADRAO: Ajustes = { priorizarBancasNoTema: true, cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, soBancasAlvoNosTopicos: false, bancoLinkArquivo: "", bancoLinkVersao: "", bancoVersao: null, calendarioIcs: "" };
+export type UsoBancasAlvo = "priorizar" | "so" | "ignorar";
+const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: "", bancoLinkVersao: "", bancoVersao: null, calendarioIcs: "" };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");
-  return { ...AJUSTES_PADRAO, ...(c ? (JSON.parse(c.valor) as Partial<Ajustes>) : {}) };
+  const salvo = (c ? JSON.parse(c.valor) : {}) as Partial<Ajustes> & { priorizarBancasNoTema?: boolean; soBancasAlvoNosTopicos?: boolean };
+  // Versões antigas guardavam duas opções separadas: viram a opção única.
+  if (!salvo.usoBancasAlvo && (salvo.priorizarBancasNoTema !== undefined || salvo.soBancasAlvoNosTopicos !== undefined)) {
+    salvo.usoBancasAlvo = salvo.priorizarBancasNoTema === false ? "ignorar" : salvo.soBancasAlvoNosTopicos ? "so" : "priorizar";
+  }
+  delete salvo.priorizarBancasNoTema; delete salvo.soBancasAlvoNosTopicos;
+  return { ...AJUSTES_PADRAO, ...salvo };
 }
 
 export async function salvarAjustes(db: Db, mudancas: Partial<Ajustes>): Promise<Ajustes> {

@@ -7,6 +7,25 @@ import * as mt from "../db/materias";
 import { Botao, Campo, Erro } from "./ui";
 import { BuscaTema } from "../pages/Importar";
 import { Figuras, useFiguras } from "../questoes/Figuras";
+import * as repo from "../db/repo";
+import { ehBancaAlvo } from "../simulado/planejar";
+
+/**
+ * Filtro de bancas para a lista de questões de um tema: só existe quando a opção de bancas-alvo
+ * (página Provas-alvo) é "Só elas" e há prova-alvo escolhida.
+ */
+export function useFiltroBancasAlvo(): ((banca: string | null) => boolean) | null {
+  const db = useBanco();
+  const [filtro, setFiltro] = useState<{ fn: (banca: string | null) => boolean } | null>(null);
+  useEffect(() => {
+    void (async () => {
+      const [a, provas] = await Promise.all([repo.obterAjustes(db), repo.obterProvasAlvo(db)]);
+      const perfis = provas.map((p) => p.perfil);
+      setFiltro(a.usoBancasAlvo === "so" && perfis.length ? { fn: (b) => ehBancaAlvo(perfis, b) } : null);
+    })();
+  }, [db]);
+  return filtro?.fn ?? null;
+}
 
 /**
  * Lista as questões de um tema (fim da árvore). A caixa de cada uma diz se ela aparece quando
