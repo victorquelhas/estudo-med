@@ -3,7 +3,7 @@ import * as repo from "../db/repo";
 import type { Ajustes } from "../db/repo";
 import { useBanco, useBancoQuestoes } from "../contexto";
 import { Importar } from "./Importar";
-import { SecaoBanco } from "../components/AtualizarBanco";
+import { SecaoApendices, SecaoBanco } from "../components/AtualizarBanco";
 import { salvarTema, temaSalvo, type Tema } from "../tema";
 import { SecaoAtualizacaoApp } from "../components/AtualizarApp";
 import { Botao } from "../components/ui";
@@ -54,6 +54,7 @@ export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
         </label>
       </section>
       <SecaoBanco aoImportar={banco ? () => setImportando(true) : undefined} />
+      <SecaoApendices />
       <SecaoAtualizacaoApp />
       <Tutoriais />
     </div>

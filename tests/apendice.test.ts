@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import initSqlJs from "sql.js";
-import { aplicarApendice, apendicesDoBanco, apendicesGuardados, guardarApendice, lerApendice, reaplicarApendices, removerApendice } from "../src/questoes/apendice";
+import { aplicarApendice, apendicesDoBanco, apendicesGuardados, apendicesInstalados, desinstalarApendice, guardarApendice, lerApendice, reaplicarApendices, removerApendice } from "../src/questoes/apendice";
 import * as bq from "../src/db/questoes";
 import { bancoQuestoes } from "./banco-questoes-teste";
 import { bancoDeTeste } from "./banco-teste";
@@ -69,5 +69,33 @@ describe("apêndice do banco de questões", () => {
     expect(await apendicesDoBanco(banco)).toEqual([]);
     expect(await apendicesGuardados(db)).toEqual([]);
     expect(await reaplicarApendices(db, banco)).toBe(0);
+  });
+});
+
+describe("apêndices instalados (lista dos Ajustes)", () => {
+  it("lista os do banco e os guardados que o banco ainda não tem, e remove", async () => {
+    const db = bancoDeTeste();
+    const banco = bancoQuestoes();
+    expect(await apendicesInstalados(db, banco)).toEqual([]);
+    const a = lerApendice(arquivo());
+    await aplicarApendice(banco, a);
+    await guardarApendice(db, a);
+    const lista = await apendicesInstalados(db, banco);
+    expect(lista).toHaveLength(1);
+    expect(lista[0]).toMatchObject({ nome: "Inéditas (IA)", versao: "2026-12-09", questoes: 2, noBanco: true });
+    expect(lista[0].aplicadoEm).toBeTruthy();
+    // Banco trocado (sem o apêndice ainda): continua na lista, marcado como fora do banco.
+    expect(await apendicesInstalados(db, bancoQuestoes())).toMatchObject([{ nome: "Inéditas (IA)", noBanco: false, aplicadoEm: null }]);
+    // Sem banco instalado: também aparece, e dá para remover.
+    expect(await apendicesInstalados(db, null)).toHaveLength(1);
+    expect(await desinstalarApendice(db, banco, a.nome)).toBe(1);
+    expect(await apendicesInstalados(db, banco)).toEqual([]);
+  });
+
+  it("remove um apêndice guardado mesmo sem banco instalado", async () => {
+    const db = bancoDeTeste();
+    await guardarApendice(db, lerApendice(arquivo()));
+    expect(await desinstalarApendice(db, null, "Inéditas (IA)")).toBe(0);
+    expect(await apendicesInstalados(db, null)).toEqual([]);
   });
 });

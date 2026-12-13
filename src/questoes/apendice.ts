@@ -190,6 +190,38 @@ export async function reaplicarApendices(db: Db, banco: Db): Promise<number> {
   return n;
 }
 
+export interface ApendiceInstalado {
+  nome: string; versao: string; descricao: string | null; questoes: number;
+  /** Quando foi somado a este banco (texto do SQLite, UTC); null se ainda não está no banco. */
+  aplicadoEm: string | null;
+  /** false: guardado no app, mas ainda não somado ao banco instalado (ex.: banco ausente ou recém-trocado). */
+  noBanco: boolean;
+}
+
+/**
+ * Todos os apêndices instalados: os que estão somados ao banco e os guardados no app que o banco
+ * ainda não tem. Um por nome (a versão mais recente somada ao banco vale).
+ */
+export async function apendicesInstalados(db: Db, banco: Db | null): Promise<ApendiceInstalado[]> {
+  const noBanco = banco
+    ? await banco.select<{ nome: string; versao: string; descricao: string | null; questoes: number; aplicado_em: string | null }>(
+      "SELECT nome, versao, descricao, questoes, aplicado_em FROM apendices ORDER BY aplicado_em").catch(() => [])
+    : [];
+  const porNome = new Map<string, ApendiceInstalado>();
+  for (const x of noBanco) porNome.set(x.nome, { nome: x.nome, versao: x.versao, descricao: x.descricao, questoes: x.questoes, aplicadoEm: x.aplicado_em, noBanco: true });
+  for (const g of await apendicesGuardados(db).catch(() => [] as Apendice[])) {
+    if (!porNome.has(g.nome)) porNome.set(g.nome, { nome: g.nome, versao: g.versao, descricao: g.descricao, questoes: g.questoes.length, aplicadoEm: null, noBanco: false });
+  }
+  return [...porNome.values()];
+}
+
+/** Remove o apêndice do banco (se houver banco) e do app. Devolve quantas questões saíram do banco. */
+export async function desinstalarApendice(db: Db, banco: Db | null, nome: string): Promise<number> {
+  if (banco) return removerApendice(db, banco, nome);
+  await removerApendiceGuardado(db, nome);
+  return 0;
+}
+
 /**
  * Tira do banco as questões que o apêndice acrescentou (todas as versões com esse nome) e o esquece,
  * para não voltar na próxima atualização. Questões que já estavam no banco antes ficam. O histórico
