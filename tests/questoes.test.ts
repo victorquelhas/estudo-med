@@ -49,3 +49,19 @@ describe("ver e corrigir questões de um tema", () => {
     expect((await q.questoesDoTema(banco, "Cardiologia", "Síncope")).map((x) => x.id).sort()).toEqual([1, 2]);
   });
 });
+
+describe("temas com nome truncado no banco", () => {
+  it("o app enxerga o nome corrigido e grava no nome do banco", async () => {
+    const banco = bancoQuestoes();
+    await banco.execute("INSERT INTO materias (nome) VALUES ('Dermatologia')");
+    await banco.execute("INSERT INTO topicos (materia_id, nome) SELECT id, 'Leishmaniose teg' FROM materias WHERE nome = 'Dermatologia'");
+    await q.colocarNoTema(banco, 4, "Dermatologia", "Leishmaniose tegumentar");
+    const [lig] = await banco.select<{ nome: string }>("SELECT t.nome FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id WHERE qt.questao_id = 4 AND t.nome LIKE 'Leish%'");
+    expect(lig.nome).toBe("Leishmaniose teg");
+    expect((await q.questoesDoTema(banco, "Dermatologia", "Leishmaniose tegumentar")).map((x) => x.id)).toEqual([4]);
+    expect((await q.temasDoBanco(banco)).map((t) => t.caminho)).toContain("Dermatologia › Leishmaniose tegumentar");
+    const cs = await q.listarCandidatas(banco, { topicos: [{ especialidade: "Dermatologia", topico: "Leishmaniose tegumentar" }] });
+    expect(cs.map((c) => c.id)).toEqual([4]);
+    expect(cs[0].caminho).toBe("Dermatologia › Leishmaniose tegumentar");
+  });
+});

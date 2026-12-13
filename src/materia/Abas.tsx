@@ -13,6 +13,8 @@ import { MarcadorFrequencia, useFrequencia } from "../questoes/Frequencia";
 import { LinhaMaterial, adicionarArquivos, escolherArquivos } from "../pages/Biblioteca";
 import { abrirMaterial, praticarTemas, temaDoCaminho } from "../navegacao";
 import { avisarSemestreMudou } from "../util";
+import { sugestoesDaMateria } from "../curriculo/preset";
+import { agruparPorArea } from "../curriculo/areas";
 
 /**
  * Aba Temas da matéria: adicionar temas (busca ou árvore do banco), data da aula de cada um e,
@@ -29,7 +31,12 @@ export function AbaTemas({ materia, aoMudar }: { materia: Materia; aoMudar: () =
   const [dataNova, setDataNova] = useState("");
   const [aberto, setAberto] = useState<number | null>(null);
 
-  const carregar = useCallback(async () => setTopicos(await repo.listarTopicosDaMateria(db, materia.id)), [db, materia.id]);
+  // Temas de apoio da ementa (currículo) que ainda não foram ligados: ficam como sugestão.
+  const [sugeridos, setSugeridos] = useState<{ topicoId: number; caminho: string }[]>([]);
+  const carregar = useCallback(async () => {
+    setTopicos(await repo.listarTopicosDaMateria(db, materia.id));
+    setSugeridos(await sugestoesDaMateria(db, materia.id));
+  }, [db, materia.id]);
   useEffect(() => { void carregar(); }, [carregar]);
   const mudou = async () => { await carregar(); avisarSemestreMudou(); aoMudar(); };
   if (!topicos) return <p className="text-sm text-apagado">Carregando…</p>;
@@ -49,6 +56,25 @@ export function AbaTemas({ materia, aoMudar }: { materia: Materia; aoMudar: () =
         <Botao variante={escolhendo ? "primario" : "secundario"} onClick={() => setEscolhendo(!escolhendo)}>{escolhendo ? "Pronto" : "Escolher na árvore"}</Botao>
       </div>
       {escolhendo && <ArvoreTemas materiaId={materia.id} especialidadeId={materia.especialidade_id} ligados={ligados} banco={banco} aoMudar={mudou} />}
+      {sugeridos.length > 0 && (
+        <div className="rounded-xl border border-dashed border-linha bg-superficie p-3">
+          <div className="mb-2 flex items-center gap-2">
+            <p className="lbl mr-auto" title="Temas de apoio da ementa da disciplina: entram no estudo só se você ligar">
+              Sugeridos pel{materia.curriculo?.startsWith("ufmg") ? "a UFMG" : "o currículo"} · {sugeridos.length}
+            </p>
+            <Botao variante="fantasma" onClick={() => rodar(async () => { for (const s of sugeridos) await repo.ligarTopico(db, materia.id, s.topicoId, dataNova); await mudou(); })}>Ligar todos</Botao>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {sugeridos.map((s) => (
+              <button key={s.topicoId} title="Ligar este tema à matéria"
+                className="rounded-full border border-borda-campo px-2.5 py-1 text-xs text-tinta-2 hover:bg-realce"
+                onClick={() => rodar(async () => { await repo.ligarTopico(db, materia.id, s.topicoId, dataNova); await mudou(); })}>
+                + {s.caminho}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <Erro mensagem={erro} />
       {topicos.length === 0 ? (
         <p className="rounded-xl border border-linha bg-superficie p-5 text-sm text-apagado">Nenhum tema ainda. Busque acima, escolha na árvore do banco ou importe o plano de estudos no seletor de semestre.</p>
@@ -105,7 +131,11 @@ function ArvoreTemas({ materiaId, especialidadeId, ligados, banco, aoMudar }: { 
   };
   return (
     <ul className="max-h-96 overflow-auto rounded-lg border border-linha-suave p-1 text-sm">
-      {arvore.map((e) => {
+      {agruparPorArea(arvore, (e) => e.nome).map((g) => (
+        <li key={g.area} className="list-none">
+          <p className="lbl px-2 pb-0.5 pt-2">{g.area}</p>
+          <ul>
+      {g.itens.map((e) => {
         const marcados = e.filhos.filter((t) => ligados.has(t.id)).length;
         const aberta = abertas.has(e.id);
         return (
@@ -132,6 +162,9 @@ function ArvoreTemas({ materiaId, especialidadeId, ligados, banco, aoMudar }: { 
           </li>
         );
       })}
+          </ul>
+        </li>
+      ))}
     </ul>
   );
 }

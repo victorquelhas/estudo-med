@@ -10,6 +10,14 @@ import { registrarResultadoNaRevisao } from "./revisao-questoes";
 const NOME_NO_APP: Record<string, string> = { Obstetricia: "Obstetrícia", Otorrinologia: "Otorrinolaringologia" };
 export const especialidadeNoApp = (nome: string) => NOME_NO_APP[nome] ?? nome;
 
+/** Temas cujo nome no banco está truncado e foi corrigido na árvore do app (banco → app). */
+const TEMA_NO_APP: Record<string, string> = { "Derma. infecciosas": "Dermatoses infecciosas", "Leishmaniose teg": "Leishmaniose tegumentar" };
+const TEMA_NO_BANCO: Record<string, string> = Object.fromEntries(Object.entries(TEMA_NO_APP).map(([b, a]) => [a, b]));
+export const temaNoApp = (nome: string) => TEMA_NO_APP[nome] ?? nome;
+export const temaNoBanco = (nome: string) => TEMA_NO_BANCO[nome] ?? nome;
+/** "Especialidade › Tema" como o app escreve, a partir dos nomes do banco. */
+export const caminhoNoApp = (materia: string, topico: string) => `${especialidadeNoApp(materia)} › ${temaNoApp(topico)}`;
+
 /** Grandes áreas do banco que correspondem a uma só especialidade (para questões sem tópico). */
 const AREA_PARA_ESPECIALIDADE: Record<string, string> = {
   Cirurgia: "Cirurgia", Ginecologia: "Ginecologia", Obstetrícia: "Obstetrícia", Pediatria: "Pediatria", "Medicina Preventiva": "Medicina Preventiva",
@@ -84,6 +92,7 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
   );
   const esp = filtro.especialidades?.length ? new Set(filtro.especialidades) : null;
   const tops = filtro.topicos?.length ? new Set(filtro.topicos.filter((t) => t.topico).map((t) => `${t.especialidade}|${normalizar(t.topico)}`)) : null;
+  const topicoApp = (t: string | null) => (t ? temaNoApp(t) : t);
   const inteiras = new Set((filtro.topicos ?? []).filter((t) => !t.topico).map((t) => t.especialidade));
   const porId = new Map<number, Candidata & { ref: string; passa: boolean }>();
   for (const l of linhas) {
@@ -91,13 +100,13 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
     if ((l.origem === ORIGEM_IA) !== (filtro.ineditas === "so")) continue;
     const e = l.materia ? especialidadeNoApp(l.materia)
       : (l.area && (AREA_PARA_ESPECIALIDADE[l.area] ?? (ESPECIALIDADES_APP.has(l.area) ? l.area : ""))) || "";
-    const porTema = !filtro.topicos?.length || inteiras.has(e) || (!!l.topico && !!tops?.has(`${e}|${normalizar(l.topico)}`));
+    const porTema = !filtro.topicos?.length || inteiras.has(e) || (!!l.topico && !!tops?.has(`${e}|${normalizar(topicoApp(l.topico)!)}`));
     const passa = (!esp || esp.has(e)) && porTema;
     const atual = porId.get(l.id);
-    if (atual) { if (passa && !atual.passa) Object.assign(atual, { especialidade: e, caminho: `${e} › ${l.topico}`, passa }); continue; }
+    if (atual) { if (passa && !atual.passa) Object.assign(atual, { especialidade: e, caminho: `${e} › ${topicoApp(l.topico)}`, passa }); continue; }
     porId.set(l.id, {
       id: l.id, ref: refDaQuestao(l), banca: l.banca ?? "", ano: l.ano, especialidade: e, area: l.area,
-      caminho: l.topico ? `${e} › ${l.topico}` : e, passa,
+      caminho: l.topico ? `${e} › ${topicoApp(l.topico)}` : e, passa,
     });
   }
   return [...porId.values()].filter((c) => c.passa).map(({ passa: _, ...c }) => c);
@@ -134,7 +143,7 @@ export async function obterQuestao(banco: Db, id: number): Promise<Questao | nul
   const comentarios = await lerComentarios(banco, id);
   const [prov] = !q.banca && q.origem !== ORIGEM_IA && (await bancoTemInferida(banco))
     ? await banco.select<{ banca: string; ano: number }>("SELECT banca, ano FROM questao_banca_inferida WHERE questao_id = ?", [id]) : [];
-  return { ...resto, comentarios, temaSugerido: tops.length > 0 && tops.every((t) => t.confianca === "automatica"), bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => `${especialidadeNoApp(t.materia)} › ${t.topico}`) };
+  return { ...resto, comentarios, temaSugerido: tops.length > 0 && tops.every((t) => t.confianca === "automatica"), bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => caminhoNoApp(t.materia, t.topico)) };
 }
 
 /** Quantas questões o banco tem por especialidade (para os filtros). */
@@ -198,8 +207,9 @@ export async function idDoTopicoNoBanco(banco: Db, especialidade: string, topico
   const materia = NOME_NO_BANCO[especialidade] ?? especialidade;
   await banco.execute("INSERT INTO materias (nome) VALUES (?) ON CONFLICT (nome) DO NOTHING", [materia]);
   const [m] = await banco.select<{ id: number }>("SELECT id FROM materias WHERE nome = ?", [materia]);
-  await banco.execute("INSERT INTO topicos (materia_id, nome) VALUES (?, ?) ON CONFLICT (materia_id, nome) DO NOTHING", [m.id, topico]);
-  const [t] = await banco.select<{ id: number }>("SELECT id FROM topicos WHERE materia_id = ? AND nome = ?", [m.id, topico]);
+  const nome = temaNoBanco(topico);
+  await banco.execute("INSERT INTO topicos (materia_id, nome) VALUES (?, ?) ON CONFLICT (materia_id, nome) DO NOTHING", [m.id, nome]);
+  const [t] = await banco.select<{ id: number }>("SELECT id FROM topicos WHERE materia_id = ? AND nome = ?", [m.id, nome]);
   return t.id;
 }
 
@@ -262,7 +272,7 @@ export async function questoesDoTema(banco: Db, especialidade: string, topico: s
        FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id JOIN questoes q ON q.id = qt.questao_id
       WHERE m.nome = ? ORDER BY q.ano DESC, q.id`, [materia]);
   const alvo = normalizar(topico);
-  return linhas.filter((l) => normalizar(l.topico) === alvo).map(({ codigo_ext, topico: _t, tags, ...r }) => ({ ...r, tags: tags ? tags.split("|") : [], ref: refDaQuestao({ id: r.id, codigo_ext }) }));
+  return linhas.filter((l) => normalizar(temaNoApp(l.topico)) === alvo).map(({ codigo_ext, topico: _t, tags, ...r }) => ({ ...r, tags: tags ? tags.split("|") : [], ref: refDaQuestao({ id: r.id, codigo_ext }) }));
 }
 
 /** Corrige uma questão (enunciado, alternativas, gabarito, banca, ano). Fica marcada como revisada. */
@@ -292,7 +302,7 @@ export async function colocarNoTema(banco: Db, questaoId: number, especialidade:
 /** Todos os temas do banco, como "Especialidade › Tópico" (para os marcadores de frequência). */
 export async function temasDoBanco(banco: Db): Promise<{ especialidade: string; caminho: string }[]> {
   const linhas = await banco.select<{ materia: string; topico: string }>("SELECT m.nome AS materia, t.nome AS topico FROM topicos t JOIN materias m ON m.id = t.materia_id");
-  return linhas.map((l) => { const e = especialidadeNoApp(l.materia); return { especialidade: e, caminho: `${e} › ${l.topico}` }; });
+  return linhas.map((l) => ({ especialidade: especialidadeNoApp(l.materia), caminho: caminhoNoApp(l.materia, l.topico) }));
 }
 
 // ---------- Inéditas (IA) ----------

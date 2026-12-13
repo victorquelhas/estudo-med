@@ -1,7 +1,7 @@
 import type { Db } from "./tipos";
 import type { Card } from "./flashcards";
 import { criarCardDoErro } from "./flashcards";
-import { especialidadeNoApp, obterQuestao } from "./questoes";
+import { caminhoNoApp, obterQuestao } from "./questoes";
 import { dataLocal, normalizar } from "./repo";
 import { topicoPorCaminho, type Cand } from "./materias";
 
@@ -32,7 +32,7 @@ export async function temasDasRefs(banco: Db, refs: string[]): Promise<Map<strin
     );
     const pedidas = new Set(lote);
     for (const l of linhas) {
-      const caminho = `${especialidadeNoApp(l.materia)} › ${l.topico}`.normalize("NFC");
+      const caminho = caminhoNoApp(l.materia, l.topico).normalize("NFC");
       for (const ref of [l.codigo_ext, `id:${l.id}`]) {
         if (!ref || !pedidas.has(ref)) continue;
         const lista = r.get(ref) ?? [];

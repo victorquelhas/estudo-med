@@ -2,7 +2,7 @@ import { createEmptyCard } from "ts-fsrs";
 import type { Db } from "./tipos";
 import { numerosDasLacunas } from "../flashcards/lacuna";
 import { criarBaralho } from "./flashcards";
-import { especialidadeNoApp } from "./questoes";
+import { caminhoNoApp, especialidadeNoApp, temaNoApp } from "./questoes";
 import { listarMaterias, listarTopicosDaMateria, normalizar } from "./repo";
 
 /**
@@ -134,7 +134,7 @@ export async function copiarOsler(
        FROM osler_notas o LEFT JOIN topicos t ON t.id = o.topico_id LEFT JOIN materias m ON m.id = t.materia_id`,
   );
   const alvo = opcoes.caminhos && new Set(opcoes.caminhos.map((c) => normalizar(c)));
-  const caminhoDe = (n: NotaOsler) => (n.materia && n.topico ? `${especialidadeNoApp(n.materia)} › ${n.topico}` : null);
+  const caminhoDe = (n: NotaOsler) => (n.materia && n.topico ? caminhoNoApp(n.materia, n.topico) : null);
   const ja = new Set((await db.select<{ guid: string }>("SELECT DISTINCT guid FROM cards")).map((x) => x.guid));
   // Nota com imagem só entra quando as imagens dela estão no banco (o Osler pode vir sem mídia):
   // um card com "[imagem não encontrada]" atrapalha mais do que ajuda.
@@ -168,7 +168,7 @@ export async function copiarOsler(
       const lacunas = n.lacuna ? numerosDasLacunas(n.frente) : [];
       if (n.lacuna && !lacunas.length) continue;
       const verso = n.verso || (n.lacuna ? "" : "—");
-      const topicoId = n.materia && n.topico ? topicos.get(`${normalizar(especialidadeNoApp(n.materia))}|${normalizar(n.topico)}`) ?? null : null;
+      const topicoId = n.materia && n.topico ? topicos.get(`${normalizar(especialidadeNoApp(n.materia))}|${normalizar(temaNoApp(n.topico))}`) ?? null : null;
       const b = await baralhoDe(n);
       const tags = `${TAG_OSLER} ${n.tags}`.trim();
       for (const ord of n.lacuna ? lacunas.map((x) => x - 1) : [0]) {

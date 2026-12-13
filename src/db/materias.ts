@@ -1,7 +1,7 @@
 import type { Db } from "./tipos";
 import type { Card } from "./flashcards";
 import { baralhosDoRamo, criarBaralho, filaDeRevisao } from "./flashcards";
-import { listarCandidatas, especialidadeNoApp, refDaQuestao } from "./questoes";
+import { listarCandidatas, caminhoNoApp, refDaQuestao } from "./questoes";
 import { listarMaterias, listarTopicosDaMateria, normalizar, obterAjustes, obterSemestreAtual } from "./repo";
 import type { Candidata } from "../simulado/planejar";
 import { guidsOslerOcultos } from "./osler";
@@ -128,7 +128,7 @@ export async function questoesPorTema(banco: Db): Promise<Map<string, number>> {
   const linhas = await banco.select<{ materia: string; topico: string; n: number }>(
     "SELECT m.nome AS materia, t.nome AS topico, COUNT(*) AS n FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id GROUP BY t.id",
   );
-  return new Map(linhas.map((l) => [`${especialidadeNoApp(l.materia)} › ${l.topico}`.normalize("NFC"), l.n]));
+  return new Map(linhas.map((l) => [caminhoNoApp(l.materia, l.topico).normalize("NFC"), l.n]));
 }
 
 /** Quantos cards há em cada tópico (id do tópico no app). */

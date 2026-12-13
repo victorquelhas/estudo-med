@@ -76,6 +76,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "questoes erradas que voltam em intervalos espacados",
         sql: include_str!("../migrations/0011_revisao_questoes.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 12,
+        description: "curriculo: codigo da disciplina nas materias e presets de periodo",
+        sql: include_str!("../migrations/0012_curriculo.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 

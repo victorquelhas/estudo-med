@@ -57,6 +57,7 @@ const FONTES: { id: Fonte; rotulo: string }[] = [
 ];
 const chipCls = (ativo: boolean) => `h-8 rounded-full px-3.5 text-sm ${ativo ? "bg-tinta text-superficie" : "border border-borda-campo text-tinta-2 hover:bg-realce"}`;
 const SEMESTRE_TODO = "semestre";
+const PREFIXO_DISCIPLINA = "disciplina:";
 
 /**
  * Montar uma lista de questões em dois caminhos: Treino rápido (de uma matéria, tema, área ou tudo)
@@ -69,7 +70,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
   const { modo: modoApp, semestreId, semestreNome } = useModo();
   const { erro, setErro, rodar } = useAcao();
   // Matérias do semestre atual (modo semestre): opções da fonte "Matéria" e áreas sugeridas.
-  const [materiasSem, setMateriasSem] = useState<{ id: number; nome: string }[]>([]);
+  const [materiasSem, setMateriasSem] = useState<{ id: number; nome: string; grupo?: string | null }[]>([]);
   const [areasDoSemestre, setAreasDoSemestre] = useState<string[]>([]);
   const [verOutras, setVerOutras] = useState(false);
   const [simulado, setSimulado] = useState(false);
@@ -118,7 +119,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
   useEffect(() => {
     if (modoApp !== "semestre" || !semestreId) { setMateriasSem([]); setAreasDoSemestre([]); return; }
     void repo.temasDoSemestre(db, semestreId).then((lista) => {
-      setMateriasSem(lista.map(({ materia: m }) => ({ id: m.id, nome: m.nome })));
+      setMateriasSem(lista.map(({ materia: m }) => ({ id: m.id, nome: m.nome, grupo: m.grupo })));
       const nomes = new Set<string>();
       for (const { materia: m, temas } of lista) {
         if (m.especialidade_nome) nomes.add(m.especialidade_nome);
@@ -205,9 +206,15 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
   // A matéria vinda de outro semestre (página da matéria) também aparece na lista.
   const opcoesMateria = materia && !materia.materiaIds && !materiasSem.some((m) => m.id === materia.materiaId) ? [{ id: materia.materiaId, nome: materia.nome }, ...materiasSem] : materiasSem;
   const fontes = FONTES.filter((f) => f.id !== "materia" || opcoesMateria.length > 0);
-  const valorMateria = materia?.materiaIds ? SEMESTRE_TODO : String(materia?.materiaId ?? "");
+  // Disciplinas do currículo divididas por rodízio: uma opção que junta todos os rodízios.
+  const disciplinas = [...new Set(materiasSem.filter((m) => m.grupo).map((m) => m.grupo!))].filter((g) => materiasSem.filter((m) => m.grupo === g).length > 1);
+  const valorMateria = materia?.materiaIds ? (disciplinas.includes(materia.nome) ? PREFIXO_DISCIPLINA + materia.nome : SEMESTRE_TODO) : String(materia?.materiaId ?? "");
   const escolherMateria = (v: string) => {
-    if (v === SEMESTRE_TODO) setMateria({ materiaId: materiasSem[0]?.id ?? 0, nome: semestreNome ?? "Semestre", materiaIds: materiasSem.map((m) => m.id) });
+    if (v.startsWith(PREFIXO_DISCIPLINA)) {
+      const g = v.slice(PREFIXO_DISCIPLINA.length);
+      const ids = materiasSem.filter((m) => m.grupo === g).map((m) => m.id);
+      setMateria({ materiaId: ids[0] ?? 0, nome: g, materiaIds: ids });
+    } else if (v === SEMESTRE_TODO) setMateria({ materiaId: materiasSem[0]?.id ?? 0, nome: semestreNome ?? "Semestre", materiaIds: materiasSem.map((m) => m.id) });
     else { const m = opcoesMateria.find((x) => String(x.id) === v); if (m) setMateria({ materiaId: m.id, nome: m.nome }); }
   };
   const textoBancas = simulado ? (alvos.length ? <>Simulados seguem <span className="font-medium text-tinta">{alvos.map((a) => a.nome).join(", ")}</span>.</> : "Sem prova-alvo: distribuição nacional.")
@@ -249,6 +256,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
           <div className="flex items-center gap-3">
             <Selecao className="min-w-64" value={valorMateria} onChange={(e) => escolherMateria(e.target.value)} aria-label="Matéria">
               {materiasSem.length > 1 && <option value={SEMESTRE_TODO}>Todas as matérias de {semestreNome ?? "seu semestre"}</option>}
+              {disciplinas.map((g) => <option key={g} value={PREFIXO_DISCIPLINA + g}>{g} (todos os rodízios)</option>)}
               {opcoesMateria.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
             </Selecao>
             <span className="num text-sm text-apagado">{naMateria ?? "…"} questões</span>
