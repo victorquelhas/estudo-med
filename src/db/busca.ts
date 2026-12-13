@@ -1,7 +1,7 @@
 import type { Db } from "./tipos";
 import { buscarTopicos, normalizar } from "./repo";
 import { listarMateriais } from "./biblioteca";
-import { especialidadeNoApp } from "./questoes";
+import { especialidadeNoApp, temaNoApp } from "./questoes";
 import { textoPuro } from "../flashcards/html";
 
 export interface ResultadoBusca {
@@ -98,7 +98,7 @@ export async function buscarQuestoes(banco: Db, termo: string, limite = 6) {
     .map((l) => ({ ...l, materia: temas.get(l.id)?.materia ?? null, topico: temas.get(l.id)?.topico ?? null }))
     .map((l) => ({
       id: l.id, banca: l.banca, ano: l.ano,
-      tema: l.materia ? `${especialidadeNoApp(l.materia)}${l.topico ? ` › ${l.topico}` : ""}` : null,
+      tema: l.materia ? `${especialidadeNoApp(l.materia)}${l.topico ? ` › ${temaNoApp(l.topico)}` : ""}` : null,
       trecho: trechoEmVolta(l.enunciado, palavras),
     }));
 }

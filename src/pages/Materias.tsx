@@ -7,6 +7,7 @@ import { Barra, Botao, BotaoApagar, Campo, Erro, Selecao, dataBr } from "../comp
 import { ImportarPlano } from "../components/ImportarPlano";
 import { PresetPeriodo, SalvarComoPreset } from "../components/PresetPeriodo";
 import { abrirMateria } from "../navegacao";
+import { agruparPorArea } from "../curriculo/areas";
 import { avisarSemestreMudou, pct, plural } from "../util";
 
 /**
@@ -91,7 +92,9 @@ function MateriasDoSemestre({ semestre, semestres, atualId, escolher, aoMudar }:
       <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-linha bg-superficie p-3">
         <Selecao value={nova.especialidade} onChange={(e) => escolherEspecialidade(e.target.value)}>
           <option value="">Especialidade (opcional)</option>
-          {especialidades.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
+          {agruparPorArea(especialidades, (e) => e.nome).map((g) => (
+            <optgroup key={g.area} label={g.area}>{g.itens.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}</optgroup>
+          ))}
         </Selecao>
         <Campo className="min-w-60 flex-1" placeholder="Nome da matéria (ex.: Clínica Médica I)" value={nova.nome} onChange={(e) => setNova({ ...nova, nome: e.target.value })} onKeyDown={(e) => e.key === "Enter" && criarMateria()} />
         <Botao onClick={criarMateria} disabled={!nova.nome.trim()}>Adicionar matéria</Botao>

@@ -14,6 +14,7 @@ import { LinhaMaterial, adicionarArquivos, escolherArquivos } from "../pages/Bib
 import { abrirMaterial, praticarTemas, temaDoCaminho } from "../navegacao";
 import { avisarSemestreMudou } from "../util";
 import { sugestoesDaMateria } from "../curriculo/preset";
+import { agruparPorArea } from "../curriculo/areas";
 
 /**
  * Aba Temas da matéria: adicionar temas (busca ou árvore do banco), data da aula de cada um e,
@@ -130,7 +131,11 @@ function ArvoreTemas({ materiaId, especialidadeId, ligados, banco, aoMudar }: { 
   };
   return (
     <ul className="max-h-96 overflow-auto rounded-lg border border-linha-suave p-1 text-sm">
-      {arvore.map((e) => {
+      {agruparPorArea(arvore, (e) => e.nome).map((g) => (
+        <li key={g.area} className="list-none">
+          <p className="lbl px-2 pb-0.5 pt-2">{g.area}</p>
+          <ul>
+      {g.itens.map((e) => {
         const marcados = e.filhos.filter((t) => ligados.has(t.id)).length;
         const aberta = abertas.has(e.id);
         return (
@@ -157,6 +162,9 @@ function ArvoreTemas({ materiaId, especialidadeId, ligados, banco, aoMudar }: { 
           </li>
         );
       })}
+          </ul>
+        </li>
+      ))}
     </ul>
   );
 }

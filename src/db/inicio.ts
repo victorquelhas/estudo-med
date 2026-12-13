@@ -1,5 +1,5 @@
 import type { Db } from "./tipos";
-import { especialidadeNoApp } from "./questoes";
+import { caminhoNoApp } from "./questoes";
 import { normalizar } from "./repo";
 
 /** Início do dia local, nos dois formatos de data guardados no banco. */
@@ -42,7 +42,7 @@ export async function desempenhoPorTema(db: Db, banco: Db): Promise<DesempenhoTe
     for (const l of linhas) {
       const r = dados.get(l.codigo_ext ?? `id:${l.id}`) ?? dados.get(`id:${l.id}`);
       if (!r) continue;
-      const caminho = `${especialidadeNoApp(l.materia)} › ${l.topico}`.normalize("NFC");
+      const caminho = caminhoNoApp(l.materia, l.topico).normalize("NFC");
       const t = temas.get(caminho) ?? { caminho, feitas: 0, acertos: 0 };
       t.feitas += r.feitas; t.acertos += r.acertos;
       temas.set(caminho, t);

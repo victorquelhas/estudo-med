@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { ASPECTOS, aspectoDaTag, type Aspecto } from "../curriculo/aspectos";
 import * as bq from "../db/questoes";
 import type { Questao, ResumoQuestao } from "../db/questoes";
 import type { Db } from "../db/tipos";
@@ -47,6 +48,7 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
   const [aberta, setAberta] = useState<number | null>(null);
   const [limite, setLimite] = useState(20);
   const [verOcultas, setVerOcultas] = useState(false);
+  const [aspecto, setAspecto] = useState<Aspecto | null>(null);
   const caminho = `${especialidade} › ${topico}`.normalize("NFC");
   const carregar = useCallback(async () => {
     setLista(await bq.questoesDoTema(banco, especialidade, topico));
@@ -57,8 +59,11 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
   if (!lista) return <p className="py-2 text-xs text-apagado" style={{ paddingLeft: recuo }}>Carregando questões…</p>;
   const noEstudo = lista.filter((q) => !fora.has(q.ref)).length;
   const marcar = async (refs: string[], incluir: boolean) => { await mt.definirNoEstudo(db, caminho, refs, incluir, escopo); await carregar(); };
-  const doAlvo = ehAlvo ? lista.filter((q) => ehAlvo(q.banca)) : lista;
-  const ocultas = lista.filter((q) => !doAlvo.includes(q));
+  const temAspecto = (q: ResumoQuestao) => !aspecto || q.tags.some((t) => aspectoDaTag(t) === aspecto);
+  const contaAspecto = (a: Aspecto) => lista.filter((q) => q.tags.some((t) => aspectoDaTag(t) === a)).length;
+  const aspectosComQuestoes = ASPECTOS.filter((a) => contaAspecto(a) > 0);
+  const doAlvo = (ehAlvo ? lista.filter((q) => ehAlvo(q.banca)) : lista).filter(temAspecto);
+  const ocultas = lista.filter((q) => (ehAlvo ? !ehAlvo(q.banca) : false) && temAspecto(q));
   // "Ver as ocultas": as de outras bancas aparecem depois das bancas-alvo, apagadas, e podem ser marcadas.
   const visiveis = verOcultas ? [...doAlvo, ...ocultas] : doAlvo;
   const ehOculta = (q: ResumoQuestao) => !!ehAlvo && !ehAlvo(q.banca);
@@ -83,6 +88,15 @@ export function QuestoesDoTema({ banco, especialidade, topico, recuo = 0, detalh
             {ocultasNoEstudo.length > 0 && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(ocultasNoEstudo.map((q) => q.ref), false)}>Tirar todas do estudo</Botao>}
             {ocultasNoEstudo.length < ocultas.length && <Botao variante="fantasma" className="h-7 text-xs" onClick={() => void marcar(ocultas.map((q) => q.ref), true)}>Pôr todas no estudo</Botao>}
           </span>
+        </div>
+      )}
+      {aspectosComQuestoes.length > 1 && (
+        <div className="mb-1 flex flex-wrap items-center gap-1 px-1" role="group" aria-label="Aspecto">
+          <span className="lbl mr-1">Aspecto</span>
+          {aspectosComQuestoes.map((a) => (
+            <button key={a} aria-pressed={aspecto === a} onClick={() => { setAspecto(aspecto === a ? null : a); setLimite(20); }}
+              className={`rounded-full px-2.5 py-0.5 text-[11px] ${aspecto === a ? "bg-tinta text-superficie" : "border border-linha text-apagado hover:bg-realce"}`}>{a} · {contaAspecto(a)}</button>
+          ))}
         </div>
       )}
       <ul className="space-y-1">
