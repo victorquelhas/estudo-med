@@ -229,7 +229,7 @@ export function InicioTreino() {
       setFeito(await ini.feitoHoje(db));
       const visiveis = await aplicarFiltroOsler(db, "treino", null);
       setCardsPendentes((await filaDeRevisao(db, visiveis ? [...visiveis] : null, new Date(), a.novosPorDia)).length);
-      setProvas(await repo.obterProvasAlvo(db));
+      setProvas(await repo.obterProvasAlvo(db, "treino"));
     })();
   }, [db]);
 

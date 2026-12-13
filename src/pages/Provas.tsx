@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import * as repo from "../db/repo";
 import type { ProvaAlvo } from "../db/repo";
-import { useAcao, useBanco } from "../contexto";
+import { useAcao, useBanco, useModo } from "../contexto";
 import { Botao, BotaoApagar, Erro } from "../components/ui";
 import { EditorPreset } from "../components/EditorPreset";
 import { open, save } from "@tauri-apps/plugin-dialog";
@@ -58,12 +58,16 @@ async function importarArquivo(db: ReturnType<typeof useBanco>): Promise<{ texto
 }
 import { cotas, pesosPorEspecialidade } from "../simulado/planejar";
 
+const NOME_DO_MODO: Record<repo.Modo, string> = { semestre: "Semestre", treino: "Treino" };
+
 const TIPO = { incidencia: "da prova", acimaMedia: "acima da média nacional", menosIncidente: "da prova (pouco cobrado)" } as const;
 
 export function PaginaProvas() {
   const db = useBanco();
+  const { modo } = useModo();
   const { erro, rodar } = useAcao();
   const [provas, setProvas] = useState<ProvaAlvo[]>([]);
+  const [sincronizadas, setSincronizadas] = useState(true);
   const [alvos, setAlvos] = useState<number[]>([]);
   const [aberta, setAberta] = useState<number | null>(null);
   const [edicao, setEdicao] = useState<Edicao>(null);
@@ -72,10 +76,11 @@ export function PaginaProvas() {
   const carregar = useCallback(async () => {
     const ps = await repo.listarProvas(db);
     setProvas(ps);
-    const a = await repo.obterProvasAlvo(db);
+    const a = await repo.obterProvasAlvo(db, modo);
     setAlvos(a.map((p) => p.id));
+    setSincronizadas((await repo.obterAjustes(db)).provasAlvoSincronizadas);
     setAberta((x) => x ?? a[0]?.id ?? ps[0]?.id ?? null);
-  }, [db]);
+  }, [db, modo]);
   useEffect(() => { void carregar(); }, [carregar]);
 
   const prova = provas.find((p) => p.id === aberta);
@@ -105,11 +110,11 @@ export function PaginaProvas() {
         </div>
       )}
       <div className="mb-6 rounded-xl border border-linha bg-superficie p-4">
-        <p className="lbl mb-2">Minhas provas-alvo</p>
+        <p className="lbl mb-2">{sincronizadas ? "Minhas provas-alvo" : `Minhas provas-alvo no modo ${NOME_DO_MODO[modo]}`}</p>
         <div className="flex flex-wrap gap-2">
-          <Chip ativo={alvos.length === 0} onClick={() => rodar(async () => { await repo.definirProvasAlvo(db, []); await carregar(); })}>Não tenho preferência</Chip>
+          <Chip ativo={alvos.length === 0} onClick={() => rodar(async () => { await repo.definirProvasAlvo(db, [], modo); await carregar(); })}>Não tenho preferência</Chip>
           {provas.map((p) => (
-            <Chip key={p.id} ativo={alvos.includes(p.id)} onClick={() => rodar(async () => { await repo.alternarProvaAlvo(db, p.id); await carregar(); })}>{p.nome}</Chip>
+            <Chip key={p.id} ativo={alvos.includes(p.id)} onClick={() => rodar(async () => { await repo.alternarProvaAlvo(db, p.id, modo); await carregar(); })}>{p.nome}</Chip>
           ))}
         </div>
         <p className="mt-2 text-xs text-apagado">
@@ -117,6 +122,18 @@ export function PaginaProvas() {
             ? "Questões de todas as bancas, sem peso. Escolha uma ou mais provas para o app puxar mais questões delas."
             : "Os simulados seguem estas provas: a distribuição por área, os temas mais cobrados e as bancas irmãs quando falta questão da própria banca."}
         </p>
+        <label className="mt-4 flex cursor-pointer items-start gap-2 border-t border-linha-suave pt-3 text-sm">
+          <input type="checkbox" className="mt-1 accent-tinta" checked={sincronizadas}
+            onChange={(e) => { const v = e.target.checked; void rodar(async () => { await repo.definirProvasSincronizadas(db, v, modo); await carregar(); }); }} />
+          <span>
+            <span className="block font-medium">Usar as mesmas provas-alvo no Semestre e no Treino</span>
+            <span className="text-xs text-apagado">
+              {sincronizadas
+                ? "Desmarque para escolher provas diferentes em cada modo. Por exemplo: ENAMED para treinar durante o semestre e só as provas de residência no Treino."
+                : `Cada modo tem as suas. Estas valem só no modo ${NOME_DO_MODO[modo]}; para mudar as do modo ${NOME_DO_MODO[modo === "semestre" ? "treino" : "semestre"]}, troque de modo no topo do menu. Marcar de novo copia estas para os dois modos.`}
+            </span>
+          </span>
+        </label>
         {alvos.length > 0 && <UsoDasBancas />}
       </div>
       <div className="flex gap-6">
@@ -138,7 +155,7 @@ export function PaginaProvas() {
             aoSalvar={async (id) => { setEdicao(null); await carregar(); setAberta(id); }} />
         ) : prova && (
           <Detalhe prova={prova} ehAlvo={alvos.includes(prova.id)}
-            aoAlvo={() => rodar(async () => { await repo.alternarProvaAlvo(db, prova.id); await carregar(); })}
+            aoAlvo={() => rodar(async () => { await repo.alternarProvaAlvo(db, prova.id, modo); await carregar(); })}
             aoEditar={() => setEdicao(prova.origem === "usuario" ? { base: prova.perfil, idExistente: prova.perfil.id } : { base: prova.perfil })}
             aoExportar={() => rodar(async () => {
               const destino = await save({ defaultPath: `${prova.nome.replace(/[\/:*?"<>|]/g, "-")}.json`, filters: [{ name: "Preset de prova", extensions: ["json"] }] });

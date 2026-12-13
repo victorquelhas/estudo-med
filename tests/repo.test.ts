@@ -166,6 +166,43 @@ describe("provas-alvo", () => {
     expect(await repo.obterProvasAlvo(db)).toEqual([]);
     await expect(repo.definirProvasAlvo(db, [999])).rejects.toThrow("Prova não encontrada.");
   });
+  it("sincroniza as provas-alvo entre os modos por padrão e separa quando desmarcado", async () => {
+    const db = bancoDeTeste();
+    await repo.semearProvas(db);
+    const [enamed, uspsp, usprp] = await repo.listarProvas(db);
+    const nomes = async (m?: repo.Modo) => (await repo.obterProvasAlvo(db, m)).map((p) => p.chave);
+    // Sincronizadas (padrão): o que se escolhe num modo vale no outro.
+    expect((await repo.obterAjustes(db)).provasAlvoSincronizadas).toBe(true);
+    await repo.alternarProvaAlvo(db, uspsp.id, "semestre");
+    expect(await nomes("treino")).toEqual(["usp-sp"]);
+    // Ao separar, cada modo começa com a lista comum e muda sozinho.
+    await repo.definirProvasSincronizadas(db, false, "semestre");
+    expect(await nomes("semestre")).toEqual(["usp-sp"]);
+    expect(await nomes("treino")).toEqual(["usp-sp"]);
+    await repo.alternarProvaAlvo(db, enamed.id, "semestre");
+    await repo.alternarProvaAlvo(db, usprp.id, "treino");
+    expect(await nomes("semestre")).toEqual(["enamed", "usp-sp"]);
+    expect(await nomes("treino")).toEqual(["usp-sp", "usp-rp"]);
+    await repo.definirProvasAlvo(db, [], "treino");
+    expect(await nomes("treino")).toEqual([]);
+    expect(await nomes("semestre")).toEqual(["enamed", "usp-sp"]);
+    // Ao sincronizar de novo, vale a lista do modo atual.
+    await repo.definirProvasSincronizadas(db, true, "semestre");
+    expect(await nomes("treino")).toEqual(["enamed", "usp-sp"]);
+    expect(await nomes()).toEqual(["enamed", "usp-sp"]);
+  });
+  it("apagar um preset do usuário tira ele das provas-alvo de todos os modos", async () => {
+    const db = bancoDeTeste();
+    await repo.semearProvas(db);
+    const [enamed] = await repo.listarProvas(db);
+    const { id } = await repo.salvarProvaUsuario(db, { ...enamed.perfil, id: "minha", nome: "Minha" });
+    await repo.definirProvasSincronizadas(db, false, "treino");
+    await repo.definirProvasAlvo(db, [id, enamed.id], "semestre");
+    await repo.definirProvasAlvo(db, [id], "treino");
+    await repo.apagarProva(db, id);
+    expect((await repo.obterProvasAlvo(db, "semestre")).map((p) => p.id)).toEqual([enamed.id]);
+    expect(await repo.obterProvasAlvo(db, "treino")).toEqual([]);
+  });
 });
 
 describe("ajustes", () => {
