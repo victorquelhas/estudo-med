@@ -1,5 +1,29 @@
 [
   {
+    "especialidade": "Alergia e Imunologia",
+    "topicos": [
+      "Sistema Imune e Hipersensibilidade",
+      "Urticária e Angioedema",
+      "Imunizações do Adulto"
+    ]
+  },
+  {
+    "especialidade": "Anatomia",
+    "topicos": [
+      "Conceitos Básicos de Anatomia",
+      "Sistema Cardiovascular",
+      "Sistema Digestório",
+      "Sistema Esquelético",
+      "Sistema Muscular",
+      "Sistema Nervoso",
+      "Sistema Reprodutor",
+      "Sistema Respiratório",
+      "Sistema Urinário",
+      "Sistema Linfático",
+      "Órgãos dos Sentidos"
+    ]
+  },
+  {
     "especialidade": "Cardiologia",
     "topicos": [
       "Bradiarritmias",
@@ -22,7 +46,8 @@
       "Síncope",
       "Síndromes Aórticas Agudas",
       "Taquiarritmias",
-      "Valvopatias"
+      "Valvopatias",
+      "Dislipidemia"
     ]
   },
   {
@@ -39,7 +64,19 @@
       "Cirurgia Infantil Parte II",
       "Cirurgia Plástica",
       "Cirurgia Torácica",
-      "Cirurgia Vascular"
+      "Cirurgia Vascular",
+      "Trauma: Avaliação Inicial (ATLS)",
+      "Trauma Torácico",
+      "Trauma Abdominal e Pélvico",
+      "Trauma Cervical, de Face e Raquimedular",
+      "Queimaduras e Acidentes Ambientais",
+      "Hérnias da Parede Abdominal",
+      "Pré e Pós-operatório",
+      "Princípios de Técnica Cirúrgica",
+      "Doenças das Vias Biliares",
+      "Abdome Agudo Inflamatório",
+      "Urologia",
+      "Anestesiologia"
     ]
   },
   {
@@ -227,7 +264,9 @@
       "Saúde do Trabalhador",
       "Sistemas de Informação em Saúde",
       "Testes Diagnósticos",
-      "Vigilância em Saúde"
+      "Vigilância em Saúde",
+      "Ética Médica",
+      "Medicina Legal e Declaração de Óbito"
     ]
   },
   {
@@ -398,7 +437,9 @@
       "Introdução à Pneumologia",
       "Miscelânea Pneumologia",
       "Neoplasias Pulmonares",
-      "Pneumologia Intensiva"
+      "Pneumologia Intensiva",
+      "Tromboembolismo Pulmonar",
+      "Doenças Pulmonares Intersticiais"
     ]
   },
   {
@@ -430,6 +471,14 @@
       "Outras Artropatias Inflamatórias",
       "Reumatologia pediatria",
       "Vasculites"
+    ]
+  },
+  {
+    "especialidade": "Semiologia",
+    "topicos": [
+      "Semiologia Geral e Sinais Vitais",
+      "Semiologia Abdominal",
+      "Exame da Cabeça e Pescoço"
     ]
   }
 ]
