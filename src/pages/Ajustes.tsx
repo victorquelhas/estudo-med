@@ -5,6 +5,10 @@ import { useBanco, useBancoQuestoes } from "../contexto";
 import { Importar } from "./Importar";
 import { SecaoBanco } from "../components/AtualizarBanco";
 import { salvarTema, temaSalvo, type Tema } from "../tema";
+import { SecaoAtualizacaoApp } from "../components/AtualizarApp";
+import { Botao } from "../components/ui";
+import { Tour } from "../tutoriais/Tour";
+import { PASSOS } from "../tutoriais/PrimeiroUso";
 
 /** Ajustes do app. `importar` abre direto a tela de importar questões (parte do banco de questões). */
 export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
@@ -50,6 +54,8 @@ export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
         </label>
       </section>
       <SecaoBanco aoImportar={banco ? () => setImportando(true) : undefined} />
+      <SecaoAtualizacaoApp />
+      <Tutoriais />
     </div>
   );
 }
@@ -73,6 +79,22 @@ function Aparencia() {
           </button>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** Rever os tutoriais de primeiro uso (eles só aparecem sozinhos uma vez). */
+function Tutoriais() {
+  const [aberto, setAberto] = useState<repo.Tutorial | null>(null);
+  const opcoes: [repo.Tutorial, string][] = [["geral", "Visão geral do app"], ["semestre", "Estudo do semestre"], ["treino", "Flashcards e questões"]];
+  return (
+    <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
+      <h2 className="lbl">Tutoriais</h2>
+      <p className="mt-2 text-sm text-apagado">Os tutoriais aparecem sozinhos só na primeira vez. Aqui dá para ver de novo quando quiser.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {opcoes.map(([id, nome]) => <Botao key={id} variante="secundario" onClick={() => setAberto(id)}>{nome}</Botao>)}
+      </div>
+      {aberto && <Tour passos={PASSOS[aberto]} aoFechar={() => setAberto(null)} />}
     </section>
   );
 }

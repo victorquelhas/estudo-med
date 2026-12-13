@@ -1,12 +1,19 @@
 # Cada push na main só roda os testes (rápido, em Linux).
-# Os instaladores (.dmg para Mac Intel e Apple Silicon, .exe para Windows) só saem quando pedidos:
-# Actions > "Gerar app para Mac e Windows" > Run workflow.
+# Os instaladores (.dmg universal para Mac, .exe para Windows) só saem quando pedidos:
+# Actions > "Gerar app para Mac e Windows" > Run workflow. Cada execução publica uma versão nova
+# em Releases (v0.1.<número da execução>), e o app instalado se atualiza a partir dela.
+# Para a atualização automática, o segredo TAURI_SIGNING_PRIVATE_KEY precisa existir
+# (Settings > Secrets and variables > Actions). Sem ele, a versão sai do mesmo jeito e o app
+# só avisa e abre a página de download.
 name: Gerar app para Mac e Windows
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   testes:
@@ -21,10 +28,31 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  mac:
+  versao:
     needs: testes
     if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.v.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          base=$(node -p "require('./src-tauri/tauri.conf.json').version.split('.').slice(0,2).join('.')")
+          echo "versao=$base.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+      - name: Criar a versão (rascunho até os instaladores subirem)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ steps.v.outputs.versao }}" --draft --target "${{ github.sha }}" --title "Estudo Med ${{ steps.v.outputs.versao }}" --generate-notes
+
+  mac:
+    needs: versao
     runs-on: macos-15-intel
+    env:
+      VERSAO: ${{ needs.versao.outputs.versao }}
+      GH_TOKEN: ${{ github.token }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,16 +66,34 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
-      - run: npx tauri build --target universal-apple-darwin --bundles dmg
+      - run: node scripts/preparar-release.mjs "$VERSAO" ${TAURI_SIGNING_PRIVATE_KEY:+--atualizador}
+      - run: npx tauri build --target universal-apple-darwin --bundles app,dmg
+      - name: Enviar para a versão
+        run: |
+          b=src-tauri/target/universal-apple-darwin/release/bundle
+          mkdir saida
+          cp "$b"/dmg/*.dmg "saida/Estudo-Med_${VERSAO}_universal.dmg"
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            cp "$b/macos/Estudo Med.app.tar.gz" "saida/Estudo-Med_${VERSAO}_universal.app.tar.gz"
+            cp "$b/macos/Estudo Med.app.tar.gz.sig" "saida/Estudo-Med_${VERSAO}_universal.app.tar.gz.sig"
+          fi
+          gh release upload "v$VERSAO" saida/* --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: Estudo-Med-mac
-          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          path: saida/*.dmg
 
   windows:
-    needs: testes
-    if: github.event_name == 'workflow_dispatch'
+    needs: versao
     runs-on: windows-latest
+    env:
+      VERSAO: ${{ needs.versao.outputs.versao }}
+      GH_TOKEN: ${{ github.token }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,8 +106,37 @@ jobs:
           workspaces: src-tauri
       # better-sqlite3 (só dos testes) não compila com o Visual Studio do runner; o app não precisa dele.
       - run: npm ci --ignore-scripts
+      - run: node scripts/preparar-release.mjs "$VERSAO" ${TAURI_SIGNING_PRIVATE_KEY:+--atualizador}
       - run: npx tauri build --bundles nsis
+      - name: Enviar para a versão
+        run: |
+          b=src-tauri/target/release/bundle/nsis
+          mkdir saida
+          cp "$b"/*-setup.exe "saida/Estudo-Med_${VERSAO}_x64-setup.exe"
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            cp "$b"/*-setup.exe.sig "saida/Estudo-Med_${VERSAO}_x64-setup.exe.sig"
+          fi
+          gh release upload "v$VERSAO" saida/* --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: Estudo-Med-windows
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          path: saida/*.exe
+
+  publicar:
+    needs: [versao, mac, windows]
+    runs-on: ubuntu-latest
+    env:
+      VERSAO: ${{ needs.versao.outputs.versao }}
+      GH_TOKEN: ${{ github.token }}
+      TEM_CHAVE: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar o latest.json (atualização automática)
+        if: env.TEM_CHAVE == 'true'
+        run: |
+          mkdir sigs
+          gh release download "v$VERSAO" --pattern '*.sig' --dir sigs
+          node scripts/montar-latest-json.mjs "$VERSAO" sigs "${{ github.repository }}"
+          gh release upload "v$VERSAO" sigs/latest.json --clobber
+      - name: Publicar a versão
+        run: gh release edit "v$VERSAO" --draft=false --latest
