@@ -4,7 +4,8 @@ import * as fc from "../db/flashcards";
 import type { Baralho, Card, NoBaralho, Nota } from "../db/flashcards";
 import * as repo from "../db/repo";
 import * as mt from "../db/materias";
-import { useAcao, useBanco, useModo } from "../contexto";
+import * as osler from "../db/osler";
+import { useAcao, useBanco, useBancoQuestoes, useModo } from "../contexto";
 import { Botao, BotaoApagar, Campo, Erro, Selecao } from "../components/ui";
 import { carregarSqlJs, guardarMidia, imagemCopiada, lerMidia, salvarArquivo } from "../db/tauri";
 import { lerApkg, midiasDoApkg } from "../anki/importar";
@@ -22,7 +23,8 @@ function useEscopoBaralhos() {
   const db = useBanco();
   const { modo, semestreId, semestreNome } = useModo();
   const semestre = modo === "semestre" && semestreId ? { id: semestreId, nome: semestreNome ?? "" } : null;
-  const ids = useCallback(async () => (semestre ? new Set(await mt.baralhosDoSemestre(db, semestre.id)) : null), [db, semestre?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Os baralhos Osler entram conforme a opção "usar flashcards Osler" de cada modo.
+  const ids = useCallback(async () => osler.aplicarFiltroOsler(db, semestre ? semestre.id : "treino", semestre ? new Set(await mt.baralhosDoSemestre(db, semestre.id)) : null), [db, semestre?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   /** No semestre, baralho novo vai para dentro do semestre. */
   const nomeNovo = (nome: string) => (semestre && !/::/.test(nome) ? `${semestre.nome.replace(/::/g, " ")}::${nome}` : nome);
   return { semestre, ids, nomeNovo };
@@ -48,9 +50,11 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
   const [aviso, setAviso] = useState<string | null>(null);
   const escopo = useEscopoBaralhos();
   const { semestre } = escopo;
+  const [filtrado, setFiltrado] = useState(false);
   const carregar = useCallback(async () => {
     await mt.garantirBaralhosDasMaterias(db);
     const ids = await escopo.ids();
+    setFiltrado(ids !== null);
     setBaralhos((await fc.listarBaralhos(db)).filter((b) => !ids || ids.has(b.id)));
   }, [db, escopo.ids]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void carregar(); }, [carregar]);
@@ -106,8 +110,9 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
           <Botao variante="secundario" disabled={!baralhos.length} onClick={() => exportar(baralhos.map((b) => b.id), "Estudo Med")}>Exportar tudo</Botao>
           <Botao variante="secundario" onClick={() => setNovoBaralho("")}>Novo baralho</Botao>
           <Botao variante="secundario" onClick={() => ir({ tipo: "novo", baralho: null })}>Novo card</Botao>
-          <Botao variante="acento" className="ml-auto" disabled={!hoje} onClick={() => ir({ tipo: "revisar", baralho: semestre ? baralhos.map((b) => b.id) : null, nome: semestre ? semestre.nome : undefined })}>Estudar</Botao>
+          <Botao variante="acento" className="ml-auto" disabled={!hoje} onClick={() => ir({ tipo: "revisar", baralho: filtrado ? baralhos.map((b) => b.id) : null, nome: semestre ? semestre.nome : undefined })}>Estudar</Botao>
         </div>
+        <OpcaoOsler semestre={semestre} aoMudar={carregar} />
       </header>
       <Erro mensagem={erro} />
       {aviso && <p className="mb-4 rounded-xl border border-linha bg-superficie px-4 py-3 text-sm">{aviso}</p>}
@@ -132,6 +137,77 @@ function Lista({ ir }: { ir: (t: Tela) => void }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/**
+ * "Deseja usar flashcards Osler pré-feitos?" No treino, liga o baralho Osler inteiro; no semestre,
+ * só os temas das matérias do semestre. Ao ligar, copia as notas que faltam (e as dos temas novos
+ * das matérias, sempre que a página abre). Desligar só esconde: o progresso fica guardado.
+ */
+function OpcaoOsler({ semestre, aoMudar }: { semestre: { id: number; nome: string } | null; aoMudar: () => Promise<void> }) {
+  const db = useBanco();
+  const banco = useBancoQuestoes();
+  const { erro, rodar } = useAcao();
+  const escopo: osler.EscopoOsler = semestre ? semestre.id : "treino";
+  const [noBanco, setNoBanco] = useState<number | null>(null);
+  const [ligado, setLigado] = useState(false);
+  const [progresso, setProgresso] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  const copiar = useCallback(async (silencioso: boolean) => {
+    if (!banco) return;
+    const caminhos = semestre ? await osler.caminhosDoSemestre(db, semestre.id) : null;
+    if (caminhos && !caminhos.length) { if (!silencioso) setAviso("As matérias do semestre ainda não têm temas: escolha os temas em Matérias para os cards Osler aparecerem aqui."); return; }
+    const r = await osler.copiarOsler(db, banco, {
+      caminhos, guardarImagem: guardarMidia,
+      aoAvancar: (f, t) => { if (t > 300) setProgresso(`Copiando cards Osler: ${f} de ${t} notas…`); },
+    });
+    setProgresso(null);
+    const espera = r.semImagens ? ` ${r.semImagens.toLocaleString("pt-BR")} notas com imagem entram quando o banco trouxer as imagens do Osler.` : "";
+    if (r.notas) setAviso(`${r.notas.toLocaleString("pt-BR")} notas Osler (${r.cards.toLocaleString("pt-BR")} cards) adicionadas${r.imagens ? `, com ${r.imagens} imagens` : ""}${semestre ? ", dos temas das suas matérias" : ""}.${espera}`);
+    else if (!silencioso) setAviso(semestre ? "Os cards Osler dos temas das suas matérias já estão aqui." : "Os cards Osler já estão aqui.");
+    await aoMudar();
+  }, [db, banco, semestre?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      const l = await osler.oslerLigado(db, escopo);
+      const n = banco ? await osler.notasOslerNoBanco(banco) : 0;
+      if (!vivo) return;
+      setLigado(l); setNoBanco(n);
+      // Matéria ou tema novo no semestre: traz os cards que faltam, sem avisar se não houver.
+      if (l && n) await rodar(() => copiar(true));
+    })();
+    return () => { vivo = false; };
+  }, [db, banco, escopo]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const alternar = (v: boolean) => rodar(async () => {
+    setLigado(v); setAviso(null);
+    await osler.definirOsler(db, escopo, v);
+    if (v) await copiar(false); else await aoMudar();
+  });
+
+  if (!banco || noBanco === null) return null;
+  return (
+    <div className="rounded-xl border border-linha bg-superficie px-4 py-3 text-sm">
+      <label className={`flex items-center gap-3 ${noBanco ? "cursor-pointer" : "opacity-60"}`}>
+        <input type="checkbox" className="h-4 w-4 accent-tinta" checked={ligado && noBanco > 0} disabled={!noBanco || progresso !== null} onChange={(e) => void alternar(e.target.checked)} />
+        <span className="flex-1">
+          <span className="font-medium">Deseja usar flashcards Osler pré-feitos?</span>
+          <span className="block text-xs text-apagado">
+            {!noBanco ? "O banco de questões instalado ainda não traz o baralho Osler. Atualize o banco em Ajustes."
+              : semestre ? "Entram os cards Osler dos temas que você escolheu nas matérias deste semestre, no baralho Osler, separados por especialidade e tema."
+              : `${noBanco.toLocaleString("pt-BR")} notas, separadas por especialidade e tema, como as questões.`}
+            {ligado && noBanco > 0 ? " Desmarcar só esconde os cards; o progresso fica guardado." : ""}
+          </span>
+        </span>
+      </label>
+      {progresso && <p className="mt-2 text-xs text-apagado">{progresso}</p>}
+      {aviso && <p className="mt-2 text-xs text-acerto">{aviso}</p>}
+      <Erro mensagem={erro} />
     </div>
   );
 }
@@ -236,12 +312,15 @@ function Revisao({ baralho, nome, materia, aoSair }: { baralho: number | number[
   const [virado, setVirado] = useState(false);
   const [feitos, setFeitos] = useState(0);
 
+  const escopo = useEscopoBaralhos();
   const recarregar = useCallback(async () => {
     const a = await repo.obterAjustes(db);
     const guids = materia ? (await mt.cardsDasMaterias(db, materia.materiaIds ?? [materia.materiaId])).map((c) => c.guid) : undefined;
-    setFila(await fc.filaDeRevisao(db, baralho, new Date(), a.novosPorDia, guids));
+    // "Todos os cards": só os baralhos que este modo mostra (os Osler dependem da opção do modo).
+    const visiveis = baralho === null && !materia ? await escopo.ids() : null;
+    setFila(await fc.filaDeRevisao(db, visiveis ? [...visiveis] : baralho, new Date(), a.novosPorDia, guids));
     setVirado(false);
-  }, [db, baralho, materia]);
+  }, [db, baralho, materia, escopo.ids]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void recarregar(); }, [recarregar]);
 
   const card = fila?.[0];

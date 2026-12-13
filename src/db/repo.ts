@@ -26,7 +26,7 @@ export async function idInserido(db: Db, r: { lastInsertId?: number }): Promise<
 /** Cria as especialidades e tópicos da lista da Estratégia na primeira abertura. Não faz nada se já houver tópicos. */
 export async function semearTopicosSeVazio(db: Db, seed: Seed = seedPadrao as Seed): Promise<boolean> {
   const [{ n }] = await db.select<{ n: number }>("SELECT COUNT(*) AS n FROM topicos");
-  if (n > 0) { await nomesEmNfc(db); return false; }
+  if (n > 0) { await nomesEmNfc(db); await acrescentarTemasNovos(db, seed); return false; }
   for (const { especialidade: e, topicos: ts } of seed) {
     const especialidade = e.normalize("NFC"), topicos = ts.map((t) => t.normalize("NFC"));
     const raiz = await idInserido(
@@ -37,7 +37,38 @@ export async function semearTopicosSeVazio(db: Db, seed: Seed = seedPadrao as Se
       await db.execute("INSERT INTO topicos (nome, pai_id, origem) VALUES (?, ?, 'semente')", [nome, raiz]);
     }
   }
+  await db.execute("INSERT INTO config (chave, valor) VALUES ('semente_versao', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor", [String(VERSAO_SEMENTE)]);
   return true;
+}
+
+/** Versão da lista de temas. A 2 trouxe os temas que o Osler cobre e o banco não tinha (Anatomia, Trauma, Urologia…). */
+export const VERSAO_SEMENTE = 2;
+
+/**
+ * Quem já tinha os tópicos ganha, uma vez por versão da lista, as especialidades e os temas novos
+ * da semente (sem mexer no que já existe nem recriar o que o usuário apagou depois).
+ */
+export async function acrescentarTemasNovos(db: Db, seed: Seed = seedPadrao as Seed): Promise<number> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'semente_versao'");
+  if (Number(c?.valor ?? 1) >= VERSAO_SEMENTE) return 0;
+  const existentes = await db.select<{ id: number; nome: string; pai_id: number | null }>("SELECT id, nome, pai_id FROM topicos");
+  const raizes = new Map(existentes.filter((t) => t.pai_id === null).map((t) => [normalizar(t.nome), t.id]));
+  const filhos = new Set(existentes.filter((t) => t.pai_id !== null).map((t) => `${t.pai_id}|${normalizar(t.nome)}`));
+  let n = 0;
+  for (const { especialidade: e, topicos: ts } of seed) {
+    let raiz = raizes.get(normalizar(e));
+    if (raiz === undefined) {
+      raiz = await idInserido(db, await db.execute("INSERT INTO topicos (nome, pai_id, origem) VALUES (?, NULL, 'semente')", [e.normalize("NFC")]));
+      raizes.set(normalizar(e), raiz); n++;
+    }
+    for (const t of ts) {
+      if (filhos.has(`${raiz}|${normalizar(t)}`)) continue;
+      await db.execute("INSERT INTO topicos (nome, pai_id, origem) VALUES (?, ?, 'semente')", [t.normalize("NFC"), raiz]);
+      filhos.add(`${raiz}|${normalizar(t)}`); n++;
+    }
+  }
+  await db.execute("INSERT INTO config (chave, valor) VALUES ('semente_versao', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor", [String(VERSAO_SEMENTE)]);
+  return n;
 }
 
 /** Nomes de tópicos na forma Unicode composta (NFC), a mesma do banco de questões. A semente antiga vinha decomposta. */

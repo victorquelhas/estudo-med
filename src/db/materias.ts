@@ -4,6 +4,7 @@ import { baralhosDoRamo, criarBaralho } from "./flashcards";
 import { listarCandidatas, especialidadeNoApp, refDaQuestao } from "./questoes";
 import { listarMaterias, listarTopicosDaMateria, normalizar, obterSemestreAtual } from "./repo";
 import type { Candidata } from "../simulado/planejar";
+import { guidsOslerOcultos } from "./osler";
 
 export type Cand = Candidata & { ref: string };
 
@@ -90,7 +91,10 @@ export async function cardsDaMateria(db: Db, materiaId: number): Promise<Card[]>
        OR baralho_id IN (${ramo.map(() => "?").join(",") || "NULL"}) ORDER BY id`,
     [...ids, ...dentro, ...ramo],
   );
-  return cards.filter((c) => !fora.has(c.guid));
+  // Cards Osler só entram se o semestre da matéria usa os flashcards Osler.
+  const [m] = await db.select<{ semestre_id: number }>("SELECT semestre_id FROM materias WHERE id = ?", [materiaId]);
+  const ocultos = m ? await guidsOslerOcultos(db, m.semestre_id) : new Set<string>();
+  return cards.filter((c) => !fora.has(c.guid) && !ocultos.has(c.guid));
 }
 
 export async function cardsRemovidos(db: Db, materiaId: number): Promise<Card[]> {
