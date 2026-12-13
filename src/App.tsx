@@ -20,6 +20,7 @@ import { BuscaGeral } from "./components/BuscaGeral";
 import { AvisoBancoNovo, ReaplicarApendices } from "./components/AtualizarBanco";
 import { AvisoAppNovo } from "./components/AtualizarApp";
 import { TutorialPrimeiroUso } from "./tutoriais/PrimeiroUso";
+import { Marca } from "./components/Marca";
 
 const ICONES: Record<Pagina, ReactNode> = {
   inicio: <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
@@ -169,7 +170,7 @@ export default function App() {
       <div className="flex h-full">
         <nav aria-label="Principal" className="flex w-56 shrink-0 flex-col gap-1 border-r border-linha bg-lateral px-4 py-6">
           <div className="flex items-center gap-2.5 px-3 pb-7">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-tinta"><div className="h-2 w-2 rounded-full bg-acento" /></div>
+            <Marca />
             <span className="flex-1 text-[15px] font-semibold tracking-tight">Estudo Med</span>
             <BotaoTema />
           </div>

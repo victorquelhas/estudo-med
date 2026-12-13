@@ -3,6 +3,7 @@ import * as repo from "../db/repo";
 import type { Modo } from "../db/repo";
 import { useBanco } from "../contexto";
 import { TutorialPrimeiroUso } from "../tutoriais/PrimeiroUso";
+import { Marca } from "../components/Marca";
 
 const MODOS: { id: Modo; tecla: string; titulo: string; texto: string; icone: ReactNode }[] = [
   {
@@ -40,7 +41,7 @@ export function Entrada({ aoEntrar }: { aoEntrar: (modo: Modo) => void }) {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center bg-fundo px-8 text-center">
-      <div className="mb-8 flex h-10 w-10 items-center justify-center rounded-xl bg-tinta"><div className="h-3 w-3 rounded-full bg-acento" /></div>
+      <div className="mb-8"><Marca tamanho={40} /></div>
       <h1 className="text-[44px] font-semibold leading-tight tracking-tight">{repo.saudacao()}{nome ? `, ${nome}` : ""}.</h1>
       <p className="mt-4 h-7 text-lg text-tinta-2">
         {dias !== null && (dias === 1 ? "Primeiro dia da sequência. Bora começar." : <><span className="num font-semibold text-acento-texto">{dias}</span> dias seguidos de estudo.</>)}
