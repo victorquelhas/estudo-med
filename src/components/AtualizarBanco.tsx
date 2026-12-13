@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useBanco, useBancoQuestoes } from "../contexto";
 import * as repo from "../db/repo";
 import { bancoBaixadoAteAgora, bancoInstalado, baixarBanco, carregarSqlJs, lerTextoUrl, reiniciarApp, trocarBancoPorArquivo } from "../db/tauri";
-import { aplicarApendice, apendicesDoBanco, guardarApendice, lerApendice, reaplicarApendices, removerApendice } from "../questoes/apendice";
+import { aplicarApendice, apendicesInstalados, desinstalarApendice, guardarApendice, lerApendice, reaplicarApendices, type ApendiceInstalado } from "../questoes/apendice";
 import { readFile } from "../importar/arquivo";
 import { open } from "@tauri-apps/plugin-dialog";
 import { ehMaisNova, lerVersao, linkDireto } from "../questoes/atualizar";
@@ -95,7 +95,7 @@ export function AvisoBancoNovo() {
 }
 
 /** Seção de Ajustes: links do banco na internet, versão instalada e botão de procurar atualização. */
-/** Tudo do banco de questões num lugar: instalar ou trocar, atualizar pela internet, importar as suas e apêndices. */
+/** Tudo do banco de questões num lugar: instalar ou trocar, atualizar pela internet e importar as suas. */
 export function SecaoBanco({ aoImportar }: { aoImportar?: () => void }) {
   const db = useBanco();
   const at = useAtualizacao();
@@ -136,27 +136,31 @@ export function SecaoBanco({ aoImportar }: { aoImportar?: () => void }) {
       </div>
       <div className="mt-2"><Andamento fase={at.fase} baixado={at.baixado} /></div>
       {at.erro && <p className="mt-2 text-sm text-acento-texto">{at.erro}</p>}
-      <Apendices />
     </section>
   );
 }
 
-/** Questões extras que se somam ao banco instalado (ex.: inéditas geradas por IA), sem trocá-lo. */
-function Apendices() {
+const dataCurta = (sqlite: string | null) => {
+  if (!sqlite) return null;
+  const d = new Date(sqlite.replace(" ", "T") + "Z");
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, "");
+};
+
+/** Seção de Ajustes: os apêndices instalados (questões extras somadas ao banco), com opção de adicionar e remover. */
+export function SecaoApendices() {
   const db = useBanco();
   const banco = useBancoQuestoes();
-  const [lista, setLista] = useState<Awaited<ReturnType<typeof apendicesDoBanco>>>([]);
+  const [lista, setLista] = useState<ApendiceInstalado[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  const carregar = useCallback(async () => { if (banco) setLista(await apendicesDoBanco(banco)); }, [banco]);
-  useEffect(() => { void carregar(); }, [carregar]);
   const [removendo, setRemovendo] = useState<string | null>(null);
+  const carregar = useCallback(async () => { setLista(await apendicesInstalados(db, banco ?? null).catch(() => [])); }, [db, banco]);
+  useEffect(() => { void carregar(); }, [carregar]);
   const remover = async (nome: string) => {
-    if (!banco) return;
     setOcupado(true); setMsg(null);
     try {
-      const n = await removerApendice(db, banco, nome);
-      setMsg(`"${nome}" removido: ${n} ${n === 1 ? "questão saiu" : "questões saíram"} do banco.`);
+      const n = await desinstalarApendice(db, banco ?? null, nome);
+      setMsg(`"${nome}" removido${banco ? `: ${n} ${n === 1 ? "questão saiu" : "questões saíram"} do banco` : ""}.`);
       setRemovendo(null);
       await carregar();
     } catch (e) {
@@ -179,39 +183,55 @@ function Apendices() {
       setMsg(e instanceof Error ? e.message : String(e));
     } finally { setOcupado(false); }
   };
+  if (!lista) return null;
+  const total = lista.reduce((n, x) => n + x.questoes, 0);
   return (
-    <div className="mt-5 border-t border-linha-suave pt-4">
-      <h3 className="text-sm font-semibold">Questões extras (apêndices)</h3>
-      <p className="mt-1 text-sm text-apagado">
-        Um apêndice é um arquivo pequeno com questões novas, como as inéditas geradas por IA. Ele se soma ao banco atual: nada é apagado,
-        e seu histórico, seus cards e as questões que você importou continuam. Se o banco for atualizado depois, o app soma os apêndices de novo sozinho.
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <Botao variante="secundario" disabled={!banco || ocupado} onClick={() => void adicionar()}>{ocupado ? "Somando…" : "Adicionar apêndice…"}</Botao>
-        {msg && <span className="text-sm text-apagado">{msg}</span>}
+    <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
+      <div className="flex flex-wrap items-baseline gap-3">
+        <h2 className="lbl">Apêndices instalados</h2>
+        {lista.length > 0 && <span className="text-sm text-apagado">{lista.length} {lista.length === 1 ? "apêndice" : "apêndices"} · {total} questões</span>}
       </div>
-      {lista.length > 0 && (
+      <p className="mt-2 text-sm text-apagado">
+        Um apêndice é um arquivo pequeno com questões extras, como as inéditas geradas por IA. Ele se soma ao banco sem apagar nada,
+        e volta sozinho quando o banco é atualizado. Remover tira só as questões que ele trouxe; seu histórico de respostas e seus cards continuam.
+      </p>
+      {lista.length === 0 ? (
+        <div className="mt-3 rounded-lg bg-lateral px-4 py-3 text-sm text-apagado">Nenhum apêndice instalado.</div>
+      ) : (
         <ul className="mt-3 divide-y divide-linha-suave rounded-lg border border-linha text-sm">
           {lista.map((x) => (
-            <li key={`${x.nome}-${x.versao}`} className="px-3 py-2">
-              <div className="flex items-center gap-3">
-                <span className="font-medium">{x.nome}</span>
-                <span className="text-apagado">versão {x.versao} · {x.questoes} questões</span>
-                <span className="min-w-0 flex-1 truncate text-xs text-apagado">{x.descricao}</span>
-                <button className="text-xs text-apagado hover:text-acento-texto hover:underline" onClick={() => setRemovendo(removendo === x.nome ? null : x.nome)}>Remover</button>
+            <li key={x.nome} className="px-4 py-3">
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-3">
+                    <span className="font-medium">{x.nome}</span>
+                    <span className="text-apagado">versão {x.versao} · {x.questoes} {x.questoes === 1 ? "questão" : "questões"}</span>
+                  </div>
+                  {x.descricao && <p className="mt-0.5 text-xs text-apagado">{x.descricao}</p>}
+                  <p className="mt-0.5 text-xs text-apagado">
+                    {x.noBanco ? (dataCurta(x.aplicadoEm) ? `Instalado em ${dataCurta(x.aplicadoEm)}` : "Instalado") : banco ? "Guardado no app; entra no banco na próxima abertura" : "Guardado no app; entra quando o banco for instalado"}
+                  </p>
+                </div>
+                {removendo !== x.nome && <Botao variante="fantasma" disabled={ocupado} onClick={() => setRemovendo(x.nome)}>Remover</Botao>}
               </div>
               {removendo === x.nome && (
-                <div className="mt-2 flex items-center gap-3 rounded-lg bg-acento/10 px-3 py-2">
+                <div className="mt-2 flex flex-wrap items-center gap-3 rounded-lg bg-acento/10 px-3 py-2">
                   <span className="flex-1 text-acento-texto">Tirar do banco as questões de <b>{x.nome}</b>? Seu histórico de respostas continua. Para usar de novo, é só adicionar o arquivo outra vez.</span>
-                  <Botao variante="perigo" disabled={ocupado} onClick={() => void remover(x.nome)}>Remover</Botao>
-                  <Botao variante="fantasma" onClick={() => setRemovendo(null)}>Cancelar</Botao>
+                  <Botao variante="perigo" disabled={ocupado} onClick={() => void remover(x.nome)}>{ocupado ? "Removendo…" : "Remover"}</Botao>
+                  <Botao variante="fantasma" disabled={ocupado} onClick={() => setRemovendo(null)}>Cancelar</Botao>
                 </div>
               )}
             </li>
           ))}
         </ul>
       )}
-    </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <Botao variante="secundario" disabled={!banco || ocupado} title={banco ? undefined : "Instale o banco de questões primeiro"} onClick={() => void adicionar()}>
+          {ocupado && !removendo ? "Somando…" : "Adicionar apêndice…"}
+        </Botao>
+        {msg && <span className="text-sm text-apagado">{msg}</span>}
+      </div>
+    </section>
   );
 }
 
