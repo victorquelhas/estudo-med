@@ -1,29 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import * as ag from "../db/agenda";
 import * as repo from "../db/repo";
-import { eventosEntre, linkDaAgenda } from "../agenda/ics";
-import { lerTextoUrl } from "../db/tauri";
+import { eventosEntre } from "../agenda/ics";
+import { textoDaAgenda } from "../agenda/leitura";
+import { atualizarProvasDoCalendario } from "../db/provas-cards";
 import { useAcao, useBanco } from "../contexto";
 import { Botao, Campo, Erro, Selecao } from "./ui";
-
-const CACHE = "agenda-ics";
-
-/** Texto da agenda: baixa no máximo a cada 30 min; sem internet, usa a última cópia. */
-async function textoDaAgenda(url: string, forcar = false): Promise<{ texto: string; quando: number } | null> {
-  const guardado = JSON.parse(localStorage.getItem(CACHE) ?? "null") as { url: string; texto: string; quando: number } | null;
-  const valido = guardado?.url === url ? guardado : null;
-  if (valido && !forcar && Date.now() - valido.quando < 30 * 60000) return valido;
-  try {
-    const texto = await lerTextoUrl(linkDaAgenda(url));
-    if (!/BEGIN:VCALENDAR/.test(texto)) throw new Error("O link não devolveu uma agenda (.ics). Use o \"Endereço secreto no formato iCal\".");
-    const novo = { url, texto, quando: Date.now() };
-    localStorage.setItem(CACHE, JSON.stringify(novo));
-    return novo;
-  } catch (e) {
-    if (valido && !forcar) return valido;
-    throw e;
-  }
-}
 
 const rotuloDia = (d: Date, hoje: Date) => {
   const dias = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()).getTime()) / 86400000);
@@ -48,8 +30,9 @@ export function ProximasAulas({ semestreId, materias, plano, aoContar }: {
     const ate = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 7, 23, 59);
     const horarios = ag.horariosEntre(await ag.listarHorarios(db, semestreId), agora, ate);
     let agenda: ag.ProximaAula[] = [];
-    const { calendarioIcs } = await repo.obterAjustes(db);
+    const { calendarioIcs, provasGuiamCards } = await repo.obterAjustes(db);
     setAviso(null);
+    if (provasGuiamCards) void atualizarProvasDoCalendario(db).catch(() => undefined);
     if (calendarioIcs) {
       try {
         const r = await textoDaAgenda(calendarioIcs, forcar);

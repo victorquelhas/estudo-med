@@ -482,6 +482,10 @@ export interface Ajustes {
   cardsDosErros: boolean;
   /** Cards novos por dia. */
   novosPorDia: number;
+  /** Intensidade da revisão dos flashcards: leve (retenção-alvo de 85%), padrão (90%) ou intensiva (94%). */
+  intensidade: Intensidade;
+  /** Usar as datas das provas do calendário para guiar o agendamento dos cards das matérias (padrão: não). */
+  provasGuiamCards: boolean;
   /** Como o app chama o usuário na tela de entrada. */
   nome: string;
   /** Quantas questões por dia contam como meta cumprida no Início. */
@@ -502,13 +506,14 @@ export interface Ajustes {
   /** Procurar versão nova do app ao abrir e oferecer instalar. Desligado, só pelo botão em Ajustes. */
   atualizarAppSozinho: boolean;
 }
+export type Intensidade = "leve" | "padrao" | "intensiva";
 export type Tutorial = "geral" | "semestre" | "treino";
 export type Modo = "semestre" | "treino";
 export type UsoBancasAlvo = "priorizar" | "so" | "ignorar";
 /** Links padrão do banco de questões no Google Drive (atualização pela internet). */
 export const LINK_BANCO_PADRAO = "https://drive.google.com/file/d/1KkSdbbCHXXlbGyiy8LS7GX3En5tVoB-p/view?usp=drive_link";
 export const LINK_VERSAO_PADRAO = "https://drive.google.com/file/d/1TOBr40PWI8FC-SF289dy6bchGaMo5Ft2/view?usp=drive_link";
-const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {}, provasAlvoSincronizadas: true, atualizarAppSozinho: true };
+const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, intensidade: "padrao", provasGuiamCards: false, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {}, provasAlvoSincronizadas: true, atualizarAppSozinho: true };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");

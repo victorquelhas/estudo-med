@@ -9,6 +9,8 @@ import { SecaoAtualizacaoApp } from "../components/AtualizarApp";
 import { Botao } from "../components/ui";
 import { Tour } from "../tutoriais/Tour";
 import { PASSOS } from "../tutoriais/PrimeiroUso";
+import type { ProvaDoCalendario } from "../agenda/provas";
+import { atualizarProvasDoCalendario, provasGuardadas, RETENCAO_POR_INTENSIDADE } from "../db/provas-cards";
 
 /** Ajustes do app. `importar` abre direto a tela de importar questões (parte do banco de questões). */
 export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
@@ -53,11 +55,69 @@ export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
             onChange={async (e) => setA(await repo.salvarAjustes(db, { novosPorDia: Math.max(0, Math.min(500, Number(e.target.value) || 0)) }))} />
         </label>
       </section>
+      <SecaoRevisao a={a} setA={setA} />
       <SecaoBanco aoImportar={banco ? () => setImportando(true) : undefined} />
       <SecaoApendices />
       <SecaoAtualizacaoApp />
       <Tutoriais />
     </div>
+  );
+}
+
+const INTENSIDADES: { id: repo.Intensidade; nome: string; dica: string }[] = [
+  { id: "leve", nome: "Leve", dica: "Lembra de cerca de 85% dos cards quando eles voltam. Menos revisões por dia, mais esquecimento." },
+  { id: "padrao", nome: "Padrão", dica: "Cerca de 90%. Bom equilíbrio entre carga diária e retenção." },
+  { id: "intensiva", nome: "Intensiva", dica: "Cerca de 94%. Mais revisões por dia; use quando a prova está perto ou você tem tempo de sobra." },
+];
+
+const dataBr = (iso: string) => iso.split("-").reverse().join("/");
+
+/** Como o app agenda os flashcards: intensidade da revisão e, no semestre, as datas das provas do calendário. */
+function SecaoRevisao({ a, setA }: { a: Ajustes; setA: (x: Ajustes) => void }) {
+  const db = useBanco();
+  const [provas, setProvas] = useState<ProvaDoCalendario[] | null>(null);
+  useEffect(() => {
+    if (!a.provasGuiamCards) { setProvas(null); return; }
+    void provasGuardadas(db).then(setProvas);
+    void atualizarProvasDoCalendario(db).then(setProvas).catch(() => undefined);
+  }, [db, a.provasGuiamCards]);
+  const hoje = repo.dataLocal(new Date());
+  const futuras = (provas ?? []).filter((p) => p.data >= hoje);
+  return (
+    <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
+      <p className="lbl mb-3">Ritmo da revisão</p>
+      <div role="radiogroup" aria-label="Intensidade da revisão" className="grid grid-cols-3 gap-3">
+        {INTENSIDADES.map((i) => (
+          <button key={i.id} role="radio" aria-checked={a.intensidade === i.id} onClick={async () => setA(await repo.salvarAjustes(db, { intensidade: i.id }))}
+            className={`rounded-xl border p-3 text-left ${a.intensidade === i.id ? "border-tinta ring-1 ring-tinta" : "border-linha hover:bg-lateral"}`}>
+            <span className="block text-sm font-medium">{i.nome} <span className="num text-apagado">{Math.round(RETENCAO_POR_INTENSIDADE[i.id] * 100)}%</span></span>
+            <span className="block text-xs text-apagado">{i.dica}</span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 px-1 text-xs text-apagado">Vale para todos os cards, no semestre e no treino. Na reta final da residência, suba para Intensiva; em semanas corridas, desça para Leve. Os cards já agendados mudam de prazo só na próxima vez que você os responder.</p>
+      <label className="mt-4 flex cursor-pointer gap-3 rounded-lg px-2 py-2.5 hover:bg-realce">
+        <input type="checkbox" className="mt-1 accent-tinta" checked={a.provasGuiamCards} onChange={async (e) => setA(await repo.salvarAjustes(db, { provasGuiamCards: e.target.checked }))} />
+        <span><span className="block font-medium">Usar as datas das provas do semestre para guiar os cards</span>
+          <span className="text-sm text-apagado">O app procura na Google Agenda (e nos horários cadastrados) eventos com "prova", "avaliação", "exame" ou "P1/P2" no título e o nome da matéria. Nas 8 semanas antes da prova, os cards dessa matéria sobem a retenção para 92% (95% nas últimas 2 semanas) e voltam a cada no máximo 20% do tempo que falta. Passada a prova, tudo volta ao normal.</span></span>
+      </label>
+      {a.provasGuiamCards && (
+        <div className="mt-2 rounded-lg bg-lateral px-4 py-3 text-sm">
+          {provas === null ? "Procurando provas…" : !futuras.length ? (
+            <p className="text-apagado">Nenhuma prova encontrada. {a.calendarioIcs ? "Confira se o título do evento tem a palavra \"prova\" e o nome da matéria." : "Cole o endereço da Google Agenda na tela de Início (Horários) ou cadastre a prova como aula avulsa."}</p>
+          ) : (
+            <ul className="space-y-1">
+              {futuras.slice(0, 8).map((p) => (
+                <li key={`${p.data}${p.titulo}`} className="flex justify-between gap-3">
+                  <span className="truncate">{p.titulo}</span>
+                  <span className="num shrink-0 text-apagado">{dataBr(p.data)} · {p.materia ?? "sem matéria: não guia cards"}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 

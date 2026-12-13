@@ -214,7 +214,7 @@ function Tela({ rota, modo }: { rota: Rota; modo: Modo }) {
     case "desempenho": return <PaginaDesempenho key={modo} />;
     case "ajustes": return <PaginaAjustes importar={rota.importar} />;
     case "materiais": return <PaginaBiblioteca inicial={rota.material ?? null} />;
-    case "questoes": return <PaginaQuestoes temasIniciais={rota.temas ?? []} materia={rota.materia ?? null} questao={rota.questao ?? null} serie={rota.serie ?? null} />;
+    case "questoes": return <PaginaQuestoes temasIniciais={rota.temas ?? []} materia={rota.materia ?? null} questao={rota.questao ?? null} serie={rota.serie ?? null} rever={!!rota.rever} />;
     case "flashcards": return <PaginaFlashcards materia={rota.materia ?? null} revisarTudo={!!rota.revisarTudo} card={rota.card ?? null} foco={rota.foco ?? null} />;
   }
 }

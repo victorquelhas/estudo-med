@@ -1,7 +1,9 @@
-import { createEmptyCard, fsrs, Rating, type Card as CardFsrs, type Grade } from "ts-fsrs";
+import { createEmptyCard, fsrs, Rating, State, type Card as CardFsrs, type Grade } from "ts-fsrs";
 import type { Db } from "./tipos";
 import { numerosDasLacunas } from "../flashcards/lacuna";
 import type { NotaAnki } from "../anki/importar";
+import { ajusteDaProva, provaDoCard, retencaoDaIntensidade } from "./provas-cards";
+import { obterAjustes } from "./repo";
 
 export interface Baralho { id: number; nome: string; origem: string; total: number; novos: number; vencidos: number }
 export interface Card {
@@ -11,7 +13,28 @@ export interface Card {
 }
 export type Nota = 1 | 2 | 3 | 4;
 
-const agenda = fsrs({ enable_fuzz: false, request_retention: 0.9, maximum_interval: 3650 });
+/** Retenção-alvo e intervalo máximo (em dias) usados no agendamento de um card. */
+export interface OpcoesAgenda { retencao: number; intervaloMaximo: number }
+export const OPCOES_PADRAO: OpcoesAgenda = { retencao: 0.9, intervaloMaximo: 3650 };
+
+const agendadores = new Map<string, ReturnType<typeof fsrs>>();
+/** Agendador FSRS para essas opções (guardado, porque criar um é mais caro que usar). */
+function agendadorCom(o: OpcoesAgenda) {
+  const chave = `${o.retencao}|${o.intervaloMaximo}`;
+  let a = agendadores.get(chave);
+  if (!a) { a = fsrs({ enable_fuzz: false, request_retention: o.retencao, maximum_interval: o.intervaloMaximo }); agendadores.set(chave, a); }
+  return a;
+}
+
+/**
+ * Garante o intervalo máximo também no primeiro "Fácil" de um card novo, que a biblioteca não limita.
+ * Cards em aprendizado (voltam em minutos) ficam como estão.
+ */
+function limitar(c: CardFsrs, agora: Date, maximo: number): CardFsrs {
+  if (c.state !== State.Review) return c;
+  const limite = new Date(agora.getTime() + maximo * 86400000);
+  return c.due > limite ? { ...c, due: limite, scheduled_days: maximo } : c;
+}
 
 /** Estado salvo (JSON com datas em texto) → card do ts-fsrs. */
 function estado(c: Pick<Card, "fsrs">): CardFsrs {
@@ -235,9 +258,30 @@ export async function filaDeRevisao(db: Db, baralho: number | number[] | null, a
   return [...vencidos, ...novos, ...adiantados];
 }
 
+/**
+ * Retenção-alvo e intervalo máximo deste card agora: a intensidade escolhida em Ajustes e, se o
+ * usuário ligou a opção, a prova mais próxima da matéria do card (calendário).
+ */
+export async function opcoesDoCard(db: Db, card: Pick<Card, "guid">, agora = new Date()): Promise<OpcoesAgenda> {
+  const a = await obterAjustes(db);
+  const base = retencaoDaIntensidade(a.intensidade);
+  if (!a.provasGuiamCards) return { retencao: base, intervaloMaximo: OPCOES_PADRAO.intervaloMaximo };
+  const prova = await provaDoCard(db, card.guid, agora);
+  const ajuste = prova ? ajusteDaProva(prova.dias, base) : null;
+  return { retencao: ajuste?.retencao ?? base, intervaloMaximo: ajuste?.intervaloMaximo ?? OPCOES_PADRAO.intervaloMaximo };
+}
+
+/** Quantas vezes o card foi esquecido (respondido "Errei" depois de já ter sido aprendido). */
+export function lapsosDoCard(card: Pick<Card, "fsrs">): number {
+  try { return (JSON.parse(card.fsrs) as { lapses?: number }).lapses ?? 0; } catch { return 0; }
+}
+/** A partir desta quantidade de lapsos o app sugere reescrever, dividir ou criar um mnemônico para o card. */
+export const LAPSOS_PARA_REESCREVER = 8;
+
 /** Quanto tempo até a próxima revisão em cada resposta, para mostrar nos botões. */
-export function previsao(card: Pick<Card, "fsrs">, agora = new Date()): Record<Nota, string> {
-  const r = agenda.repeat(estado(card), agora);
+export function previsao(card: Pick<Card, "fsrs">, agora = new Date(), opcoes: OpcoesAgenda = OPCOES_PADRAO): Record<Nota, string> {
+  const r = agendadorCom(opcoes).repeat(estado(card), agora);
+  const due = (g: Grade) => limitar(r[g].card, agora, opcoes.intervaloMaximo).due;
   const fmt = (d: Date) => {
     const min = Math.round((d.getTime() - agora.getTime()) / 60000);
     if (min < 60) return `${Math.max(1, min)} min`;
@@ -247,14 +291,15 @@ export function previsao(card: Pick<Card, "fsrs">, agora = new Date()): Record<N
     if (dias < 365) return `${Math.round(dias / 30)} m`;
     return `${(dias / 365).toFixed(1).replace(".", ",")} a`;
   };
-  return { 1: fmt(r[Rating.Again].card.due), 2: fmt(r[Rating.Hard].card.due), 3: fmt(r[Rating.Good].card.due), 4: fmt(r[Rating.Easy].card.due) };
+  return { 1: fmt(due(Rating.Again)), 2: fmt(due(Rating.Hard)), 3: fmt(due(Rating.Good)), 4: fmt(due(Rating.Easy)) };
 }
 
 /** Registra a resposta e agenda a próxima revisão. */
 export async function responder(db: Db, cardId: number, nota: Nota, agora = new Date()): Promise<Card> {
   const [c] = await db.select<Card>("SELECT * FROM cards WHERE id = ?", [cardId]);
   if (!c) throw new Error("Card não encontrado.");
-  const { card } = agenda.next(estado(c), agora, nota as Grade);
+  const opcoes = await opcoesDoCard(db, c, agora);
+  const card = limitar(agendadorCom(opcoes).next(estado(c), agora, nota as Grade).card, agora, opcoes.intervaloMaximo);
   await db.execute("INSERT INTO revisoes (card_id, nota, revisado_em, estado_antes) VALUES (?, ?, ?, ?)", [cardId, nota, agora.toISOString(), c.fsrs]);
   await db.execute("UPDATE cards SET fsrs = ?, vence_em = ? WHERE id = ?", [JSON.stringify(card), card.due.toISOString(), cardId]);
   return { ...c, fsrs: JSON.stringify(card), vence_em: card.due.toISOString() };
@@ -279,20 +324,50 @@ export async function suspender(db: Db, cardId: number, suspenso: boolean): Prom
 export interface ErroDeQuestao {
   ref: string; enunciado: string; banca: string | null; ano: number | null;
   alternativas: { letra: string; texto: string }[]; gabarito: string | null; resposta: string | null; caminho: string;
+  /** Comentários do banco sobre a questão (o porquê do gabarito). */
+  comentarios?: string[];
 }
 
-/** Card básico a partir de uma questão errada: frente = enunciado; verso = alternativa certa e a marcada. */
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const emHtml = (t: string) => esc(t.trim()).replace(/\n+/g, "<br>");
+/** Corta o comentário na frase mais próxima do limite, para o card não virar um texto de apostila. */
+function resumoDoComentario(comentarios: string[] | undefined, limite = 700): string {
+  const texto = (comentarios ?? []).map((c) => c.trim()).filter(Boolean).join("\n");
+  if (texto.length <= limite) return texto;
+  const corte = texto.slice(0, limite);
+  const fim = Math.max(corte.lastIndexOf(". "), corte.lastIndexOf(".\n"));
+  return `${fim > limite * 0.5 ? corte.slice(0, fim + 1) : corte.trimEnd()}…`;
+}
+
+/** Resposta curta o bastante para virar lacuna (conduta, diagnóstico, droga), e não "Certo/Errado" nem um parágrafo. */
+const serveParaLacuna = (certa: { texto: string } | undefined, alternativas: { texto: string }[]) =>
+  !!certa && certa.texto.trim().length >= 3 && certa.texto.trim().length <= 140
+  && !(alternativas.length === 2 && alternativas.every((a) => /^(certo|errado|verdadeiro|falso)\b/i.test(a.texto.trim())));
+
+/**
+ * Card a partir de uma questão errada, para lembrar de memória (e não só reconhecer):
+ * - resposta curta (conduta, diagnóstico, droga): card de lacuna, com o enunciado e a resposta escondida;
+ * - resposta longa ou certo/errado: card básico, com o enunciado na frente e a resposta no verso.
+ * O porquê do gabarito (comentário do banco) e a alternativa que você marcou vêm depois de virar.
+ */
 export function cardDoErro(e: ErroDeQuestao): CardNovo {
   const certa = e.alternativas.find((a) => a.letra === e.gabarito);
   const marcada = e.alternativas.find((a) => a.letra === e.resposta);
   const origem = [e.banca, e.ano].filter(Boolean).join(" ");
   const tema = e.caminho.split(" › ").pop();
+  const cabecalho = `<b>${esc(tema ?? "")}</b>${origem ? ` <span>(${esc(origem)})</span>` : ""}<br>${emHtml(e.enunciado)}`;
+  const porque = resumoDoComentario(e.comentarios);
+  const extra = [
+    porque ? `<b>Por quê:</b> ${emHtml(porque)}` : "",
+    marcada && marcada !== certa ? `Você marcou ${esc(marcada.letra)}) ${esc(marcada.texto)}` : "",
+  ].filter(Boolean).join("<br><br>");
+  if (serveParaLacuna(certa, e.alternativas)) {
+    const resposta = certa!.texto.trim().replace(/::/g, ":").replace(/\}\}/g, "} }");
+    return { frente: `${cabecalho}<br><br><b>Resposta:</b> {{c1::${resposta}}}`, verso: extra, origem: "erro", questaoRef: e.ref };
+  }
   return {
-    frente: `<b>${tema}</b>${origem ? ` <span>(${origem})</span>` : ""}<br>${e.enunciado.replace(/\n/g, "<br>")}`,
-    verso: [
-      certa ? `<b>${certa.letra}) ${certa.texto}</b>` : `Gabarito: ${e.gabarito ?? "—"}`,
-      marcada && marcada !== certa ? `<br>Você marcou ${marcada.letra}) ${marcada.texto}` : "",
-    ].join(""),
+    frente: `${cabecalho}<br><br><i>Responda de memória antes de virar.</i>`,
+    verso: [certa ? `<b>${esc(certa.letra)}) ${esc(certa.texto)}</b>` : `Gabarito: ${esc(e.gabarito ?? "—")}`, extra].filter(Boolean).join("<br><br>"),
     origem: "erro",
     questaoRef: e.ref,
   };

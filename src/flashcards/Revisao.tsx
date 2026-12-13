@@ -11,11 +11,46 @@ import { frenteDaLacuna, versoDaLacuna } from "./lacuna";
 import { useEscopoBaralhos } from "./escopo";
 import type { FocoRevisao, MateriaPratica } from "../navegacao";
 import { HtmlCard } from "./Editor";
+import { atualizarProvasDoCalendario } from "../db/provas-cards";
 
 /** Frente e verso prontos para mostrar (lacuna ou básico). */
 function lados(c: Card) {
   if (c.tipo === "lacuna") return { frente: frenteDaLacuna(c.frente, c.ord + 1), verso: versoDaLacuna(c.frente, c.ord + 1) + (c.verso ? `<hr>${c.verso}` : "") };
   return { frente: c.frente, verso: c.verso };
+}
+
+/**
+ * Aviso de card muito esquecido: costuma ser card grande ou confuso. Deixa reescrever ali mesmo
+ * (a agenda do card é mantida) ou tirar o card da fila por agora.
+ */
+function AvisoDeLapsos({ card, lapsos, aoMudar }: { card: Card; lapsos: number; aoMudar: () => void }) {
+  const db = useBanco();
+  const [editando, setEditando] = useState(false);
+  const [frente, setFrente] = useState(card.frente);
+  const [verso, setVerso] = useState(card.verso);
+  const [erro, setErro] = useState<string | null>(null);
+  return (
+    <div className="mb-4 rounded-xl border border-acento/40 bg-acento/10 p-4 text-sm">
+      <p><span className="font-semibold">Você já esqueceu este card {lapsos} vezes.</span> Costuma ajudar reescrever com menos informação, dividir em dois cards ou criar uma imagem ou frase mnemônica.</p>
+      {!editando ? (
+        <div className="mt-3 flex gap-2">
+          <Botao variante="secundario" onClick={() => setEditando(true)}>Reescrever agora</Botao>
+          <Botao variante="fantasma" onClick={async () => { await fc.suspender(db, card.id, true); aoMudar(); }}>Suspender por agora</Botao>
+        </div>
+      ) : (
+        <div className="mt-3 space-y-2">
+          <textarea className="min-h-20 w-full rounded-lg border border-borda-campo bg-superficie p-2" value={frente} onChange={(e) => setFrente(e.target.value)} aria-label="Frente do card" />
+          <textarea className="min-h-16 w-full rounded-lg border border-borda-campo bg-superficie p-2" value={verso} onChange={(e) => setVerso(e.target.value)} aria-label="Verso do card" />
+          {card.tipo === "lacuna" && <p className="text-xs text-apagado">Mantenha as lacunas no formato {"{{c1::resposta}}"}.</p>}
+          {erro && <p className="text-xs text-acento-texto">{erro}</p>}
+          <div className="flex gap-2">
+            <Botao onClick={async () => { try { await fc.editarNota(db, card.guid, frente, verso); aoMudar(); } catch (e) { setErro(e instanceof Error ? e.message : String(e)); } }}>Salvar</Botao>
+            <Botao variante="fantasma" onClick={() => setEditando(false)}>Cancelar</Botao>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 const ROTULOS: Record<Nota, string> = { 1: "Errei", 2: "Difícil", 3: "Bom", 4: "Fácil" };
@@ -45,6 +80,18 @@ export function Revisao({ baralho, nome, materia, foco, aoSair }: { baralho: num
   useEffect(() => { void recarregar(); }, [recarregar]);
 
   const card = fila?.[0];
+  // Retenção-alvo e prova do card atual (Ajustes), para os prazos mostrados nos botões.
+  const [opcoes, setOpcoes] = useState<fc.OpcoesAgenda>(fc.OPCOES_PADRAO);
+  useEffect(() => {
+    if (!card) return;
+    let vivo = true;
+    void fc.opcoesDoCard(db, card).then((o) => { if (vivo) setOpcoes(o); }).catch(() => undefined);
+    return () => { vivo = false; };
+  }, [db, card]);
+  // Com a opção ligada, procura as provas do calendário ao abrir a revisão (usa a cópia guardada da agenda se estiver sem internet).
+  useEffect(() => {
+    void repo.obterAjustes(db).then((a) => a.provasGuiamCards ? atualizarProvasDoCalendario(db) : undefined).catch(() => undefined);
+  }, [db]);
   const responder = useCallback(async (n: Nota) => {
     if (!card) return;
     await fc.responder(db, card.id, n);
@@ -74,7 +121,8 @@ export function Revisao({ baralho, nome, materia, foco, aoSair }: { baralho: num
     );
   }
   const l = lados(card);
-  const prev = fc.previsao(card);
+  const prev = fc.previsao(card, new Date(), opcoes);
+  const lapsos = fc.lapsosDoCard(card);
   return (
     <div className="mx-auto max-w-3xl p-8">
       <div className="mb-4 flex items-center gap-3">
@@ -83,6 +131,7 @@ export function Revisao({ baralho, nome, materia, foco, aoSair }: { baralho: num
         <div className="flex-1" />
         <Botao variante="fantasma" disabled={!feitos} onClick={async () => { const id = await fc.desfazerUltima(db); if (id) vistos.current.delete(id); setFeitos((x) => Math.max(0, x - 1)); await recarregar(); }}>Desfazer</Botao>
       </div>
+      {lapsos >= fc.LAPSOS_PARA_REESCREVER && <AvisoDeLapsos key={card.id} card={card} lapsos={lapsos} aoMudar={() => void recarregar()} />}
       <article className="min-h-64 rounded-xl border border-linha bg-superficie p-8 text-lg leading-relaxed [&_.lacuna]:text-acento-texto [&_hr]:my-3 [&_hr]:border-linha">
         <HtmlCard html={l.frente} />
         {virado && <><hr className="my-5 border-linha" /><HtmlCard html={l.verso} /></>}

@@ -4,6 +4,7 @@ import { normalizar } from "./repo";
 import seedTopicos from "./topicos-seed.json";
 import type { QuestaoNova } from "../importar/colar";
 import { normalizarBanca } from "../importar/colar";
+import { registrarResultadoNaRevisao } from "./revisao-questoes";
 
 /** Nomes do banco que mudaram na árvore do app. */
 const NOME_NO_APP: Record<string, string> = { Obstetricia: "Obstetrícia", Otorrinologia: "Otorrinolaringologia" };
@@ -146,11 +147,13 @@ export async function contarPorEspecialidade(banco: Db): Promise<Record<string, 
 
 // ---------- Tentativas (no estudo.db) ----------
 
-export async function registrarTentativa(db: Db, t: { ref: string; banca: string | null; especialidade: string; resposta: string | null; acertou: boolean; modo: string }): Promise<void> {
+export async function registrarTentativa(db: Db, t: { ref: string; banca: string | null; especialidade: string; resposta: string | null; acertou: boolean; modo: string; comGabarito?: boolean }): Promise<void> {
   await db.execute(
     "INSERT INTO tentativas (questao_ref, banca, especialidade, resposta, acertou, modo) VALUES (?, ?, ?, ?, ?, ?)",
     [t.ref, t.banca, t.especialidade, t.resposta, t.acertou ? 1 : 0, t.modo],
   );
+  // Questão com resposta marcada entra na revisão espaçada se errou; sem resposta (discursiva, "ver gabarito") não conta.
+  if (t.resposta !== null && t.comGabarito !== false) await registrarResultadoNaRevisao(db, t.ref, t.acertou);
 }
 
 /** Referências das questões já respondidas. */

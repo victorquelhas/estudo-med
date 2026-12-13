@@ -4,6 +4,7 @@ import * as repo from "../db/repo";
 import type { ProvaAlvo } from "../db/repo";
 import * as bq from "../db/questoes";
 import * as mt from "../db/materias";
+import * as rq from "../db/revisao-questoes";
 import type { Cand } from "../db/materias";
 import { abrirBancoQuestoes, bancoInstalado, instalarBanco } from "../db/tauri";
 import type { Db } from "../db/tipos";
@@ -18,7 +19,7 @@ import type { MateriaPratica, SeriePronta, Tema } from "../navegacao";
 
 const NACIONAL = (presets.presets as unknown as PerfilProva[]).find((p) => p.id === "enamed")!;
 
-export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = null, serie = null }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null; questao?: number | null; serie?: SeriePronta | null }) {
+export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = null, serie = null, rever = false }: { temasIniciais?: { especialidade: string; topico: string }[]; materia?: MateriaPratica | null; questao?: number | null; serie?: SeriePronta | null; rever?: boolean }) {
   const [estado, setEstado] = useState<"verificando" | "faltando" | Db>("verificando");
   const { erro, rodar } = useAcao();
 
@@ -43,7 +44,7 @@ export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = n
       </div>
     );
   }
-  return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} questaoInicial={questao} serie={serie} />;
+  return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} questaoInicial={questao} serie={serie} reverInicial={rever} />;
 }
 
 /** De onde vêm as questões do treino rápido. */
@@ -62,7 +63,7 @@ const SEMESTRE_TODO = "semestre";
  * ou Simulado (geral, de uma prova ou de um tema, com cronômetro e inéditas). Cada caminho mostra só
  * as opções dele.
  */
-function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, serie = null }: { banco: Db; temasIniciais: Tema[]; materiaInicial: MateriaPratica | null; questaoInicial?: number | null; serie?: SeriePronta | null }) {
+function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, serie = null, reverInicial = false }: { banco: Db; temasIniciais: Tema[]; materiaInicial: MateriaPratica | null; questaoInicial?: number | null; serie?: SeriePronta | null; reverInicial?: boolean }) {
   const db = useBanco();
   const escopo = useEscopo();
   const { modo: modoApp, semestreId, semestreNome } = useModo();
@@ -84,6 +85,16 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
   const [sessao, setSessao] = useState<{ modo: Modo; questoes: Cand[]; porOrigem: Origem; segundos: number | null } | null>(
     serie?.questoes.length ? { modo: "tema", questoes: serie.questoes, porOrigem: { propria: 0, irmas: 0, outras: serie.questoes.length }, segundos: null } : null);
   const [todasProvas, setTodasProvas] = useState<ProvaAlvo[]>([]);
+  // Questões erradas que já podem ser revistas (1, 7 e 30 dias depois do erro).
+  const [paraRever, setParaRever] = useState<number | null>(null);
+  const iniciarRevisao = () => rodar(async () => {
+    const lista = await rq.questoesParaRever(db);
+    const cands = (await mt.candidatasPorRefs(banco, lista.map((x) => x.ref))).map((c) => ({ ...c, jaFeita: true }));
+    if (!cands.length) { setErro("Nenhuma questão para rever agora."); return; }
+    setSessao({ modo: "tema", questoes: cands, porOrigem: { propria: 0, irmas: 0, outras: cands.length }, segundos: null });
+  });
+  useEffect(() => { void rq.questoesParaRever(db).then((l) => setParaRever(l.length)); }, [db, banco]);
+  useEffect(() => { if (reverInicial) void iniciarRevisao(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Simulado: geral (média das provas-alvo), de uma prova, ou de um tema.
   const [tipoSim, setTipoSim] = useState<"geral" | "prova" | "tema">("geral");
   const [provaSim, setProvaSim] = useState<number | null>(null);
@@ -210,6 +221,13 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
         <p className="text-sm text-apagado"><span className="num">{totalBanco.toLocaleString("pt-BR")}</span> questões no banco. {textoBancas}</p>
       </header>
 
+      {!!paraRever && (
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-linha bg-superficie p-4">
+          <p className="text-sm"><span className="num font-semibold">{paraRever}</span> {paraRever === 1 ? "questão que você errou está" : "questões que você errou estão"} na hora de ser {paraRever === 1 ? "revista" : "revistas"}.
+            <span className="block text-xs text-apagado">Elas voltam 1, 7 e 30 dias depois do erro; acertar nos três encerra.</span></p>
+          <Botao variante="acento" onClick={() => void iniciarRevisao()}>Rever agora</Botao>
+        </div>
+      )}
       <div className="mb-5 grid grid-cols-2 gap-2">
         {([[false, "Treino rápido", "Uma matéria, um tema, uma área ou tudo. Gabarito a cada questão."], [true, "Simulado", "Distribuição da prova-alvo, cronômetro opcional; gabarito só no fim."]] as const).map(([sim, rotulo, dica]) => (
           <button key={rotulo} onClick={() => setSimulado(sim)} aria-pressed={simulado === sim}
