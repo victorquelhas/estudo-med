@@ -344,7 +344,7 @@ export async function gerarCardsDosErros(db: Db, banco: Db, temas: Pick<TemaDese
       const [linha] = await banco.select<{ id: number }>(ref.startsWith("id:") ? "SELECT id FROM questoes WHERE id = ?" : "SELECT id FROM questoes WHERE codigo_ext = ?", [ref.startsWith("id:") ? Number(ref.slice(3)) : ref]);
       const q = linha && (await obterQuestao(banco, linha.id));
       if (!q || !q.gabarito || !q.alternativas.length) continue;
-      const id = await criarCardDoErro(db, { ref, enunciado: q.enunciado, banca: q.banca, ano: q.ano, alternativas: q.alternativas, gabarito: q.gabarito, resposta: resposta.get(ref) ?? null, caminho: t.caminho }, topicoId);
+      const id = await criarCardDoErro(db, { ref, enunciado: q.enunciado, banca: q.banca, ano: q.ano, alternativas: q.alternativas, gabarito: q.gabarito, resposta: resposta.get(ref) ?? null, caminho: t.caminho, comentarios: q.comentarios }, topicoId);
       if (id) {
         criados++;
         const [c] = await db.select<{ guid: string }>("SELECT guid FROM cards WHERE id = ?", [id]);

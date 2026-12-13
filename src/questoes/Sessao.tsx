@@ -60,13 +60,13 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
   const [cardCriado, setCardCriado] = useState<boolean | null>(null);
   useEffect(() => { void repo.obterAjustes(db).then((a) => setCardsAuto(a.cardsDosErros)); }, [db]);
   const erroDe = (x: Questao, resp: string | null, caminho: string): fc.ErroDeQuestao =>
-    ({ ref: x.ref, enunciado: x.enunciado, banca: x.banca, ano: x.ano, alternativas: x.alternativas, gabarito: x.gabarito, resposta: resp, caminho: x.topicos[0] ?? caminho });
+    ({ ref: x.ref, enunciado: x.enunciado, banca: x.banca, ano: x.ano, alternativas: x.alternativas, gabarito: x.gabarito, resposta: resp, caminho: x.topicos[0] ?? caminho, comentarios: x.comentarios });
 
   const responder = async (letra: string | null) => {
     if (!q || escolha !== null) return;
     const acertou = !!letra && letra === q.gabarito;
     setCardCriado(null);
-    await bq.registrarTentativa(db, { ref: q.ref, banca: q.banca, especialidade: atual.especialidade, resposta: letra, acertou, modo });
+    await bq.registrarTentativa(db, { ref: q.ref, banca: q.banca, especialidade: atual.especialidade, resposta: letra, acertou, modo, comGabarito: !!q.gabarito });
     if (!acertou && q.gabarito && cardsAuto && !simulado) { await cardDoErro(db, erroDe(q, letra, atual.caminho)); setCardCriado(true); }
     setRespostas((r) => [...r, { questao: q, especialidade: atual.especialidade, resposta: letra, acertou }]);
     setEscolha(letra ?? "");
@@ -197,7 +197,7 @@ function Resultado({ banco, questoes, simulado, cardsAuto, respostas, total, esg
   const [cards, setCards] = useState<number | null>(null);
   const criarCards = useCallback(async () => {
     let n = 0;
-    for (const r of erradas) if (await cardDoErro(db, { ref: r.questao.ref, enunciado: r.questao.enunciado, banca: r.questao.banca, ano: r.questao.ano, alternativas: r.questao.alternativas, gabarito: r.questao.gabarito, resposta: r.resposta, caminho: r.questao.topicos[0] ?? r.especialidade })) n++;
+    for (const r of erradas) if (await cardDoErro(db, { ref: r.questao.ref, enunciado: r.questao.enunciado, banca: r.questao.banca, ano: r.questao.ano, alternativas: r.questao.alternativas, gabarito: r.questao.gabarito, resposta: r.resposta, caminho: r.questao.topicos[0] ?? r.especialidade, comentarios: r.questao.comentarios })) n++;
     setCards(n);
   }, [db, erradas]);
   // eslint-disable-next-line react-hooks/exhaustive-deps

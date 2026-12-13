@@ -22,7 +22,7 @@ export type Rota =
   | { pagina: "desempenho" }
   | { pagina: "ajustes"; importar?: boolean }
   | { pagina: "materiais"; material?: number }
-  | { pagina: "questoes"; temas?: Tema[]; materia?: MateriaPratica; questao?: number; serie?: SeriePronta }
+  | { pagina: "questoes"; temas?: Tema[]; materia?: MateriaPratica; questao?: number; serie?: SeriePronta; rever?: boolean }
   | { pagina: "flashcards"; materia?: MateriaPratica; revisarTudo?: boolean; card?: { baralho: number; guid: string }; foco?: FocoRevisao };
 
 export type Pagina = Rota["pagina"];

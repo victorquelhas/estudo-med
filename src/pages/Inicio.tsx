@@ -3,6 +3,7 @@ import * as repo from "../db/repo";
 import * as mt from "../db/materias";
 import * as ini from "../db/inicio";
 import { filaDeRevisao } from "../db/flashcards";
+import { questoesParaRever } from "../db/revisao-questoes";
 import { aplicarFiltroOsler } from "../db/osler";
 import type { Materia, Semestre, TopicoDaMateria } from "../db/tipos";
 import { useBanco, useBancoQuestoes } from "../contexto";
@@ -93,12 +94,14 @@ export function InicioSemestre() {
   const [cardsPendentes, setCardsPendentes] = useState(0);
   const [feito, setFeito] = useState({ questoes: 0, acertos: 0, cards: 0 });
   const [temas, setTemas] = useState<ini.DesempenhoTema[] | null>(null);
+  const [reverQuestoes, setReverQuestoes] = useState(0);
 
   useEffect(() => {
     void (async () => {
       const a = await repo.obterAjustes(db);
       setNome(a.nome.trim()); setMeta(a.metaQuestoes);
       setFeito(await ini.feitoHoje(db));
+      setReverQuestoes((await questoesParaRever(db)).length);
       const s = await repo.obterSemestreAtual(db);
       setSemestre(s);
       if (!s) return;
@@ -162,6 +165,7 @@ export function InicioSemestre() {
               {cardsPendentes ? "Começar pelos cards" : "Começar pelas questões"}
             </BotaoEscuro>
             <BotaoEscuro disabled={!ids.length} onClick={() => praticarMateria(doSemestre)}>Só questões</BotaoEscuro>
+            {reverQuestoes > 0 && <BotaoEscuro onClick={() => navegar({ pagina: "questoes", rever: true })}>Rever {plural(reverQuestoes, "erro", "erros")}</BotaoEscuro>}
           </>} />
         <ProximasAulas semestreId={semestre.id} materias={listaMaterias} plano={aulasDoPlano} aoContar={setAulasSemana} />
       </div>
@@ -221,12 +225,14 @@ export function InicioTreino() {
   const [cardsPendentes, setCardsPendentes] = useState(0);
   const [feito, setFeito] = useState({ questoes: 0, acertos: 0, cards: 0 });
   const [provas, setProvas] = useState<repo.ProvaAlvo[]>([]);
+  const [reverQuestoes, setReverQuestoes] = useState(0);
 
   useEffect(() => {
     void (async () => {
       const a = await repo.obterAjustes(db);
       setNome(a.nome.trim()); setMeta(a.metaQuestoes);
       setFeito(await ini.feitoHoje(db));
+      setReverQuestoes((await questoesParaRever(db)).length);
       const visiveis = await aplicarFiltroOsler(db, "treino", null);
       setCardsPendentes((await filaDeRevisao(db, visiveis ? [...visiveis] : null, new Date(), a.novosPorDia)).length);
       setProvas(await repo.obterProvasAlvo(db, "treino"));
@@ -249,6 +255,7 @@ export function InicioTreino() {
           botoes={<>
             <BotaoEscuro acento disabled={!cardsPendentes} onClick={() => navegar({ pagina: "flashcards", revisarTudo: true })}>Revisar cards</BotaoEscuro>
             <BotaoEscuro onClick={() => navegar({ pagina: "questoes" })}>Fazer questões</BotaoEscuro>
+            {reverQuestoes > 0 && <BotaoEscuro onClick={() => navegar({ pagina: "questoes", rever: true })}>Rever {plural(reverQuestoes, "erro", "erros")}</BotaoEscuro>}
           </>} />
         <div className="flex flex-col gap-4">
           <WidgetDesempenho aoAbrir={() => navegar({ pagina: "desempenho" })} />

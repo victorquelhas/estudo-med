@@ -70,6 +70,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "erros reportados nas questoes",
         sql: include_str!("../migrations/0010_reportes.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 11,
+        description: "questoes erradas que voltam em intervalos espacados",
+        sql: include_str!("../migrations/0011_revisao_questoes.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 
