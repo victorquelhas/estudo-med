@@ -11,17 +11,49 @@
   },
   "app": {
     "windows": [
-      { "title": "Estudo Med", "width": 1200, "height": 800, "minWidth": 900, "minHeight": 600, "dragDropEnabled": false }
+      {
+        "title": "Estudo Med",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 900,
+        "minHeight": 600,
+        "dragDropEnabled": false
+      }
     ],
-    "security": { "csp": null }
+    "security": {
+      "csp": null
+    }
   },
   "plugins": {
-    "sql": { "preload": ["sqlite:estudo.db"] }
+    "sql": {
+      "preload": [
+        "sqlite:estudo.db"
+      ]
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJDQjJCNzI2RkZEMzU1NzUKUldSMVZkUC9KcmV5dkV2cXV4RVVROHBIam81YkJmQVEycjhIZUlia3RTWW5pakYyd3NTWkljZHUK",
+      "endpoints": [
+        "https://github.com/victorquelhas/estudo-med/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   },
   "bundle": {
     "active": true,
-    "targets": ["dmg", "app"],
+    "targets": [
+      "dmg",
+      "app"
+    ],
     "category": "Education",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": false
   }
 }

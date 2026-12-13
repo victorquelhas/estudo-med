@@ -448,10 +448,16 @@ export interface Ajustes {
   bancoVersao: string | null;
   /** Endereço secreto da Google Agenda no formato iCal (.ics), para mostrar as aulas no Início. */
   calendarioIcs: string;
+  /** Tutoriais de primeiro uso já vistos (cada um aparece sozinho uma vez só). */
+  tutoriais: Partial<Record<Tutorial, boolean>>;
 }
+export type Tutorial = "geral" | "semestre" | "treino";
 export type Modo = "semestre" | "treino";
 export type UsoBancasAlvo = "priorizar" | "so" | "ignorar";
-const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: "", bancoLinkVersao: "", bancoVersao: null, calendarioIcs: "" };
+/** Links padrão do banco de questões no Google Drive (atualização pela internet). */
+export const LINK_BANCO_PADRAO = "https://drive.google.com/file/d/1KkSdbbCHXXlbGyiy8LS7GX3En5tVoB-p/view?usp=drive_link";
+export const LINK_VERSAO_PADRAO = "https://drive.google.com/file/d/1TOBr40PWI8FC-SF289dy6bchGaMo5Ft2/view?usp=drive_link";
+const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {} };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");
@@ -461,7 +467,16 @@ export async function obterAjustes(db: Db): Promise<Ajustes> {
     salvo.usoBancasAlvo = salvo.priorizarBancasNoTema === false ? "ignorar" : salvo.soBancasAlvoNosTopicos ? "so" : "priorizar";
   }
   delete salvo.priorizarBancasNoTema; delete salvo.soBancasAlvoNosTopicos;
+  // Link em branco volta ao padrão (os links do Drive do banco oficial).
+  if (!salvo.bancoLinkArquivo?.trim()) delete salvo.bancoLinkArquivo;
+  if (!salvo.bancoLinkVersao?.trim()) delete salvo.bancoLinkVersao;
   return { ...AJUSTES_PADRAO, ...salvo };
+}
+
+/** Marca um tutorial como visto (não aparece mais sozinho). */
+export async function marcarTutorialVisto(db: Db, t: Tutorial): Promise<Ajustes> {
+  const a = await obterAjustes(db);
+  return salvarAjustes(db, { tutoriais: { ...a.tutoriais, [t]: true } });
 }
 
 export async function salvarAjustes(db: Db, mudancas: Partial<Ajustes>): Promise<Ajustes> {

@@ -18,6 +18,8 @@ import { InicioSemestre, InicioTreino } from "./pages/Inicio";
 import { PaginaMateria } from "./pages/Materia";
 import { BuscaGeral } from "./components/BuscaGeral";
 import { AvisoBancoNovo, ReaplicarApendices } from "./components/AtualizarBanco";
+import { AvisoAppNovo } from "./components/AtualizarApp";
+import { TutorialPrimeiroUso } from "./tutoriais/PrimeiroUso";
 
 const ICONES: Record<Pagina, ReactNode> = {
   inicio: <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
@@ -62,7 +64,7 @@ function ProvasAtuais({ db, pagina }: { db: Db; pagina: Pagina }) {
   useEffect(() => { void obterProvasAlvo(db).then((p) => setNomes(p.map((x) => x.nome))); }, [db, pagina]);
   if (!nomes) return null;
   return (
-    <div className="flex flex-col gap-0.5 border-t border-linha px-3 pt-4">
+    <div data-tour="provas-atuais" className="flex flex-col gap-0.5 border-t border-linha px-3 pt-4">
       <span className="lbl">Provas-alvo</span>
       {nomes.length ? <span className="line-clamp-2 font-semibold">{nomes.slice(0, 3).join(", ")}{nomes.length > 3 ? ` e mais ${nomes.length - 3}` : ""}</span>
         : <span className="text-xs text-apagado">Nenhuma escolhida</span>}
@@ -87,7 +89,7 @@ function SemestreAtual({ db, pagina }: { db: Db; pagina: Pagina }) {
   }, [db, pagina]);
   if (!resumo) return null;
   return (
-    <div className="flex flex-col gap-0.5 border-t border-linha px-3 pt-4">
+    <div data-tour="semestre-atual" className="flex flex-col gap-0.5 border-t border-linha px-3 pt-4">
       <span className="lbl">Semestre atual</span>
       <span className="font-semibold">{resumo.nome}</span>
       <span className="num text-xs text-apagado">
@@ -154,7 +156,7 @@ export default function App() {
 
   const pagina = rota.pagina;
   const itemMenu = (m: { id: Pagina; rotulo: string }) => (
-    <button key={m.id} onClick={() => navegar({ pagina: m.id } as Rota)} aria-current={pagina === m.id ? "page" : undefined}
+    <button key={m.id} data-tour={`menu-${m.id}`} onClick={() => navegar({ pagina: m.id } as Rota)} aria-current={pagina === m.id ? "page" : undefined}
       className={`flex h-10 items-center gap-3 rounded-lg px-3 text-left ${pagina === m.id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce hover:text-tinta"}`}>
       <svg className="i" viewBox="0 0 24 24" aria-hidden="true">{ICONES[m.id]}</svg>
       {m.rotulo}
@@ -193,7 +195,9 @@ export default function App() {
       </div>
       <BuscaGeral aberta={buscaAberta} aoFechar={() => setBuscaAberta(false)} />
       <AvisoBancoNovo />
+      <AvisoAppNovo />
       <ReaplicarApendices />
+      <TutorialPrimeiroUso key={modo} tipo={modo} />
       </ModoContexto.Provider>
     </BancoContexto.Provider>
   );

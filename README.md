@@ -23,11 +23,18 @@ O plano completo está no doc "Arquitetura do app de estudo de medicina".
 | 3 | Flashcards com FSRS: revisão diária, cards básicos e de lacuna, cards dos erros nas questões, importar e exportar .apkg do Anki | Pronta. Imagens nos cards: botão Imagem, colar (Cmd+V) uma imagem copiada (do Google também, inclusive só o endereço da imagem) ou arrastar o arquivo; ficam na pasta de mídia do app e vão e vêm nos .apkg do Anki. Áudio dos baralhos do Anki ainda não toca |
 | 3b | **Flashcards Osler pré-feitos**: o baralho Osler (60.673 notas) vem dentro do banco de questões (tabelas `osler_notas` e `osler_midia`, montadas por `node ferramentas/osler/montar-osler.mjs "<Osler.apkg>" "<questoes.sqlite>" [--midia]`), classificado nos mesmos temas das questões: pelo caminho do baralho do Osler (`ferramentas/osler/mapa-baralhos.mjs`, revisado à mão) e, quando o caminho não basta, pelo texto comparado às questões e às notas de cada tema. A montagem também cria no banco os temas que o Osler cobre e o banco não tinha (especialidades Anatomia, Semiologia, Alergia e Imunologia; Trauma, Hérnias, Vias Biliares, Urologia, Anestesiologia, Pré e Pós-operatório em Cirurgia; Ética Médica e Medicina Legal; Dislipidemia; TEP e Intersticiais) e liga a eles as questões cujo texto fica claramente mais perto deles. Na aba Flashcards, "Deseja usar flashcards Osler pré-feitos?": no treino, entra o baralho inteiro; no semestre, só os temas escolhidos nas matérias (temas novos entram sozinhos). Os cards ficam em `Osler › Especialidade › Tema`, ligados ao tema; desmarcar só esconde, o progresso fica. As imagens (16.070, em WebP; GIFs de ultrassom viram WebP animado) ficam em `osler_midia`: `ferramentas/osler/extrair-midia.mjs` tira do .apkg completo (2,7 GB) só as usadas, em partes .zip, e `ferramentas/osler/importar-midia.mjs` grava as partes no banco (que passa de ~300 MB para ~730 MB); ao copiar, o app salva cada imagem na pasta de mídia dos flashcards. Nota cuja imagem não está no banco espera | Pronta |
 | 4 | Biblioteca: PDFs e outros arquivos guardados no Mac (abrem no app padrão, com busca no texto dos PDFs), resumos escritos no app com Markdown simples (títulos, negrito, destaque, listas, tabelas) e links; tudo ligado a matérias e temas, com a aba Materiais em cada matéria | Pronta |
+| 0h | **Atualização do próprio app** pelo GitHub Releases: ao abrir, o app procura versão nova, baixa, confere a assinatura, instala e reinicia (Mac e Windows). Se a versão não tiver o arquivo de atualização automática, avisa e abre a página de download. Em Ajustes › Atualizações do app dá para procurar na hora. **Tutoriais de primeiro uso**: um geral na tela de entrada (modos, menus, instalar e atualizar o banco) e um para cada modo, na primeira entrada nele; cada um aparece sozinho só uma vez e pode ser revisto em Ajustes › Tutoriais. Os links do banco no Google Drive vêm como padrão em Ajustes | Pronta |
 | 5 | Atualização do banco e extras | — |
+
+## Publicar uma versão nova
+
+Em **Actions › Gerar app para Mac e Windows**, clique em **Run workflow**. A execução gera os instaladores e publica a versão `v0.1.<número da execução>` em **Releases**. Quem já tem o app instalado recebe o aviso "Há uma nova versão do Estudo Med" na próxima abertura.
+
+A atualização automática precisa, uma vez só, do segredo `TAURI_SIGNING_PRIVATE_KEY` em **Settings › Secrets and variables › Actions** (a chave privada que combina com o `pubkey` de `src-tauri/tauri.conf.json`; gerada com `npx tauri signer generate`). Sem o segredo, a versão sai do mesmo jeito, mas o app só avisa e abre a página de download. Se a chave for perdida, gere outra, troque o `pubkey` e reinstale o app uma vez à mão.
 
 ## Instalar no Mac (sem programar)
 
-1. Em **Actions › Gerar app para Mac e Windows**, clique em **Run workflow** (os instaladores só são gerados assim, sob pedido). Quando terminar, abra essa execução e baixe `Estudo-Med-mac`.
+1. Em **Releases** (ao lado do código no GitHub), abra a versão mais recente e baixe o `.dmg` (também fica em Actions, na execução, como `Estudo-Med-mac`).
 2. Abra o `.dmg` e arraste o app para Aplicativos.
 3. Na primeira vez, o macOS bloqueia (o app não é assinado pela Apple). Vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 
@@ -35,7 +42,7 @@ Os dados ficam em `~/Library/Application Support/med.estudo.app/estudo.db`. Para
 
 ## Instalar no Windows
 
-1. Na mesma execução de **Actions**, baixe `Estudo-Med-windows` e abra o instalador `.exe`.
+1. Em **Releases**, baixe o instalador `_x64-setup.exe` da versão mais recente e abra.
 2. O Windows pode mostrar "O Windows protegeu o computador" (o app não é assinado): clique em **Mais informações › Executar assim mesmo**.
 3. Precisa do WebView2 (já vem no Windows 10 atualizado e no 11; se faltar, o instalador baixa).
 

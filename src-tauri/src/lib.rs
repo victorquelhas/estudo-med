@@ -432,6 +432,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| { aplicar_banco_pendente(app.handle()); Ok(()) })
         .invoke_handler(tauri::generate_handler![trocar_banco_por_arquivo, ler_texto_url, baixar_banco, banco_baixado_ate_agora, reiniciar_app, banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, abrir_pdf, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada])
         .run(tauri::generate_context!())
