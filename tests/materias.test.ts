@@ -55,6 +55,36 @@ describe("cards da matéria", () => {
   });
 });
 
+describe("consultas comuns do semestre", () => {
+  it("temasDoSemestre devolve cada matéria com os mesmos temas de listarTopicosDaMateria", async () => {
+    const { db, m } = await preparar();
+    const [{ semestre_id }] = await db.select<{ semestre_id: number }>("SELECT semestre_id FROM materias WHERE id = ?", [m]);
+    const outra = await repo.criarMateria(db, semestre_id, "Sem temas", null);
+    const lista = await repo.temasDoSemestre(db, semestre_id);
+    expect(lista.map((x) => x.materia.id).sort()).toEqual([m, outra].sort());
+    for (const { materia, temas } of lista) expect(temas).toEqual(await repo.listarTopicosDaMateria(db, materia.id));
+    expect(await repo.temasDoSemestre(db, null)).toEqual([]);
+  });
+  it("obterMateria e listarTodasAsMaterias acham a matéria em qualquer semestre", async () => {
+    const { db, m } = await preparar();
+    const outro = await repo.criarSemestre(db, "2027.1");
+    const m2 = await repo.criarMateria(db, outro, "Pediatria", null);
+    expect((await repo.obterMateria(db, m))?.id).toBe(m);
+    expect((await repo.obterMateria(db, m2))?.nome).toBe("Pediatria");
+    expect(await repo.obterMateria(db, 9999)).toBeNull();
+    const todas = await repo.listarTodasAsMaterias(db);
+    expect(todas.find((x) => x.id === m2)?.semestre).toBe("2027.1");
+    expect(todas).toHaveLength(2);
+  });
+  it("cardsDeHoje conta as notas e os cards para revisar hoje", async () => {
+    const { db, m, sincope } = await preparar();
+    const b = await f.criarBaralho(db, "Cardio");
+    await f.criarCards(db, b, { frente: "Síncope vasovagal?", verso: "Reflexa", topicoId: sincope.id, guid: "s1" });
+    expect(await mt.cardsDeHoje(db, [])).toEqual({ total: 0, hoje: 0 });
+    expect(await mt.cardsDeHojeDasMaterias(db, [m])).toEqual({ total: 1, hoje: 1 });
+  });
+});
+
 describe("plano de estudos", () => {
   const temas = [
     { id: 1, nome: "Síncope", especialidade: "Cardiologia" }, { id: 2, nome: "Taquiarritmias", especialidade: "Cardiologia" },

@@ -4,25 +4,10 @@ import * as bq from "../db/questoes";
 import * as mt from "../db/materias";
 import { normalizar } from "../db/repo";
 import { useAcao, useBanco, useBancoQuestoes, useEscopo } from "../contexto";
-import { Botao, Campo, Erro } from "../components/ui";
-import { pct, useDesempenho } from "../components/Desempenho";
-
-const disparar = (nome: string, detalhe?: unknown) => window.dispatchEvent(new CustomEvent(nome, { detail: detalhe }));
-const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
-const corDoAcerto = (p: number) => (p < 50 ? "bg-acento" : p < 75 ? "bg-tinta-2" : "bg-acerto");
-
-function Barra({ valor, cor = "bg-tinta" }: { valor: number; cor?: string }) {
-  return <div className="h-1.5 w-full overflow-hidden rounded-full bg-realce"><div className={`h-full rounded-full ${cor}`} style={{ width: `${Math.max(0, Math.min(100, valor))}%` }} /></div>;
-}
-
-function Cartao({ titulo, acao, children, className = "" }: { titulo: ReactNode; acao?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <section className={`rounded-2xl border border-linha bg-superficie p-5 ${className}`}>
-      <div className="mb-3 flex items-center justify-between gap-2"><p className="lbl">{titulo}</p>{acao}</div>
-      {children}
-    </section>
-  );
-}
+import { Barra, Botao, Campo, Cartao, Erro, corDoAcerto } from "../components/ui";
+import { navegar, praticarTemas } from "../navegacao";
+import { pct, plural } from "../util";
+import { useDesempenho } from "../components/Desempenho";
 
 function Indicador({ rotulo, valor, detalhe }: { rotulo: string; valor: ReactNode; detalhe?: ReactNode }) {
   return (
@@ -72,7 +57,7 @@ function ListaTemas({ titulo, dica, temas, marcados, alternar, vazio, limite = 8
                 <input type="checkbox" className="mt-1 accent-[var(--color-acento)]" checked={marcados.has(t.caminho)} onChange={() => alternar(t.caminho)} aria-label={`Incluir ${t.topico} no reforço`} />
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex items-baseline justify-between gap-2">
-                    <button className="truncate text-left hover:underline" title="Praticar este tema" onClick={() => disparar("praticar", [{ especialidade: t.especialidade, topico: t.topico }])}>
+                    <button className="truncate text-left hover:underline" title="Praticar este tema" onClick={() => praticarTemas([{ especialidade: t.especialidade, topico: t.topico }])}>
                       <span className="font-medium">{t.topico || t.especialidade}</span> <span className="text-xs text-apagado">{t.especialidade}</span>
                     </button>
                     <span className="num shrink-0 text-xs text-apagado">
@@ -145,7 +130,7 @@ export function PaginaDesempenho() {
       erradas: new Set(escolhidos.flatMap((t) => t.erradas)), ultimaVez,
     });
     if (!serie.length) throw new Error("Esses temas ainda não têm questões no banco.");
-    disparar("praticar-serie", { nome: "Reforço dos pontos fracos", questoes: serie.map((c) => ({ ...c, jaFeita: ultimaVez.has(c.ref) })) });
+    navegar({ pagina: "questoes", serie: { nome: "Reforço dos pontos fracos", questoes: serie.map((c) => ({ ...c, jaFeita: ultimaVez.has(c.ref) })) } });
   });
 
   const gerarCards = () => rodar(async () => {
@@ -163,7 +148,7 @@ export function PaginaDesempenho() {
     if (!escolhidos.length) throw new Error("Marque pelo menos um tema.");
     const cards = await dp.cardsDosTemas(db, escolhidos.map((t) => t.caminho));
     if (!cards.length) { setErro(`Nenhum card ligado a esses temas ainda.${erros ? " Gere os cards dos erros primeiro." : ""}`); return; }
-    disparar("revisar-foco", { nome: "Reforço dos pontos fracos", guids: [...new Set(cards.map((c) => c.guid))] });
+    navegar({ pagina: "flashcards", foco: { nome: "Reforço dos pontos fracos", guids: [...new Set(cards.map((c) => c.guid))] } });
   });
 
   return (

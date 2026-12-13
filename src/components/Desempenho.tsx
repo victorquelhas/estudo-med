@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import * as repo from "../db/repo";
 import * as mt from "../db/materias";
 import * as dp from "../db/desempenho";
+import { pct } from "../util";
 import { useBanco, useBancoQuestoes, useModo } from "../contexto";
 
 /** Matéria do semestre com os temas dela (para o acerto por matéria). */
@@ -32,10 +33,7 @@ export function useDesempenho(versao = 0): DadosDesempenho | null {
       let materias: MateriaDoEscopo[] | null = null;
       let caminhos: string[] | null = null, guids: Set<string> | null = null;
       if (modo === "semestre") {
-        materias = [];
-        if (semestreId) for (const m of await repo.listarMaterias(db, semestreId)) {
-          materias.push({ id: m.id, nome: m.nome, caminhos: (await repo.listarTopicosDaMateria(db, m.id)).map((t) => t.caminho).filter((c) => c.includes(" › ")) });
-        }
+        materias = (await repo.temasDoSemestre(db, semestreId)).map(({ materia: m, temas }) => ({ id: m.id, nome: m.nome, caminhos: repo.caminhosDeTemas(temas) }));
         caminhos = [...new Set(materias.flatMap((m) => m.caminhos))];
         guids = new Set((await mt.cardsDasMaterias(db, materias.map((m) => m.id))).map((c) => c.guid));
       }
@@ -47,7 +45,6 @@ export function useDesempenho(versao = 0): DadosDesempenho | null {
   return dados;
 }
 
-export const pct = (a: number, f: number) => (f ? Math.round((a / f) * 100) : 0);
 
 /** Widget do Início: dias seguidos, questões e acerto da semana, e quantos pontos fracos há. */
 export function WidgetDesempenho({ aoAbrir }: { aoAbrir: () => void }) {

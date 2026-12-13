@@ -95,7 +95,8 @@ export function AvisoBancoNovo() {
 }
 
 /** Seção de Ajustes: links do banco na internet, versão instalada e botão de procurar atualização. */
-export function SecaoBanco() {
+/** Tudo do banco de questões num lugar: instalar ou trocar, atualizar pela internet, importar as suas e apêndices. */
+export function SecaoBanco({ aoImportar }: { aoImportar?: () => void }) {
   const db = useBanco();
   const at = useAtualizacao();
   const [a, setA] = useState<repo.Ajustes | null>(null);
@@ -105,6 +106,10 @@ export function SecaoBanco() {
   return (
     <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
       <h2 className="lbl">Banco de questões</h2>
+      <div className="mt-2 flex flex-wrap items-center gap-3 rounded-lg bg-lateral px-4 py-3">
+        <span className="flex-1 text-sm">Suas questões: arraste um PDF, cole o texto ou preencha um formulário. Entram no banco marcadas como suas.</span>
+        <Botao variante="secundario" disabled={!aoImportar} title={aoImportar ? undefined : "Instale o banco de questões primeiro"} onClick={aoImportar}>Importar questões…</Botao>
+      </div>
       <div className="mt-2 flex flex-wrap items-center gap-3 rounded-lg bg-lateral px-4 py-3">
         <span className="flex-1 text-sm">Tem o <span className="font-medium">questoes.sqlite</span> no computador? Escolha o arquivo e ele entra no lugar do atual quando o app reiniciar.</span>
         <Botao variante="secundario" disabled={at.fase === "baixando"} onClick={() => void at.doArquivo()}>Escolher arquivo do computador…</Botao>

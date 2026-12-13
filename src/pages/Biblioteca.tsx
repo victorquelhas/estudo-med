@@ -270,11 +270,7 @@ function DetalheMaterial({ id, aoVoltar }: { id: number; aoVoltar: () => void })
   }, [db, id]);
   useEffect(() => { void carregar(); }, [carregar]);
   useEffect(() => {
-    void (async () => {
-      const todas: (Materia & { semestre: string })[] = [];
-      for (const s of await repo.listarSemestres(db)) for (const x of await repo.listarMaterias(db, s.id)) todas.push({ ...x, semestre: s.nome });
-      setMaterias(todas);
-    })();
+    void repo.listarTodasAsMaterias(db).then(setMaterias);
   }, [db]);
 
   // Resumo: salva sozinho um pouco depois de parar de digitar.

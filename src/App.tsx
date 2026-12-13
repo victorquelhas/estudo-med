@@ -3,13 +3,14 @@ import { BancoContexto, ModoContexto } from "./contexto";
 import { abrirBanco } from "./db/tauri";
 import { listarMaterias, obterProvasAlvo, obterSemestreAtual, salvarAjustes, semearProvas, semearTopicosSeVazio, type Modo } from "./db/repo";
 import type { Db } from "./db/tipos";
-import { PaginaSemestres } from "./pages/Semestres";
+import { navegar, ouvirNavegacao, type Pagina, type Rota } from "./navegacao";
+import { PaginaMaterias } from "./pages/Materias";
 import { PaginaTopicos } from "./pages/Topicos";
 import { PaginaProvas } from "./pages/Provas";
-import { PaginaQuestoes, type MateriaPratica, type SeriePronta } from "./pages/Questoes";
+import { PaginaQuestoes } from "./pages/Questoes";
 import { PaginaBiblioteca } from "./pages/Biblioteca";
 import { PaginaAjustes } from "./pages/Ajustes";
-import { PaginaFlashcards, type FocoRevisao } from "./pages/Flashcards";
+import { PaginaFlashcards } from "./pages/Flashcards";
 import { PaginaDesempenho } from "./pages/Desempenho";
 import { escuroAgora, salvarTema } from "./tema";
 import { Entrada } from "./pages/Entrada";
@@ -18,11 +19,9 @@ import { PaginaMateria } from "./pages/Materia";
 import { BuscaGeral } from "./components/BuscaGeral";
 import { AvisoBancoNovo, ReaplicarApendices } from "./components/AtualizarBanco";
 
-type Pagina = "inicio" | "semestres" | "topicos" | "provas" | "questoes" | "flashcards" | "desempenho" | "materiais" | "ajustes";
-
 const ICONES: Record<Pagina, ReactNode> = {
   inicio: <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />,
-  semestres: <path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4" />,
+  materias: <path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4" />,
   topicos: <path d="M5 6h14M5 12h14M5 18h9" />,
   provas: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.5" /></>,
   questoes: <><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 12l3 3 5-6" /></>,
@@ -32,17 +31,19 @@ const ICONES: Record<Pagina, ReactNode> = {
   materiais: <><path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z" /><path d="M5 18a2 2 0 0 1 2-2h11" /></>,
 };
 
-/** Cada modo tem o seu menu. Ajustes fica embaixo, nos dois. */
+/**
+ * Cada modo tem o seu menu. Ajustes fica embaixo, nos dois. No semestre, os temas de cada
+ * matéria ficam na página da matéria; a árvore completa de Tópicos fica só no treino.
+ */
 const MENUS: Record<Modo, { id: Pagina; rotulo: string }[]> = {
   semestre: [
     { id: "inicio", rotulo: "Início" },
-    { id: "semestres", rotulo: "Matérias" },
-    { id: "materiais", rotulo: "Biblioteca" },
+    { id: "materias", rotulo: "Matérias" },
     { id: "questoes", rotulo: "Questões" },
     { id: "flashcards", rotulo: "Flashcards" },
+    { id: "materiais", rotulo: "Biblioteca" },
     { id: "desempenho", rotulo: "Desempenho" },
     { id: "provas", rotulo: "Provas-alvo" },
-    { id: "topicos", rotulo: "Tópicos" },
   ],
   treino: [
     { id: "inicio", rotulo: "Início" },
@@ -99,55 +100,26 @@ function SemestreAtual({ db, pagina }: { db: Db; pagina: Pagina }) {
 export default function App() {
   const [db, setDb] = useState<Db | null>(null);
   const [falha, setFalha] = useState<string | null>(null);
-  const [pagina, setPagina] = useState<Pagina>("inicio");
   const [modo, setModo] = useState<Modo | null>(null);
-  const [materiaAberta, setMateriaAberta] = useState<number | null>(null);
-  const [revisarTudo, setRevisarTudo] = useState(false);
-  const [questaoAberta, setQuestaoAberta] = useState<number | null>(null);
-  const [cardAberto, setCardAberto] = useState<{ baralho: number; guid: string } | null>(null);
-  const [buscaAberta, setBuscaAberta] = useState(false);
-  // Clicar de novo no item do menu volta a página ao começo (ex.: sair de "Novo card").
+  // A tela atual e o que ela recebeu. `nav` muda a cada navegação e recria a página
+  // (clicar de novo no item do menu volta a página ao começo).
+  const [rota, setRota] = useState<Rota>({ pagina: "inicio" });
   const [nav, setNav] = useState(0);
+  const [buscaAberta, setBuscaAberta] = useState(false);
   const [semestre, setSemestre] = useState<{ id: number; nome: string } | null>(null);
+  const ir = useCallback((r: Rota) => { setRota(r); setNav((n) => n + 1); }, []);
   const entrar = useCallback((m: Modo) => {
-    setModo(m); setPagina("inicio");
+    setModo(m); ir({ pagina: "inicio" });
     if (db) void salvarAjustes(db, { modo: m });
-  }, [db]);
-  const [temasIniciais, setTemasIniciais] = useState<{ especialidade: string; topico: string }[]>([]);
-
-  const [materiaPratica, setMateriaPratica] = useState<MateriaPratica | null>(null);
-  const [materiaRevisao, setMateriaRevisao] = useState<MateriaPratica | null>(null);
-  const [materialAberto, setMaterialAberto] = useState<number | null>(null);
-  // Vindos do monitor de desempenho: série de questões pronta e revisão dos cards de alguns temas.
-  const [serie, setSerie] = useState<SeriePronta | null>(null);
-  const [foco, setFoco] = useState<FocoRevisao | null>(null);
+  }, [db, ir]);
 
   useEffect(() => {
-    const ir = (e: Event) => { setMateriaPratica(null); setQuestaoAberta(null); setTemasIniciais((e as CustomEvent).detail); setPagina("questoes"); };
-    const irMateria = (e: Event) => { setQuestaoAberta(null); setMateriaPratica((e as CustomEvent).detail); setPagina("questoes"); };
-    const revisar = (e: Event) => { setMateriaRevisao((e as CustomEvent).detail); setPagina("flashcards"); };
-    const abrirMat = (e: Event) => { setMaterialAberto((e as CustomEvent).detail); setPagina("materiais"); };
-    const revisarTodos = () => { setMateriaRevisao(null); setRevisarTudo(true); setPagina("flashcards"); };
-    const abrirMateria = (e: Event) => { setMateriaAberta((e as CustomEvent).detail); setPagina("semestres"); };
-    window.addEventListener("abrir-materia", abrirMateria);
-    const abrirQuestao = (e: Event) => { setTemasIniciais([]); setMateriaPratica(null); setQuestaoAberta((e as CustomEvent).detail); setPagina("questoes"); };
-    const abrirCard = (e: Event) => { setMateriaRevisao(null); setRevisarTudo(false); setCardAberto((e as CustomEvent).detail); setPagina("flashcards"); };
-    window.addEventListener("abrir-questao", abrirQuestao);
-    const praticarSerie = (e: Event) => { setTemasIniciais([]); setMateriaPratica(null); setQuestaoAberta(null); setSerie((e as CustomEvent).detail); setPagina("questoes"); };
-    const revisarFoco = (e: Event) => { setMateriaRevisao(null); setRevisarTudo(false); setCardAberto(null); setFoco((e as CustomEvent).detail); setPagina("flashcards"); };
-    window.addEventListener("praticar-serie", praticarSerie);
-    window.addEventListener("revisar-foco", revisarFoco);
-    window.addEventListener("abrir-card", abrirCard);
+    const parar = ouvirNavegacao(ir);
     // Cmd+K (Ctrl+K fora do Mac) abre a busca geral de qualquer tela.
     const atalho = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setBuscaAberta((a) => !a); } };
     window.addEventListener("keydown", atalho);
-    window.addEventListener("revisar-tudo", revisarTodos);
-    window.addEventListener("abrir-material", abrirMat);
-    window.addEventListener("praticar", ir);
-    window.addEventListener("praticar-materia", irMateria);
-    window.addEventListener("revisar-materia", revisar);
-    return () => { window.removeEventListener("praticar", ir); window.removeEventListener("praticar-materia", irMateria); window.removeEventListener("revisar-materia", revisar); window.removeEventListener("abrir-material", abrirMat); window.removeEventListener("revisar-tudo", revisarTodos); window.removeEventListener("abrir-materia", abrirMateria); window.removeEventListener("abrir-questao", abrirQuestao); window.removeEventListener("abrir-card", abrirCard); window.removeEventListener("keydown", atalho); window.removeEventListener("praticar-serie", praticarSerie); window.removeEventListener("revisar-foco", revisarFoco); };
-  }, []);
+    return () => { parar(); window.removeEventListener("keydown", atalho); };
+  }, [ir]);
 
   useEffect(() => {
     if (!db) return;
@@ -180,10 +152,9 @@ export default function App() {
 
   if (!modo) return <BancoContexto.Provider value={db}><Entrada aoEntrar={entrar} /></BancoContexto.Provider>;
 
-  const limpar = () => { setMateriaPratica(null); setMateriaRevisao(null); setTemasIniciais([]); setMaterialAberto(null); setMateriaAberta(null); setRevisarTudo(false); setQuestaoAberta(null); setCardAberto(null); setSerie(null); setFoco(null); };
-  const ir = (p: Pagina, materia?: number) => { limpar(); setPagina(p); setNav((n) => n + 1); if (materia) setMateriaAberta(materia); };
+  const pagina = rota.pagina;
   const itemMenu = (m: { id: Pagina; rotulo: string }) => (
-    <button key={m.id} onClick={() => ir(m.id)} aria-current={pagina === m.id ? "page" : undefined}
+    <button key={m.id} onClick={() => navegar({ pagina: m.id } as Rota)} aria-current={pagina === m.id ? "page" : undefined}
       className={`flex h-10 items-center gap-3 rounded-lg px-3 text-left ${pagina === m.id ? "bg-tinta text-superficie" : "text-tinta-2 hover:bg-realce hover:text-tinta"}`}>
       <svg className="i" viewBox="0 0 24 24" aria-hidden="true">{ICONES[m.id]}</svg>
       {m.rotulo}
@@ -202,7 +173,7 @@ export default function App() {
           </div>
           <div role="radiogroup" aria-label="Modo" className="mb-4 grid grid-cols-2 rounded-lg bg-realce p-0.5 text-xs font-medium">
             {(["semestre", "treino"] as Modo[]).map((m) => (
-              <button key={m} role="radio" aria-checked={modo === m} onClick={() => { if (m !== modo) { entrar(m); limpar(); } }}
+              <button key={m} role="radio" aria-checked={modo === m} onClick={() => { if (m !== modo) entrar(m); }}
                 className={`h-7 rounded-md ${modo === m ? "bg-superficie text-tinta shadow-sm" : "text-apagado hover:text-tinta"}`}>{NOME_DO_MODO[m]}</button>
             ))}
           </div>
@@ -217,17 +188,7 @@ export default function App() {
           {modo === "semestre" ? <SemestreAtual db={db} pagina={pagina} /> : <ProvasAtuais db={db} pagina={pagina} />}
         </nav>
         <main key={nav} className="flex-1 overflow-auto">
-          {pagina === "inicio" && (modo === "semestre"
-            ? <InicioSemestre key="s" ir={(p, m) => ir(p, m)} />
-            : <InicioTreino key="t" ir={(p) => ir(p)} />)}
-          {pagina === "desempenho" && <PaginaDesempenho key={modo} />}
-          {pagina === "semestres" && (materiaAberta ? <PaginaMateria key={materiaAberta} materiaId={materiaAberta} aoVoltar={() => setMateriaAberta(null)} /> : <PaginaSemestres />)}
-          {pagina === "topicos" && <PaginaTopicos />}
-          {pagina === "provas" && <PaginaProvas />}
-          {pagina === "questoes" && <PaginaQuestoes key={JSON.stringify([temasIniciais, materiaPratica, questaoAberta, serie?.questoes.length ?? 0])} temasIniciais={temasIniciais} materia={materiaPratica} questao={questaoAberta} serie={serie} />}
-          {pagina === "ajustes" && <PaginaAjustes />}
-          {pagina === "materiais" && <PaginaBiblioteca key={materialAberto ?? 0} inicial={materialAberto} />}
-          {pagina === "flashcards" && <PaginaFlashcards key={`${materiaRevisao?.materiaId ?? 0}-${revisarTudo}-${cardAberto?.guid ?? ""}-${foco?.guids.length ?? 0}`} materia={materiaRevisao} revisarTudo={revisarTudo} card={cardAberto} foco={foco} />}
+          <Tela rota={rota} modo={modo} />
         </main>
       </div>
       <BuscaGeral aberta={buscaAberta} aoFechar={() => setBuscaAberta(false)} />
@@ -236,6 +197,21 @@ export default function App() {
       </ModoContexto.Provider>
     </BancoContexto.Provider>
   );
+}
+
+/** A página de cada rota. */
+function Tela({ rota, modo }: { rota: Rota; modo: Modo }) {
+  switch (rota.pagina) {
+    case "inicio": return modo === "semestre" ? <InicioSemestre /> : <InicioTreino />;
+    case "materias": return rota.materia ? <PaginaMateria materiaId={rota.materia} abaInicial={rota.aba} /> : <PaginaMaterias />;
+    case "topicos": return <PaginaTopicos />;
+    case "provas": return <PaginaProvas />;
+    case "desempenho": return <PaginaDesempenho key={modo} />;
+    case "ajustes": return <PaginaAjustes importar={rota.importar} />;
+    case "materiais": return <PaginaBiblioteca inicial={rota.material ?? null} />;
+    case "questoes": return <PaginaQuestoes temasIniciais={rota.temas ?? []} materia={rota.materia ?? null} questao={rota.questao ?? null} serie={rota.serie ?? null} />;
+    case "flashcards": return <PaginaFlashcards materia={rota.materia ?? null} revisarTudo={!!rota.revisarTudo} card={rota.card ?? null} foco={rota.foco ?? null} />;
+  }
 }
 
 /** Alterna claro/escuro direto do menu (Ajustes tem também "igual ao sistema"). */
