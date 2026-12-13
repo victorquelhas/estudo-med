@@ -4,6 +4,7 @@ import * as mt from "../db/materias";
 import * as ini from "../db/inicio";
 import { desempenho } from "../db/questoes";
 import { filaDeRevisao } from "../db/flashcards";
+import { aplicarFiltroOsler } from "../db/osler";
 import type { Materia, Semestre, TopicoDaMateria } from "../db/tipos";
 import { useBanco, useBancoQuestoes } from "../contexto";
 import { ProximasAulas } from "../components/ProximasAulas";
@@ -281,7 +282,8 @@ export function InicioTreino({ ir }: { ir: (pagina: "questoes" | "flashcards" | 
       const a = await repo.obterAjustes(db);
       setNome(a.nome.trim()); setMeta(a.metaQuestoes);
       setFeito(await ini.feitoHoje(db));
-      setCardsPendentes((await filaDeRevisao(db, null, new Date(), a.novosPorDia)).length);
+      const visiveis = await aplicarFiltroOsler(db, "treino", null);
+      setCardsPendentes((await filaDeRevisao(db, visiveis ? [...visiveis] : null, new Date(), a.novosPorDia)).length);
       setAreas(await desempenho(db));
       setProvas(await repo.obterProvasAlvo(db));
     })();
