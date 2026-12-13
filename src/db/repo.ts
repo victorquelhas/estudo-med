@@ -499,6 +499,8 @@ export interface Ajustes {
   tutoriais: Partial<Record<Tutorial, boolean>>;
   /** As mesmas provas-alvo no Semestre e no Treino (padrão). Desligado, cada modo tem as suas. */
   provasAlvoSincronizadas: boolean;
+  /** Procurar versão nova do app ao abrir e oferecer instalar. Desligado, só pelo botão em Ajustes. */
+  atualizarAppSozinho: boolean;
 }
 export type Tutorial = "geral" | "semestre" | "treino";
 export type Modo = "semestre" | "treino";
@@ -506,7 +508,7 @@ export type UsoBancasAlvo = "priorizar" | "so" | "ignorar";
 /** Links padrão do banco de questões no Google Drive (atualização pela internet). */
 export const LINK_BANCO_PADRAO = "https://drive.google.com/file/d/1KkSdbbCHXXlbGyiy8LS7GX3En5tVoB-p/view?usp=drive_link";
 export const LINK_VERSAO_PADRAO = "https://drive.google.com/file/d/1TOBr40PWI8FC-SF289dy6bchGaMo5Ft2/view?usp=drive_link";
-const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {}, provasAlvoSincronizadas: true };
+const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {}, provasAlvoSincronizadas: true, atualizarAppSozinho: true };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");

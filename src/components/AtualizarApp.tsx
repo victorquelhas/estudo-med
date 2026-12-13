@@ -4,6 +4,8 @@ import { check, type Update } from "@tauri-apps/plugin-updater";
 import { abrirLink, lerTextoUrl, reiniciarApp } from "../db/tauri";
 import { API_ULTIMA_VERSAO, PAGINA_VERSOES, lerUltimaRelease, versaoMaior } from "../atualizacao/versao";
 import { Botao } from "./ui";
+import { useBanco } from "../contexto";
+import * as repo from "../db/repo";
 
 /**
  * Atualização do próprio app pelas versões publicadas no GitHub (Releases).
@@ -72,8 +74,13 @@ export function AvisoAppNovo() {
   const at = useAtualizacaoApp();
   const [fechado, setFechado] = useState(false);
   const { checar } = at;
-  // Espera um pouco para não disputar a abertura com o banco.
-  useEffect(() => { const t = setTimeout(() => void checar(), 4000); return () => clearTimeout(t); }, [checar]);
+  const db = useBanco();
+  // Espera um pouco para não disputar a abertura com o banco. Só se a opção estiver ligada em Ajustes.
+  useEffect(() => {
+    let vivo = true;
+    const t = setTimeout(() => void repo.obterAjustes(db).then((a) => { if (vivo && a.atualizarAppSozinho) void checar(); }), 4000);
+    return () => { vivo = false; clearTimeout(t); };
+  }, [checar, db]);
   const visivel = ["nova", "baixando", "pronto"].includes(at.fase) || (at.fase === "erro" && at.achado);
   if (fechado || !visivel || !at.achado) return null;
   const auto = !!at.achado.update;
@@ -105,12 +112,23 @@ export function AvisoAppNovo() {
 /** Seção de Ajustes: versão instalada e botão de procurar versão nova do app. */
 export function SecaoAtualizacaoApp() {
   const at = useAtualizacaoApp();
+  const db = useBanco();
+  const [ligado, setLigado] = useState<boolean | null>(null);
+  useEffect(() => { void repo.obterAjustes(db).then((a) => setLigado(a.atualizarAppSozinho)); }, [db]);
   return (
     <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
       <h2 className="lbl">Atualizações do app</h2>
       <p className="mt-2 text-sm text-apagado">
-        Ao abrir, o app confere se há uma versão nova no GitHub e pergunta se você quer atualizar. Seus dados ficam onde estão.
+        As versões novas saem no GitHub. Ao instalar uma, seus dados ficam onde estão.
       </p>
+      {ligado !== null && (
+        <label className="mt-3 flex cursor-pointer gap-3 rounded-lg px-2 py-2.5 hover:bg-realce">
+          <input type="checkbox" className="mt-1 accent-tinta" checked={ligado}
+            onChange={async (e) => setLigado((await repo.salvarAjustes(db, { atualizarAppSozinho: e.target.checked })).atualizarAppSozinho)} />
+          <span><span className="block font-medium">Atualizações automáticas</span>
+            <span className="text-sm text-apagado">Ligado, o app procura versão nova sempre que abre e oferece instalar. Desligado, só quando você clicar em "Procurar atualização".</span></span>
+        </label>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Botao variante="secundario" disabled={at.fase === "checando" || at.fase === "baixando"} onClick={() => void at.checar()}>
           {at.fase === "checando" ? "Procurando…" : "Procurar atualização"}
