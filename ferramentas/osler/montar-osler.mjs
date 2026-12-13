@@ -2,10 +2,10 @@
 // Monta os flashcards Osler dentro do banco de questões (questoes.sqlite), já classificados
 // nos temas das questões. O app lê daí quando o usuário marca "usar flashcards Osler pré-feitos".
 //
-//   node ferramentas/osler/montar-osler.mjs "<Osler.apkg ou collection.anki21b>" "<questoes.sqlite>" [--midia] [--lado-max 1200]
+//   node ferramentas/osler/montar-osler.mjs "<Osler.apkg ou collection.anki21b>" "<questoes.sqlite>" [--midia] [--lado-max 1000]
 //
 // Com --midia, as imagens usadas pelos cards entram na tabela osler_midia, reduzidas
-// (lado maior até 1200 px, JPEG) com o ImageMagick (convert) ou, no Mac, com o sips.
+// (WebP, lado maior até 1000 px; GIF animado vira WebP animado) com o ImageMagick ou o ffmpeg.
 // Nada do baralho original é alterado. O relatório vai para a saída padrão.
 import Database from "better-sqlite3";
 import { abrirApkg, imagensDoHtml, mimeDosBytes } from "./apkg.mjs";
@@ -17,7 +17,7 @@ const flags = new Set(args.filter((a) => a.startsWith("--")));
 const valor = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : undefined);
 const opcoesComValor = new Set(["--lado-max"].map((f) => valor(f)).filter(Boolean));
 const [fonte, bancoCaminho] = args.filter((a) => !a.startsWith("--") && !opcoesComValor.has(a));
-const ladoMax = Number(valor("--lado-max")) || 1200;
+const ladoMax = Number(valor("--lado-max")) || 1000;
 if (!fonte || !bancoCaminho) {
   console.error('Uso: node ferramentas/osler/montar-osler.mjs "<Osler.apkg>" "<questoes.sqlite>" [--midia]');
   process.exit(1);

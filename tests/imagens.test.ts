@@ -36,4 +36,10 @@ describe("imagens das questões", () => {
     expect(await imagensDaQuestao(banco, 1, async () => new Uint8Array())).toEqual([]);
     expect(mimeDosBytes(new Uint8Array([0, 0]), "image/png")).toBe("image/png");
   });
+
+  it("reconhece WebP e GIF pelos bytes", () => {
+    const webp = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50]);
+    expect(mimeDosBytes(webp)).toBe("image/webp");
+    expect(mimeDosBytes(new Uint8Array([0x47, 0x49, 0x46, 0x38]))).toBe("image/gif");
+  });
 });
