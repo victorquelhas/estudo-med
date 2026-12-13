@@ -41,8 +41,11 @@ export async function semearTopicosSeVazio(db: Db, seed: Seed = seedPadrao as Se
   return true;
 }
 
-/** Versão da lista de temas. A 2 trouxe os temas que o Osler cobre e o banco não tinha (Anatomia, Trauma, Urologia…). */
-export const VERSAO_SEMENTE = 2;
+/**
+ * Versão da lista de temas. A 2 trouxe os temas que o Osler cobre e o banco não tinha (Anatomia, Trauma, Urologia…).
+ * A 3 trouxe o ciclo básico (Bioquímica, Fisiologia, Farmacologia…) e os temas que o currículo da UFMG pede.
+ */
+export const VERSAO_SEMENTE = 3;
 
 /**
  * Quem já tinha os tópicos ganha, uma vez por versão da lista, as especialidades e os temas novos
@@ -191,7 +194,7 @@ export async function apagarSemestre(db: Db, id: number): Promise<void> {
 
 export async function listarMaterias(db: Db, semestreId: number): Promise<Materia[]> {
   return db.select<Materia>(
-    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, e.nome AS especialidade_nome,
+    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, m.codigo, m.curriculo, m.grupo, e.nome AS especialidade_nome,
             (SELECT COUNT(*) FROM materia_topicos mt WHERE mt.materia_id = m.id) AS total_topicos
        FROM materias m LEFT JOIN topicos e ON e.id = m.especialidade_id
       WHERE m.semestre_id = ? ORDER BY m.nome COLLATE NOCASE`,
@@ -202,7 +205,7 @@ export async function listarMaterias(db: Db, semestreId: number): Promise<Materi
 /** Todas as matérias de todos os semestres, com o nome do semestre (mais recentes primeiro). */
 export async function listarTodasAsMaterias(db: Db): Promise<(Materia & { semestre: string })[]> {
   return db.select<Materia & { semestre: string }>(
-    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, e.nome AS especialidade_nome, s.nome AS semestre,
+    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, m.codigo, m.curriculo, m.grupo, e.nome AS especialidade_nome, s.nome AS semestre,
             (SELECT COUNT(*) FROM materia_topicos mt WHERE mt.materia_id = m.id) AS total_topicos
        FROM materias m JOIN semestres s ON s.id = m.semestre_id LEFT JOIN topicos e ON e.id = m.especialidade_id
       ORDER BY COALESCE(s.inicio, s.criado_em) DESC, s.id DESC, m.nome COLLATE NOCASE`,
@@ -212,7 +215,7 @@ export async function listarTodasAsMaterias(db: Db): Promise<(Materia & { semest
 /** Uma matéria pelo id, de qualquer semestre. */
 export async function obterMateria(db: Db, id: number): Promise<Materia | null> {
   const [m] = await db.select<Materia>(
-    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, e.nome AS especialidade_nome,
+    `SELECT m.id, m.semestre_id, m.nome, m.especialidade_id, m.codigo, m.curriculo, m.grupo, e.nome AS especialidade_nome,
             (SELECT COUNT(*) FROM materia_topicos mt WHERE mt.materia_id = m.id) AS total_topicos
        FROM materias m LEFT JOIN topicos e ON e.id = m.especialidade_id
       WHERE m.id = ?`,

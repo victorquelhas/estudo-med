@@ -20,7 +20,9 @@
       "Sistema Respiratório",
       "Sistema Urinário",
       "Sistema Linfático",
-      "Órgãos dos Sentidos"
+      "Órgãos dos Sentidos",
+      "Cabeça e Pescoço (topográfica e imagem)",
+      "Tórax e Abdome (topográfica e imagem)"
     ]
   },
   {
@@ -76,7 +78,10 @@
       "Doenças das Vias Biliares",
       "Abdome Agudo Inflamatório",
       "Urologia",
-      "Anestesiologia"
+      "Anestesiologia",
+      "Pequenas Cirurgias e Lesões de Pele",
+      "Cabeça e Pescoço",
+      "Cirurgia Cardíaca"
     ]
   },
   {
@@ -181,7 +186,8 @@
       "Síndrome Pré Menstrual",
       "Tumores anexiais",
       "Úlceras Genitais",
-      "Vulvovaginites"
+      "Vulvovaginites",
+      "Saúde LGBT+"
     ]
   },
   {
@@ -266,7 +272,10 @@
       "Testes Diagnósticos",
       "Vigilância em Saúde",
       "Ética Médica",
-      "Medicina Legal e Declaração de Óbito"
+      "Medicina Legal e Declaração de Óbito",
+      "Gestão, Planejamento e Regulação em Saúde",
+      "Promoção da Saúde",
+      "Saúde Suplementar"
     ]
   },
   {
@@ -297,7 +306,10 @@
       "Doenças Neuromusculares 1",
       "Epilepsias",
       "Traumatismo Cranioencefálico",
-      "Tumores Intracranianos"
+      "Tumores Intracranianos",
+      "Doenças Desmielinizantes",
+      "Neuropatias Periféricas",
+      "Hipertensão Intracraniana"
     ]
   },
   {
@@ -327,7 +339,9 @@
       "Sangramento da Segunda Metade",
       "Sífilis na Gestação e Sífilis Congênitas",
       "Ultrassom em Obstetrícia",
-      "Vitalidade Fetal"
+      "Vitalidade Fetal",
+      "Puerpério Fisiológico",
+      "Medicamentos e Vacinas na Gestação"
     ]
   },
   {
@@ -341,7 +355,8 @@
       "Neurooftalmo",
       "Síndrome do Olho Vermelh",
       "Traumatismos Oculares",
-      "Tumores Oculares Malignos"
+      "Tumores Oculares Malignos",
+      "Estrabismo e Motilidade Ocular"
     ]
   },
   {
@@ -364,7 +379,10 @@
       "Ombro e Joelho Pediátricos",
       "Oncologia Ortopédica e Osteomielite",
       "Politrauma Ortopédico",
-      "Quadril Pediátrico"
+      "Quadril Pediátrico",
+      "Joelho",
+      "Tornozelo e Pé",
+      "Reabilitação e Amputações"
     ]
   },
   {
@@ -376,7 +394,8 @@
       "Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia",
       "Otites Laingites e Linfadenites Cervicais",
       "Otoneurologia Vertigens e Audiologia",
-      "Rinossinusites Rinite Alérgica Epistaxe e CE"
+      "Rinossinusites Rinite Alérgica Epistaxe e CE",
+      "Perda Auditiva e Triagem Auditiva Neonatal"
     ]
   },
   {
@@ -426,7 +445,13 @@
       "Síndromes e erros inatos do metabolismo",
       "Tópicos em Pediatria",
       "Tuberculose na Infância",
-      "Vitaminas"
+      "Vitaminas",
+      "Transtornos do Neurodesenvolvimento",
+      "Anemias na Infância e Doença Falciforme",
+      "Icterícia e Colestase Neonatal",
+      "Câncer na Infância",
+      "Violência contra Criança e Adolescente",
+      "Dermatoses na Infância"
     ]
   },
   {
@@ -452,7 +477,12 @@
       "Transtornos Alimentares",
       "Transtornos de humor",
       "Transtornos de Personalidade",
-      "Transtornos Psicóticos"
+      "Transtornos Psicóticos",
+      "Transtornos de Ansiedade e Pânico",
+      "Transtornos por Uso de Substâncias",
+      "Suicídio e Urgências Psiquiátricas",
+      "Delirium e Psiquiatria no Hospital Geral",
+      "Psicofármacos na Prática Clínica"
     ]
   },
   {
@@ -470,7 +500,8 @@
       "Miscelânea reumato",
       "Outras Artropatias Inflamatórias",
       "Reumatologia pediatria",
-      "Vasculites"
+      "Vasculites",
+      "Fibromialgia e Reumatismos de Partes Moles"
     ]
   },
   {
@@ -479,6 +510,148 @@
       "Semiologia Geral e Sinais Vitais",
       "Semiologia Abdominal",
       "Exame da Cabeça e Pescoço"
+    ]
+  },
+  {
+    "especialidade": "Bioquímica",
+    "topicos": [
+      "Biomoléculas e Enzimas",
+      "Bioenergética e Metabolismo de Carboidratos",
+      "Metabolismo de Lipídeos e Lipoproteínas",
+      "Metabolismo de Aminoácidos e Nucleotídeos",
+      "Integração Metabólica, Jejum e Nutrição",
+      "Sinalização Celular"
+    ]
+  },
+  {
+    "especialidade": "Genética",
+    "topicos": [
+      "Genoma e Expressão Gênica",
+      "Mutação e Variabilidade Genética",
+      "Padrões de Herança",
+      "Citogenética e Cromossomopatias",
+      "Genética do Câncer",
+      "Triagem, Diagnóstico Pré-natal e Aconselhamento Genético"
+    ]
+  },
+  {
+    "especialidade": "Biologia Celular e Histologia",
+    "topicos": [
+      "Célula, Membrana e Organelas",
+      "Ciclo Celular",
+      "Tecidos Básicos",
+      "Histologia dos Sistemas"
+    ]
+  },
+  {
+    "especialidade": "Embriologia",
+    "topicos": [
+      "Desenvolvimento Inicial",
+      "Organogênese",
+      "Placenta e Anexos Embrionários",
+      "Teratologia"
+    ]
+  },
+  {
+    "especialidade": "Fisiologia",
+    "topicos": [
+      "Biofísica de Membranas e Bioeletrogênese",
+      "Neurofisiologia",
+      "Fisiologia Renal e Ácido-base",
+      "Fisiologia Cardiovascular",
+      "Fisiologia Respiratória",
+      "Fisiologia Digestória",
+      "Fisiologia Endócrina e Reprodutiva"
+    ]
+  },
+  {
+    "especialidade": "Imunologia",
+    "topicos": [
+      "Imunidade Inata",
+      "Imunidade Adaptativa e MHC",
+      "Tolerância e Autoimunidade",
+      "Hipersensibilidades",
+      "Imunodeficiências e Transplantes"
+    ]
+  },
+  {
+    "especialidade": "Farmacologia",
+    "topicos": [
+      "Farmacocinética e Farmacodinâmica",
+      "Sistema Nervoso Autônomo",
+      "Fármacos Cardiovasculares",
+      "Analgésicos, Anti-inflamatórios e Anestésicos",
+      "Psicofármacos",
+      "Fármacos Endócrinos e Gastrointestinais",
+      "Antineoplásicos"
+    ]
+  },
+  {
+    "especialidade": "Microbiologia",
+    "topicos": [
+      "Bacteriologia Geral e Diagnóstico",
+      "Antimicrobianos e Resistência",
+      "Micologia",
+      "Virologia"
+    ]
+  },
+  {
+    "especialidade": "Parasitologia",
+    "topicos": [
+      "Protozoários",
+      "Helmintos",
+      "Vetores e Entomologia"
+    ]
+  },
+  {
+    "especialidade": "Patologia",
+    "topicos": [
+      "Lesão, Adaptação e Morte Celular",
+      "Distúrbios Circulatórios",
+      "Inflamação e Reparo",
+      "Neoplasia"
+    ]
+  },
+  {
+    "especialidade": "Diagnóstico por Imagem e Laboratório",
+    "topicos": [
+      "Princípios dos Métodos de Imagem",
+      "Imagem por Sistemas",
+      "Medicina Nuclear",
+      "Hemograma e Urina",
+      "Bioquímica Clínica e Sorologias"
+    ]
+  },
+  {
+    "especialidade": "Humanidades e Pesquisa",
+    "topicos": [
+      "Ciências Sociais em Saúde",
+      "Psicologia Médica e Comunicação",
+      "Desenvolvimento Humano no Ciclo Vital",
+      "Metodologia Científica",
+      "Bioética e Direitos Humanos"
+    ]
+  },
+  {
+    "especialidade": "Geriatria e Cuidados Paliativos",
+    "topicos": [
+      "Avaliação Geriátrica Ampla",
+      "Cuidados Paliativos"
+    ]
+  },
+  {
+    "especialidade": "Oncologia Clínica",
+    "topicos": [
+      "Princípios de Oncologia",
+      "Emergências Oncológicas"
+    ]
+  },
+  {
+    "especialidade": "Urgência e Emergência",
+    "topicos": [
+      "Via Aérea e Intubação",
+      "Classificação de Risco",
+      "Insuficiência Respiratória Aguda"
     ]
   }
 ]

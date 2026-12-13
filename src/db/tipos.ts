@@ -25,6 +25,12 @@ export interface Materia {
   especialidade_id: number | null;
   especialidade_nome: string | null;
   total_topicos: number;
+  /** Código da disciplina no currículo (ex.: CLM148), quando a matéria veio de um preset de período. */
+  codigo?: string | null;
+  /** Id do currículo de origem (ex.: ufmg-medicina-2024-2). */
+  curriculo?: string | null;
+  /** Nas sub-matérias por rodízio, a disciplina-mãe (ex.: "CLM149 Clínica Médica V"). */
+  grupo?: string | null;
 }
 
 export interface TopicoDaMateria {

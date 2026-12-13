@@ -5,6 +5,7 @@ import type { Semestre, Topico } from "../db/tipos";
 import { useAcao, useBanco, useBancoQuestoes } from "../contexto";
 import { Barra, Botao, BotaoApagar, Campo, Erro, Selecao, dataBr } from "../components/ui";
 import { ImportarPlano } from "../components/ImportarPlano";
+import { PresetPeriodo, SalvarComoPreset } from "../components/PresetPeriodo";
 import { abrirMateria } from "../navegacao";
 import { avisarSemestreMudou, pct, plural } from "../util";
 
@@ -54,6 +55,7 @@ function MateriasDoSemestre({ semestre, semestres, atualId, escolher, aoMudar }:
   const [especialidades, setEspecialidades] = useState<Topico[]>([]);
   const [nova, setNova] = useState({ nome: "", especialidade: "" });
   const [plano, setPlano] = useState(false);
+  const [montar, setMontar] = useState(false);
 
   const carregar = useCallback(async () => { setLista(await repo.temasDoSemestre(db, semestre.id)); avisarSemestreMudou(); }, [db, semestre.id]);
   useEffect(() => { void carregar(); void repo.listarEspecialidades(db).then(setEspecialidades); }, [carregar, db]);
@@ -78,7 +80,7 @@ function MateriasDoSemestre({ semestre, semestres, atualId, escolher, aoMudar }:
         <div>
           <p className="lbl">{semestre.id === atualId ? "Semestre atual" : "Outro semestre"}</p>
           <div className="mt-1 flex items-center gap-3">
-            <SeletorSemestre semestre={semestre} semestres={semestres} atualId={atualId} escolher={escolher} aoMudar={aoMudar} aoImportarPlano={() => setPlano(true)} />
+            <SeletorSemestre semestre={semestre} semestres={semestres} atualId={atualId} escolher={escolher} aoMudar={aoMudar} aoImportarPlano={() => setPlano(true)} aoMontar={() => setMontar(true)} />
           </div>
           <p className="mt-1 text-sm text-apagado">
             {semestre.inicio ? `${dataBr(semestre.inicio)} a ${dataBr(semestre.fim)}` : "Sem datas"} · {plural(lista?.length ?? 0, "matéria", "matérias")}
@@ -94,11 +96,15 @@ function MateriasDoSemestre({ semestre, semestres, atualId, escolher, aoMudar }:
         <Campo className="min-w-60 flex-1" placeholder="Nome da matéria (ex.: Clínica Médica I)" value={nova.nome} onChange={(e) => setNova({ ...nova, nome: e.target.value })} onKeyDown={(e) => e.key === "Enter" && criarMateria()} />
         <Botao onClick={criarMateria} disabled={!nova.nome.trim()}>Adicionar matéria</Botao>
       </div>
+      {montar && <div className="mb-5"><PresetPeriodo semestreId={semestre.id} aoTerminar={async () => { setMontar(false); await carregar(); }} /></div>}
       {plano && <div className="mb-5"><ImportarPlano semestreId={semestre.id} aoTerminar={async () => { setPlano(false); await carregar(); }} /></div>}
       <Erro mensagem={erro} />
 
       {lista && !lista.length && (
-        <p className="rounded-xl border border-linha bg-superficie p-6 text-apagado">Nenhuma matéria neste semestre. Adicione acima ou importe o plano de estudos pelo seletor do semestre.</p>
+        <div className="rounded-xl border border-linha bg-superficie p-6 text-apagado">
+          <p>Nenhuma matéria neste semestre. Monte pelo currículo do curso, adicione acima ou importe o plano de estudos pelo seletor do semestre.</p>
+          {!montar && <Botao variante="acento" className="mt-3" onClick={() => setMontar(true)}>Montar pelo currículo (UFMG)…</Botao>}
+        </div>
       )}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
         {lista?.map(({ materia: m, temas }) => {
@@ -121,14 +127,14 @@ function MateriasDoSemestre({ semestre, semestres, atualId, escolher, aoMudar }:
 }
 
 /** Botão "2026.2 ▾": trocar de semestre, criar, editar datas, importar plano, tornar atual, apagar. */
-function SeletorSemestre({ semestre, semestres, atualId, escolher, aoMudar, aoImportarPlano }: {
+function SeletorSemestre({ semestre, semestres, atualId, escolher, aoMudar, aoImportarPlano, aoMontar }: {
   semestre: Semestre; semestres: Semestre[]; atualId: number | null; escolher: (id: number) => void;
-  aoMudar: (escolher?: number) => Promise<void>; aoImportarPlano: () => void;
+  aoMudar: (escolher?: number) => Promise<void>; aoImportarPlano: () => void; aoMontar: () => void;
 }) {
   const db = useBanco();
   const { erro, rodar } = useAcao();
   const [aberto, setAberto] = useState(false);
-  const [tela, setTela] = useState<"lista" | "editar" | "novo">("lista");
+  const [tela, setTela] = useState<"lista" | "editar" | "novo" | "preset">("lista");
   const [form, setForm] = useState({ nome: semestre.nome, inicio: semestre.inicio ?? "", fim: semestre.fim ?? "" });
   const caixa = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -163,6 +169,8 @@ function SeletorSemestre({ semestre, semestres, atualId, escolher, aoMudar, aoIm
               </ul>
               <div className="flex flex-col gap-0.5 border-t border-linha-suave pt-2">
                 {semestre.id !== atualId && <MenuItem onClick={() => rodar(async () => { await repo.definirSemestreAtual(db, semestre.id); fechar(); await aoMudar(semestre.id); })}>Tornar {semestre.nome} o semestre atual</MenuItem>}
+                <MenuItem onClick={() => { aoMontar(); fechar(); }}>Montar pelo currículo (UFMG)…</MenuItem>
+                <MenuItem onClick={() => setTela("preset")}>Salvar este semestre como meu preset…</MenuItem>
                 <MenuItem onClick={() => { aoImportarPlano(); fechar(); }}>Importar plano de estudos…</MenuItem>
                 <MenuItem onClick={() => { setForm({ nome: semestre.nome, inicio: semestre.inicio ?? "", fim: semestre.fim ?? "" }); setTela("editar"); }}>Editar nome e datas…</MenuItem>
                 <MenuItem onClick={() => setTela("novo")}>Novo semestre…</MenuItem>
@@ -182,6 +190,7 @@ function SeletorSemestre({ semestre, semestres, atualId, escolher, aoMudar, aoIm
               </div>
             </div>
           )}
+          {tela === "preset" && <SalvarComoPreset semestreId={semestre.id} aoTerminar={() => setTela("lista")} />}
           {tela === "novo" && (
             <div className="space-y-2">
               <NovoSemestre aoCriar={(id) => { fechar(); void aoMudar(id); }} />

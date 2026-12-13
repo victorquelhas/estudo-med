@@ -1,0 +1,5078 @@
+{
+ "formato": "estudo-med/presets-periodos",
+ "versao": 1,
+ "curriculo": {
+  "id": "ufmg-medicina-2024-2",
+  "instituicao": "UFMG",
+  "curso": "Medicina",
+  "versao": "2024-2",
+  "conferido_em": "2026-12-13",
+  "fonte": "https://www.medicina.ufmg.br/cegrad/wp-content/uploads/sites/102/2024/09/Versao-Curricular-2024-2.pdf"
+ },
+ "periodos": [
+  {
+   "numero": 1,
+   "disciplinas": [
+    {
+     "codigo": "IMA175",
+     "nome": "Anatomia Sistêmica",
+     "ch": 90,
+     "tipo": "obrigatoria",
+     "ementa": "Anatomia macroscópica por sistema: esquelético e articular, muscular, respiratório, circulatório, digestório, urinário, reprodutores e membros.",
+     "temas": [
+      {
+       "tema": "Anatomia › Conceitos Básicos de Anatomia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Cardiovascular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Digestório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Esquelético",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Muscular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Nervoso",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Reprodutor",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Respiratório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Urinário",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Linfático",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Órgãos dos Sentidos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Cabeça e Pescoço (topográfica e imagem)",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Tórax e Abdome (topográfica e imagem)",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "BIQ119",
+     "nome": "Bioquímica I",
+     "ch": 90,
+     "tipo": "obrigatoria",
+     "ementa": "Biomoléculas, enzimas, bioenergética, glicólise, gliconeogênese, glicogênio, Krebs, fosforilação oxidativa, metabolismo de lipídeos, aminoácidos e nucleotídeos, sinalização.",
+     "temas": [
+      {
+       "tema": "Bioquímica › Biomoléculas e Enzimas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Bioquímica › Bioenergética e Metabolismo de Carboidratos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Bioquímica › Metabolismo de Lipídeos e Lipoproteínas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Bioquímica › Metabolismo de Aminoácidos e Nucleotídeos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Bioquímica › Integração Metabólica, Jejum e Nutrição",
+       "papel": "principal"
+      },
+      {
+       "tema": "Bioquímica › Sinalização Celular",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "GEE060",
+     "nome": "Genética",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Genoma e expressão gênica, mutação e polimorfismo, herança monogênica e multifatorial, citogenética, hemoglobinopatias, genética do câncer, triagem e aconselhamento genético.",
+     "temas": [
+      {
+       "tema": "Genética › Genoma e Expressão Gênica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Genética › Mutação e Variabilidade Genética",
+       "papel": "principal"
+      },
+      {
+       "tema": "Genética › Padrões de Herança",
+       "papel": "principal"
+      },
+      {
+       "tema": "Genética › Citogenética e Cromossomopatias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Genética › Genética do Câncer",
+       "papel": "principal"
+      },
+      {
+       "tema": "Genética › Triagem, Diagnóstico Pré-natal e Aconselhamento Genético",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MOF057",
+     "nome": "Biologia Celular Aplicada à Medicina",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Membrana e transporte, citoesqueleto, ciclo celular, secreção; tecidos epitelial, conjuntivo, cartilaginoso, ósseo, nervoso e muscular.",
+     "temas": [
+      {
+       "tema": "Biologia Celular e Histologia › Célula, Membrana e Organelas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Biologia Celular e Histologia › Ciclo Celular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Biologia Celular e Histologia › Tecidos Básicos",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MOF611",
+     "nome": "Embriologia Médica",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Da gametogênese à organogênese: gastrulação, folhetos, arcos faríngeos, formação dos órgãos, placenta e teratologia.",
+     "temas": [
+      {
+       "tema": "Embriologia › Desenvolvimento Inicial",
+       "papel": "principal"
+      },
+      {
+       "tema": "Embriologia › Organogênese",
+       "papel": "principal"
+      },
+      {
+       "tema": "Embriologia › Placenta e Anexos Embrionários",
+       "papel": "principal"
+      },
+      {
+       "tema": "Embriologia › Teratologia",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MPS118",
+     "nome": "Ciências Sociais Aplicadas à Saúde",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Saúde e doença como construção social, medicalização, determinantes sociais, estigma, racismo, gênero, violência e saúde.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Processo Saúde Doença",
+       "papel": "principal"
+      },
+      {
+       "tema": "Humanidades e Pesquisa › Ciências Sociais em Saúde",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED143",
+     "nome": "Introdução à Pesquisa Científica I",
+     "ch": 15,
+     "tipo": "obrigatoria",
+     "ementa": "Método científico, busca em bases de dados, delineamentos, ética em pesquisa, leitura de artigos.",
+     "temas": [
+      {
+       "tema": "Humanidades e Pesquisa › Metodologia Científica",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED144",
+     "nome": "Atendimento Pré-hospitalar e Primeiros Socorros",
+     "ch": 15,
+     "tipo": "obrigatoria",
+     "ementa": "Suporte básico de vida e primeiros cuidados em urgências clínicas, cirúrgicas, pediátricas e ortopédicas, em simulação.",
+     "temas": [
+      {
+       "tema": "Cardiologia › Parada Cardiorrespiratória PCR",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Trauma: Avaliação Inicial (ATLS)",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Emergências Pediátricas",
+       "papel": "apoio"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 2,
+   "disciplinas": [
+    {
+     "codigo": "BIQ608",
+     "nome": "Imunologia Médica",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Imunidade inata e adaptativa, MHC, ativação de linfócitos, complemento, tolerância, vacinas, hipersensibilidades, autoimunidade, transplantes, imunodeficiências.",
+     "temas": [
+      {
+       "tema": "Alergia e Imunologia › Sistema Imune e Hipersensibilidade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Imunologia › Imunidade Inata",
+       "papel": "principal"
+      },
+      {
+       "tema": "Imunologia › Imunidade Adaptativa e MHC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Imunologia › Tolerância e Autoimunidade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Imunologia › Hipersensibilidades",
+       "papel": "principal"
+      },
+      {
+       "tema": "Imunologia › Imunodeficiências e Transplantes",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "FIB124",
+     "nome": "Biofísica e Fisiologia",
+     "ch": 120,
+     "tipo": "obrigatoria",
+     "ementa": "Biofísica de membranas e bioeletrogênese, fisiologia renal (volume, osmolalidade, pH), sinapses, músculo, sistemas sensoriais e motor, sono, termorregulação, sistema autônomo.",
+     "temas": [
+      {
+       "tema": "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Nefrologia › Distúrbios do Sódio",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Neurologia › Anatomia Fisiologia e Semiologia Neurológica",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Fisiologia › Biofísica de Membranas e Bioeletrogênese",
+       "papel": "principal"
+      },
+      {
+       "tema": "Fisiologia › Neurofisiologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Fisiologia › Fisiologia Renal e Ácido-base",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MOF058",
+     "nome": "Histofisiologia dos Sistemas Aplicada à Medicina",
+     "ch": 105,
+     "tipo": "obrigatoria",
+     "ementa": "Histologia dos órgãos: cardiovascular, urinário, sangue e hematopoese, linfoide, pele, endócrino, genitais, órgãos dos sentidos, respiratório e digestório.",
+     "temas": [
+      {
+       "tema": "Biologia Celular e Histologia › Histologia dos Sistemas",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MOF005",
+     "nome": "Neuroanatomia Médica",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Medula, tronco e nervos cranianos, cerebelo, diencéfalo, núcleos da base, córtex, sistema límbico, vias sensoriais e motoras, meninges, líquor e vascularização.",
+     "temas": [
+      {
+       "tema": "Anatomia › Sistema Nervoso",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Anatomia Fisiologia e Semiologia Neurológica",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "MED145",
+     "nome": "Iniciação à Atenção Primária à Saúde I",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "SUS e rede de BH, atenção primária, sinais vitais, biossegurança, Programa Nacional de Imunização, trabalho em equipe, redes de atenção.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Atenção Primária à Saúde no Brasil",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Princípios e Diretrizes do SUS",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › História do SUS",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Medicina Preventiva › Marcos Legais do SUS",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Imunizações",
+       "papel": "principal"
+      },
+      {
+       "tema": "Alergia e Imunologia › Imunizações do Adulto",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Semiologia › Semiologia Geral e Sinais Vitais",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "PSQ001",
+     "nome": "Bases Humanísticas e Introdução à Psicologia Médica",
+     "ch": 15,
+     "tipo": "obrigatoria",
+     "ementa": "Desenvolvimento humano no ciclo vital e comunicação.",
+     "temas": [
+      {
+       "tema": "Pediatria › Desenvolvimento Neuropsicomotor",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Humanidades e Pesquisa › Desenvolvimento Humano no Ciclo Vital",
+       "papel": "principal"
+      },
+      {
+       "tema": "Humanidades e Pesquisa › Psicologia Médica e Comunicação",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED146",
+     "nome": "Tutoria",
+     "ch": 15,
+     "tipo": "obrigatoria",
+     "ementa": "Acompanhamento do estudante, ética e projeto de vida.",
+     "temas": []
+    }
+   ]
+  },
+  {
+   "numero": 3,
+   "disciplinas": [
+    {
+     "codigo": "FIB125",
+     "nome": "Fisiologia Médica",
+     "ch": 120,
+     "tipo": "obrigatoria",
+     "ementa": "Fisiologia digestória, cardíaca (ciclo, ECG, hemodinâmica, PA), respiratória (mecânica, V/Q, gases) e endócrina (hipófise, tireoide, adrenal, cálcio, pâncreas, gônadas).",
+     "temas": [
+      {
+       "tema": "Cardiologia › Eletrocardiograma",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Gastroenterologia › Anatomofisiologia Gástrica",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Endocrinologia › Fisiologia da Hipófise e Hipopituitarismo",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Endocrinologia › Tireoide - Fisiologia e avaliação diagnóstica",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Endocrinologia › Morfofisiologia Adrenal",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Endocrinologia › Metabolismo ósseo e mineral princípios e fisiologia",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pneumologia › Introdução à Pneumologia",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Ginecologia › Ciclo Menstrual",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Fisiologia › Fisiologia Cardiovascular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Fisiologia › Fisiologia Respiratória",
+       "papel": "principal"
+      },
+      {
+       "tema": "Fisiologia › Fisiologia Digestória",
+       "papel": "principal"
+      },
+      {
+       "tema": "Fisiologia › Fisiologia Endócrina e Reprodutiva",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "FAR120",
+     "nome": "Farmacologia Médica I",
+     "ch": 90,
+     "tipo": "obrigatoria",
+     "ementa": "Farmacocinética, farmacodinâmica, sistema autônomo, cardiovascular, anticoagulantes, dor e inflamação, anestesia.",
+     "temas": [
+      {
+       "tema": "Hematologia › Hemostasia I Conceitos Básicos e Anticoagulantes",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Hematologia › Hemostasia II Doenças Hemostáticas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Farmacologia › Farmacocinética e Farmacodinâmica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Farmacologia › Sistema Nervoso Autônomo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Farmacologia › Fármacos Cardiovasculares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Farmacologia › Analgésicos, Anti-inflamatórios e Anestésicos",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MIC121",
+     "nome": "Microbiologia Médica",
+     "ch": 90,
+     "tipo": "obrigatoria",
+     "ementa": "Bacteriologia, antimicrobianos e resistência, micologia e virologia de interesse médico.",
+     "temas": [
+      {
+       "tema": "Infectologia › Antibióticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Micoses Invasivas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › HIV",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Arboviroses",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Covid",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Infectologia › Influenza",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Infectologia › Meningites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Tuberculose",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Úlceras Genitais",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Microbiologia › Bacteriologia Geral e Diagnóstico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Microbiologia › Antimicrobianos e Resistência",
+       "papel": "principal"
+      },
+      {
+       "tema": "Microbiologia › Micologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Microbiologia › Virologia",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PAR025",
+     "nome": "Parasitologia Médica",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Protozoologia, helmintologia e entomologia: ciclos, diagnóstico e profilaxia.",
+     "temas": [
+      {
+       "tema": "Infectologia › Parasitoses",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Malária",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Leishmaniose tegumentar",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Infectologia › Hepatoesplenomegalias infecciosas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Parasitologia › Protozoários",
+       "papel": "principal"
+      },
+      {
+       "tema": "Parasitologia › Helmintos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Parasitologia › Vetores e Entomologia",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "BIQ064",
+     "nome": "Bioquímica II",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Integração metabólica, jejum e alimentação, vitaminas, desnutrição, obesidade, síndrome metabólica, lipoproteínas e aterosclerose, resistência à insulina.",
+     "temas": [
+      {
+       "tema": "Endocrinologia › OBESIDADE E SÍNDROME METABÓLICA",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cardiologia › Dislipidemia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Vitaminas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Introdução",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Bioquímica › Integração Metabólica, Jejum e Nutrição",
+       "papel": "principal"
+      },
+      {
+       "tema": "Bioquímica › Metabolismo de Lipídeos e Lipoproteínas",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED147",
+     "nome": "Iniciação à Atenção Primária à Saúde II",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Extensão na APS: prontuário eletrônico, registro qualificado, interprofissionalidade.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Políticas de Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Sistemas de Informação em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Vigilância em Saúde",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 4,
+   "disciplinas": [
+    {
+     "codigo": "CLM145",
+     "nome": "Clínica Médica I",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Anamnese, comunicação, exame físico geral, raciocínio clínico; casos de cefaleia, dor torácica, abdominal, lombar e musculoesquelética.",
+     "temas": [
+      {
+       "tema": "Semiologia › Semiologia Geral e Sinais Vitais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Semiologia › Semiologia Abdominal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Semiologia › Exame da Cabeça e Pescoço",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Semiologia Cardíaca",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Cefaleias",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "PED035",
+     "nome": "Pediatria I",
+     "ch": 90,
+     "tipo": "obrigatoria",
+     "ementa": "Anamnese e exame da criança, sinais vitais por idade, caderneta, alimentação, vacinas, crescimento, desenvolvimento, prevenção de acidentes.",
+     "temas": [
+      {
+       "tema": "Pediatria › Crescimento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Desenvolvimento Neuropsicomotor",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Imunizações",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Aleitamento Materno",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Diagnóstico Nutricional",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Segurança em Pediatria",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Profilaxia de Ferro vitamina D e vitamina A",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "PAG017",
+     "nome": "Patologia Geral",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Adaptação, degenerações, morte celular, calcificações e pigmentos, distúrbios circulatórios, inflamação, neoplasia.",
+     "temas": [
+      {
+       "tema": "Patologia › Lesão, Adaptação e Morte Celular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Patologia › Distúrbios Circulatórios",
+       "papel": "principal"
+      },
+      {
+       "tema": "Patologia › Inflamação e Reparo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Patologia › Neoplasia",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "FAR121",
+     "nome": "Farmacologia Médica II",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Quimioterápicos, psicofármacos, diabetes, dislipidemia, contracepção hormonal, trato gastrointestinal.",
+     "temas": [
+      {
+       "tema": "Psiquiatria › Intoxicações Exógenas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Tipo 2",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Insulinoterapia e Cirurgia",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Ginecologia › Planejamento Familiar",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Infectologia › Antibióticos",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Farmacologia › Psicofármacos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Farmacologia › Fármacos Endócrinos e Gastrointestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Farmacologia › Antineoplásicos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Microbiologia › Antimicrobianos e Resistência",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "IMA176",
+     "nome": "Anatomia Topográfica e Imagem",
+     "ch": 90,
+     "tipo": "obrigatoria",
+     "ementa": "Tórax, cabeça e pescoço e abdome por regiões, com a anatomia normal nos exames de imagem.",
+     "temas": [
+      {
+       "tema": "Anatomia › Conceitos Básicos de Anatomia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Cardiovascular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Digestório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Esquelético",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Muscular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Nervoso",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Reprodutor",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Respiratório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Urinário",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Sistema Linfático",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Órgãos dos Sentidos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Cabeça e Pescoço (topográfica e imagem)",
+       "papel": "principal"
+      },
+      {
+       "tema": "Anatomia › Tórax e Abdome (topográfica e imagem)",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED148",
+     "nome": "Iniciação à Atenção Primária à Saúde III",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Método clínico centrado na pessoa, entrevista motivacional, MBE, decisão compartilhada, vulnerabilidades.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Medicina de Família e Comunidade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Atenção Primária à Saúde no Brasil",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED149",
+     "nome": "Introdução à Pesquisa Científica II",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Bioestatística descritiva e comparação de grupos, planejamento de estudos, leitura crítica.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Estatística Médica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Humanidades e Pesquisa › Metodologia Científica",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 5,
+   "disciplinas": [
+    {
+     "codigo": "CLM146",
+     "nome": "Clínica Médica II",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Consulta completa e lista de problemas; semiologia cardiovascular, respiratória e digestória.",
+     "temas": [
+      {
+       "tema": "Cardiologia › Semiologia Cardíaca",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte I",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte II Tratamento",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cardiologia › Doença Arterial Coronariana Estáve",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pneumologia › DPOC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Introdução à Pneumologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › DRGE",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Gastroenterologia › DUP Doença Ulcerosa Péptica",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "PED036",
+     "nome": "Pediatria II",
+     "ch": 90,
+     "tipo": "obrigatoria",
+     "ementa": "Semiologia pediátrica por sistema e adolescência.",
+     "temas": [
+      {
+       "tema": "Pediatria › Cardiopatias Congênitas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Constipação Intestinal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Hipertensão na Criança e Adolescente",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Puberdade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Desenvolvimento Ortopédico da Criança",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "CIR014",
+     "nome": "Cirurgia I",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Pré-operatório, antissepsia, instrumental, anestesia local, diérese, hemostasia, síntese, drenos, retalhos, toracocentese e paracentese em simulação.",
+     "temas": [
+      {
+       "tema": "Cirurgia › Princípios de Técnica Cirúrgica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cicatrização de Feridas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Pré e Pós-operatório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Anestesiologia",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "APM001",
+     "nome": "Anatomia Patológica I",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Patologia cardiovascular, respiratória e digestória (fígado e pâncreas incluídos).",
+     "temas": [
+      {
+       "tema": "Cardiologia › Valvopatias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Doença Arterial Coronariana Estáve",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Febre Reumática",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pneumologia › Neoplasias Pulmonares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › DRGE",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › DUP Doença Ulcerosa Péptica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Doenças Inflamatórias Intestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Cirrose Hepática",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Hepatites Virais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Pancreatites",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "PSQ002",
+     "nome": "Semiologia e Nosologia Psiquiátrica",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Entrevista e exame psíquico, esquizofrenia, delirium e demências, substâncias, depressão, bipolar, suicídio, ansiedade, personalidade.",
+     "temas": [
+      {
+       "tema": "Psiquiatria › Psicopatologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos Psicóticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos de humor",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos de Personalidade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › TOC",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Neurologia › Demências",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos de Ansiedade e Pânico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos por Uso de Substâncias",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MPS119",
+     "nome": "Epidemiologia",
+     "ch": 60,
+     "tipo": "obrigatoria",
+     "ementa": "Indicadores, história natural, surtos, vigilância; inferência causal, ensaios, coorte, caso-controle, transversais, medidas de associação.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Indicadores Mortalidade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medidas de Saúde Coletiva I",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medidas de Saúde Coletiva Parte II",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medidas de Saúde Coletiva Parte III",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Processos epidêmicos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Vigilância em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Testes Diagnósticos",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "PRO075",
+     "nome": "Patologia Clínica I",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Hemograma, anemias, leucócitos, marcadores inflamatórios, urina rotina, ITU, função hepática.",
+     "temas": [
+      {
+       "tema": "Hematologia › Introdução ao Estudo das Anemias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Infecções do Trato Urinário",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Hepatologia › Introdução à Hepatologia e Icterícia Não obstrutiva",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Diagnóstico por Imagem e Laboratório › Hemograma e Urina",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "IMA177",
+     "nome": "Imagem I",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Princípios dos métodos de imagem e imagem por sistemas, medicina nuclear e mama.",
+     "temas": [
+      {
+       "tema": "Diagnóstico por Imagem e Laboratório › Princípios dos Métodos de Imagem",
+       "papel": "principal"
+      },
+      {
+       "tema": "Diagnóstico por Imagem e Laboratório › Imagem por Sistemas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Diagnóstico por Imagem e Laboratório › Medicina Nuclear",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 6,
+   "disciplinas": [
+    {
+     "codigo": "CLM147",
+     "nome": "Clínica Médica III",
+     "ch": 150,
+     "tipo": "obrigatoria",
+     "ementa": "Ambulatório de doenças crônicas: HAS, obesidade, diabetes, exame dermatológico, sistema nervoso, aparelho locomotor.",
+     "temas": [
+      {
+       "tema": "Cardiologia › HAS Parte II Tratamento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › OBESIDADE E SÍNDROME METABÓLICA",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Tipo 2",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Introdução",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Lesões Ele. e Hist",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Neurologia › Anatomia Fisiologia e Semiologia Neurológica",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Reumatologia › introdução a reumatologia",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "CIR035",
+     "nome": "Cirurgia II",
+     "ch": 150,
+     "tipo": "obrigatoria",
+     "ementa": "Pré e pós-operatório, resposta ao trauma, nutrição, coagulação e TEV, antibioticoprofilaxia, complicações, pequenas cirurgias de pele e unha.",
+     "temas": [
+      {
+       "tema": "Cirurgia › Pré e Pós-operatório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Choque",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cirurgia › Cicatrização de Feridas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Hemostasia II Doenças Hemostáticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Tromboembolismo Pulmonar",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Dermatologia › Câncer de pele",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cirurgia › Pequenas Cirurgias e Lesões de Pele",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "GOB015",
+     "nome": "Ginecologia Básica",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Semiologia ginecológica, fisiologia, rastreamentos, contracepção, afecções frequentes, períodos críticos da vida da mulher.",
+     "temas": [
+      {
+       "tema": "Ginecologia › Anatomia do Trato Genital Feminino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Ciclo Menstrual",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Planejamento Familiar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Rastreamento do Câncer de Colo Uterino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Rastreamento do câncer de mama",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Vulvovaginites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Sangramento Uterino Anormal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Amenorreia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Climatério",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Síndrome dos Ovários Policísticos",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PED037",
+     "nome": "Pediatria III",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Cuidados primários: constipação, refluxo, atraso do desenvolvimento, TEA, anemia ferropriva, obesidade, dermatoses comuns.",
+     "temas": [
+      {
+       "tema": "Pediatria › Constipação Intestinal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Obesidade Infantil e na Adolescência",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Desenvolvimento Neuropsicomotor",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Anemias Microciticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Transtornos do Neurodesenvolvimento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Anemias na Infância e Doença Falciforme",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Dermatoses na Infância",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "APM002",
+     "nome": "Anatomia Patológica II",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Patologia urinária, SNC, HPV, genital feminina e masculina, mama, tireoide, osteoarticular, hematopatologia.",
+     "temas": [
+      {
+       "tema": "Nefrologia › Doenças Glomerulares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Tumores Intracranianos",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Ginecologia › Câncer de Colo Uterino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › CA Corpo Útero",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Câncer de mama",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Doenças benignas da mama",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Leucemias Crônicas Linfomas Mielodisplasias e mieloproliferações",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Ortopedia › Oncologia Ortopédica e Osteomielite",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "PRO076",
+     "nome": "Patologia Clínica II",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Anemias, diabetes, lipídeos, função renal, sorologias (HIV, sífilis, hepatites).",
+     "temas": [
+      {
+       "tema": "Hematologia › Anemias Microciticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Anemias Macrocíticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Introdução",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Dislipidemia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Doença Renal cronica DRC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › HIV",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Hepatologia › Hepatites Virais",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Diagnóstico por Imagem e Laboratório › Bioquímica Clínica e Sorologias",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "IMA178",
+     "nome": "Imagem II",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Imagem por sistemas (continuação).",
+     "temas": [
+      {
+       "tema": "Diagnóstico por Imagem e Laboratório › Imagem por Sistemas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Diagnóstico por Imagem e Laboratório › Medicina Nuclear",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED070",
+     "nome": "Conferências de Ética e Bioética",
+     "ch": 15,
+     "tipo": "obrigatoria",
+     "ementa": "Princípios de bioética, direitos humanos, diversidade, vulnerabilidade.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Ética Médica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Humanidades e Pesquisa › Bioética e Direitos Humanos",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 7,
+   "disciplinas": [
+    {
+     "codigo": "CLM148",
+     "nome": "Clínica Médica IV",
+     "ch": 150,
+     "tipo": "obrigatoria",
+     "ementa": "Adulto e idoso na UBS: exame periódico e vacinas, HAS, DM, lombalgia, DPOC e tabagismo, IC, DRC, ITU.",
+     "temas": [
+      {
+       "tema": "Cardiologia › HAS Parte I",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte II Tratamento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Tipo 2",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › DM Complicações Crônicas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pneumologia › DPOC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Insuficiência Cardíaca Parte 1 Classificação fisiopatologia diagnostico e exames complemantares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › IC Parte II Tratamento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Doença Renal Crônica DRC Parte II",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Doença Renal cronica DRC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Infecções do Trato Urinário",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Doenças da Coluna Vertebral",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Alergia e Imunologia › Imunizações do Adulto",
+       "papel": "apoio"
+      }
+     ]
+    },
+    {
+     "codigo": "CIR036",
+     "nome": "Cirurgia III",
+     "ch": 150,
+     "tipo": "obrigatoria",
+     "ementa": "Megaesôfago, câncer gástrico, litíase biliar, hérnias, tumores biliopancreáticos, urologia, cirurgia pediátrica, cabeça e pescoço, lesões de pele.",
+     "temas": [
+      {
+       "tema": "Gastroenterologia › Disfagia Alterações Estruturais e Distúrbios da motilidade do esofago",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Doenças das Vias Biliares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Hérnias da Parede Abdominal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Urologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cirurgia Infantil Parte 1",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cirurgia Infantil Parte II",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Dermatologia › Câncer de pele",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cirurgia › Pequenas Cirurgias e Lesões de Pele",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cabeça e Pescoço",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "GOB016",
+     "nome": "Obstetrícia Básica",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Pré-natal de risco habitual, fisiologia da gestação, teratogenicidade, vacinas, DMG, hipertensão, prematuridade, sangramentos, puerpério.",
+     "temas": [
+      {
+       "tema": "Obstetrícia › Pré Natal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Modificações Fisiológicas da Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Diabetes na Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Distúrbios Hipertensivos da Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Prematuridade e Trabalho de Parto Prematuro",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Sangramento da Segunda Metade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Sangramento da primeira metade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Infecções Congênitas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Obstetrícia › Puerpério Fisiológico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Medicamentos e Vacinas na Gestação",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PED038",
+     "nome": "Pediatria IV",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "UBS: rinite, asma, IVAS, bronquiolite e pneumonia, diarreia, dificuldade escolar, cefaleia, febre, convulsão febril, exantemas, arboviroses, ITU, tuberculose, violência.",
+     "temas": [
+      {
+       "tema": "Pediatria › Asma",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Bronquiolite",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Pneumonias na Infância",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Faringites",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Otorrinolaringologia › Otites Laingites e Linfadenites Cervicais",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Otorrinolaringologia › Rinossinusites Rinite Alérgica Epistaxe e CE",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Diarréia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Convulsão Febril",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Doenças Exantemáticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Infecção do Trato Urinário",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Febre Sem Sinais Localizatórios",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Tuberculose na Infância",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Maus Tratos",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Cefaleias na Infância",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Enurese Noturna",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Transtornos do Neurodesenvolvimento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Violência contra Criança e Adolescente",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MPS006",
+     "nome": "Saúde do Trabalhador",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Anamnese ocupacional, riscos, vigilância e rede de atenção ao trabalhador.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Saúde do Trabalhador",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Normas Regulamentadoras",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED150",
+     "nome": "Ética Médica",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Código de Ética, sigilo e prontuário, publicidade, fim e início da vida, judicialização, pesquisa.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Ética Médica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Geriatria e Cuidados Paliativos › Cuidados Paliativos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Humanidades e Pesquisa › Bioética e Direitos Humanos",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PSQ003",
+     "nome": "Psicologia Médica",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Mudança de hábito, entrevista motivacional, más notícias, empatia, comportamento suicida.",
+     "temas": [
+      {
+       "tema": "Psiquiatria › Psicopatologia",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Humanidades e Pesquisa › Psicologia Médica e Comunicação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Suicídio e Urgências Psiquiátricas",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 8,
+   "disciplinas": [
+    {
+     "codigo": "CLM149",
+     "nome": "Clínica Médica V",
+     "ch": 150,
+     "tipo": "obrigatoria",
+     "ementa": "Ambulatórios de especialidade: cardiologia, endocrinologia, pneumologia, DIP, hematologia, nefrologia, gastroenterologia, geriatria e oncologia.",
+     "temas": [
+      {
+       "tema": "Cardiologia › Bradiarritmias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Cardiomiopatias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Choque",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Doença Arterial Coronariana Estáve",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Eletrocardiograma",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Fibrilação e Flutter Atria",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte I",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte II Tratamento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › IAMCSST",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › IC Parte II Tratamento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Insuficiência Cardíaca Aguda",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Insuficiência Cardíaca Parte 1 Classificação fisiopatologia diagnostico e exames complemantares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Parada Cardiorrespiratória PCR",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Pericardiopatias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › SCASSST Síndrome Coronária Aguda sem Supra",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Semiologia Cardíaca",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Síncope",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Síndromes Aórticas Agudas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Taquiarritmias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Valvopatias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Dislipidemia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Acromegalia e Incidentaloma Hipofisário",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Cirurgia Bariátrica e Metabólica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › DM Complicações Agudas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › DM Complicações Crônicas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Hiperglicemia Hospitalar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Insulinoterapia e Cirurgia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Introdução",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Tipo 2",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Feocromocitoma Hiperaldosteronismo Primário e incidentalamo adrenal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Fisiologia da Hipófise e Hipopituitarismo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Fosfato",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › HIPERCORTISOLISMO",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › HIPOCALCEMIA",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Hipercalcemia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Hiperprolactinemia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Hipocortisolismo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Hipoglicemia em indivíduos não diabéticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Hipotireoidismo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Incongruência De Gênero",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Manejo dos glicocorticoides",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Metabolismo ósseo e mineral Osteoporose",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Metabolismo ósseo e mineral princípios e fisiologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Morfofisiologia Adrenal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Neoplasias Endócrinas Múltiplas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › OBESIDADE E SÍNDROME METABÓLICA",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Raquitismo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › TIREOTOXICOSE",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Tireoide - Fisiologia e avaliação diagnóstica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Vitamina D e Osteomalacia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › DPOC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Derrame Pleural",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Introdução à Pneumologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Miscelânea Pneumologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Neoplasias Pulmonares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Pneumologia Intensiva",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Tromboembolismo Pulmonar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Doenças Pulmonares Intersticiais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Antibióticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Arboviroses",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Covid",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Endocardite infecciosa",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › HIV",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Hepatoesplenomegalias infecciosas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Infecção Hospitalar IRAS",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Influenza",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Leptospirose",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Malária",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Meningites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Micoses Invasivas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Neutropenia e FOI",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Parasitoses",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Piodermites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Pneumonias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Raiva Tétano Mordedura e Arranhadura Animal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Sepse",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Síndrome Febril Íctero Hemorrágica Aguda",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Transplante Hepático e Hepatite Fulminante",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Tuberculose",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Anemia Associada a Condições Não hematologicas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Anemias Hemolíticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Anemias Macrocíticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Anemias Microciticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Gamopatias Monoclonais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Hemostasia I Conceitos Básicos e Anticoagulantes",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Hemostasia II Doenças Hemostáticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Introdução ao Estudo das Anemias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Leucemias Agudas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Leucemias Crônicas Linfomas Mielodisplasias e mieloproliferações",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hematologia › Medicina Transfusional",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Distúrbios do Potássio",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Distúrbios do Sódio",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Doença Renal Crônica DRC Parte II",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Doença Renal cronica DRC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Doenças Glomerulares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Infecções do Trato Urinário",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Lesão Renal Aguda",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Nefrolitíase",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › TúbuloInterstício Renal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Anatomia do Intestino e Síndrome do Intestino irritavel",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Anatomofisiologia Gástrica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › DRGE",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › DUP Doença Ulcerosa Péptica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Disfagia Alterações Estruturais e Distúrbios da motilidade do esofago",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Doenças Inflamatórias Intestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › HDA Varicosa",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Hemorragia Digestiva Alta Não Varicosa",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Hemorragia Digestiva Baixa",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Pancreatites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Síndromes Disabsortivas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Tumores Neuroendócrinos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Cirrose Hepática",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Complicações da Cirrose Hepática",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Hepatites Virais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Hepatopatias autoimunes",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Introdução à Hepatologia e Icterícia Não obstrutiva",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Outras hepatopatias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Síndrome Hepatorrenal e Síndrome hepatopulmonar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Transplante Hepático e Hepatite Fulminante",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Tumores Hepáticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Saúde do Idoso",
+       "papel": "principal"
+      },
+      {
+       "tema": "Geriatria e Cuidados Paliativos › Avaliação Geriátrica Ampla",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oncologia Clínica › Princípios de Oncologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oncologia Clínica › Emergências Oncológicas",
+       "papel": "principal"
+      }
+     ],
+     "submaterias": [
+      {
+       "nome": "Cardiologia",
+       "temas": [
+        {
+         "tema": "Cardiologia › Bradiarritmias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Cardiomiopatias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Choque",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Doença Arterial Coronariana Estáve",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Eletrocardiograma",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Fibrilação e Flutter Atria",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › HAS Parte I",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › HAS Parte II Tratamento",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › IAMCSST",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › IC Parte II Tratamento",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Insuficiência Cardíaca Aguda",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Insuficiência Cardíaca Parte 1 Classificação fisiopatologia diagnostico e exames complemantares",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Parada Cardiorrespiratória PCR",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Pericardiopatias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › SCASSST Síndrome Coronária Aguda sem Supra",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Semiologia Cardíaca",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Síncope",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Síndromes Aórticas Agudas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Taquiarritmias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Valvopatias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Cardiologia › Dislipidemia",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Endocrinologia",
+       "temas": [
+        {
+         "tema": "Endocrinologia › Acromegalia e Incidentaloma Hipofisário",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Cirurgia Bariátrica e Metabólica",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › DM Complicações Agudas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › DM Complicações Crônicas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Diabetes Mellitus Hiperglicemia Hospitalar",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Diabetes Mellitus Insulinoterapia e Cirurgia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Diabetes Mellitus Introdução",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Diabetes Mellitus Tipo 2",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Feocromocitoma Hiperaldosteronismo Primário e incidentalamo adrenal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Fisiologia da Hipófise e Hipopituitarismo",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Fosfato",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › HIPERCORTISOLISMO",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › HIPOCALCEMIA",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Hipercalcemia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Hiperprolactinemia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Hipocortisolismo",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Hipoglicemia em indivíduos não diabéticos",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Hipotireoidismo",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Incongruência De Gênero",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Manejo dos glicocorticoides",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Metabolismo ósseo e mineral Osteoporose",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Metabolismo ósseo e mineral princípios e fisiologia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Morfofisiologia Adrenal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Neoplasias Endócrinas Múltiplas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › OBESIDADE E SÍNDROME METABÓLICA",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Raquitismo",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › TIREOTOXICOSE",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Tireoide - Fisiologia e avaliação diagnóstica",
+         "papel": "principal"
+        },
+        {
+         "tema": "Endocrinologia › Vitamina D e Osteomalacia",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Pneumologia",
+       "temas": [
+        {
+         "tema": "Pneumologia › DPOC",
+         "papel": "principal"
+        },
+        {
+         "tema": "Pneumologia › Derrame Pleural",
+         "papel": "principal"
+        },
+        {
+         "tema": "Pneumologia › Introdução à Pneumologia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Pneumologia › Miscelânea Pneumologia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Pneumologia › Neoplasias Pulmonares",
+         "papel": "principal"
+        },
+        {
+         "tema": "Pneumologia › Pneumologia Intensiva",
+         "papel": "principal"
+        },
+        {
+         "tema": "Pneumologia › Tromboembolismo Pulmonar",
+         "papel": "principal"
+        },
+        {
+         "tema": "Pneumologia › Doenças Pulmonares Intersticiais",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "DIP",
+       "temas": [
+        {
+         "tema": "Infectologia › Antibióticos",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Arboviroses",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Covid",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Endocardite infecciosa",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › HIV",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Hepatoesplenomegalias infecciosas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Infecção Hospitalar IRAS",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Influenza",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Leptospirose",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Malária",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Meningites",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Micoses Invasivas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Neutropenia e FOI",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Parasitoses",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Piodermites",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Pneumonias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Raiva Tétano Mordedura e Arranhadura Animal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Sepse",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Síndrome Febril Íctero Hemorrágica Aguda",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Transplante Hepático e Hepatite Fulminante",
+         "papel": "principal"
+        },
+        {
+         "tema": "Infectologia › Tuberculose",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Hematologia",
+       "temas": [
+        {
+         "tema": "Hematologia › Anemia Associada a Condições Não hematologicas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Anemias Hemolíticas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Anemias Macrocíticas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Anemias Microciticas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Gamopatias Monoclonais",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Hemostasia I Conceitos Básicos e Anticoagulantes",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Hemostasia II Doenças Hemostáticas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Introdução ao Estudo das Anemias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Leucemias Agudas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Leucemias Crônicas Linfomas Mielodisplasias e mieloproliferações",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hematologia › Medicina Transfusional",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Nefrologia",
+       "temas": [
+        {
+         "tema": "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Distúrbios do Potássio",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Distúrbios do Sódio",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Doença Renal Crônica DRC Parte II",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Doença Renal cronica DRC",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Doenças Glomerulares",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Infecções do Trato Urinário",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Lesão Renal Aguda",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › Nefrolitíase",
+         "papel": "principal"
+        },
+        {
+         "tema": "Nefrologia › TúbuloInterstício Renal",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Gastroenterologia",
+       "temas": [
+        {
+         "tema": "Gastroenterologia › Anatomia do Intestino e Síndrome do Intestino irritavel",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Anatomofisiologia Gástrica",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › DRGE",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › DUP Doença Ulcerosa Péptica",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Disfagia Alterações Estruturais e Distúrbios da motilidade do esofago",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Doenças Inflamatórias Intestinais",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › HDA Varicosa",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Hemorragia Digestiva Alta Não Varicosa",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Hemorragia Digestiva Baixa",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Pancreatites",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Síndromes Disabsortivas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Gastroenterologia › Tumores Neuroendócrinos",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Cirrose Hepática",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Complicações da Cirrose Hepática",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Hepatites Virais",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Hepatopatias autoimunes",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Introdução à Hepatologia e Icterícia Não obstrutiva",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Outras hepatopatias",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Síndrome Hepatorrenal e Síndrome hepatopulmonar",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Transplante Hepático e Hepatite Fulminante",
+         "papel": "principal"
+        },
+        {
+         "tema": "Hepatologia › Tumores Hepáticos",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Geriatria",
+       "temas": [
+        {
+         "tema": "Medicina Preventiva › Saúde do Idoso",
+         "papel": "principal"
+        },
+        {
+         "tema": "Geriatria e Cuidados Paliativos › Avaliação Geriátrica Ampla",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Oncologia",
+       "temas": [
+        {
+         "tema": "Oncologia Clínica › Princípios de Oncologia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Oncologia Clínica › Emergências Oncológicas",
+         "papel": "principal"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "codigo": "CIR037",
+     "nome": "Cirurgia IV",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Câncer de esôfago, colorretal e de fígado, cirurgia torácica, vascular, cardíaca e neurocirurgia (HIC, AVC, hérnia de disco).",
+     "temas": [
+      {
+       "tema": "Gastroenterologia › Neoplasias de Estômago e Esôfago",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Tumores Hepáticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cirurgia Torácica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cirurgia Vascular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Valvopatias",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Neurologia › Acidentes Vasculares Cerebrais",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Ortopedia › Doenças da Coluna Vertebral",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cirurgia › Cirurgia Cardíaca",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Hipertensão Intracraniana",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "GOB017",
+     "nome": "Atenção Primária à Saúde da Mulher",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Rastreios, pré-natal e risco gestacional, corrimentos e IST, climatério, DMG, hipertensão, violência sexual, saúde LGBT+, puerpério, planejamento familiar.",
+     "temas": [
+      {
+       "tema": "Ginecologia › Rastreamento do Câncer de Colo Uterino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Rastreamento do câncer de mama",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Pré Natal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Vulvovaginites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Cervicites",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Ginecologia › Úlceras Genitais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Climatério",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Diabetes na Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Distúrbios Hipertensivos da Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Assistência a Vítima de Violência Sexual",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Planejamento Familiar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Infecção Puerperal",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Obstetrícia › Puerpério Fisiológico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Saúde LGBT+",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PED039",
+     "nome": "Pediatria V",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Continuação do ambulatório pediátrico na UBS.",
+     "temas": [
+      {
+       "tema": "Pediatria › Asma",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Bronquiolite",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Pneumonias na Infância",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Diarréia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Convulsão Febril",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Doenças Exantemáticas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Infecção do Trato Urinário",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Tuberculose na Infância",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Transtornos do Neurodesenvolvimento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Violência contra Criança e Adolescente",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PSQ004",
+     "nome": "Psiquiatria na Atenção Primária",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Rede de saúde mental, depressão, antidepressivos, ansiedade e pânico, suicídio, álcool, demências.",
+     "temas": [
+      {
+       "tema": "Psiquiatria › Transtornos de humor",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Demências",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Intoxicações Exógenas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos de Ansiedade e Pânico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Psicofármacos na Prática Clínica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Suicídio e Urgências Psiquiátricas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos por Uso de Substâncias",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MPS120",
+     "nome": "Política de Saúde e Planejamento",
+     "ch": 75,
+     "tipo": "obrigatoria",
+     "ementa": "Estrutura e financiamento do SUS, setor privado, PNAB, assistência farmacêutica, incorporação de tecnologias, regulação, promoção da saúde.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Políticas de Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Financiamento em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Marcos Legais do SUS",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Medicina Preventiva › Processos de Descentralização e Regionalização",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Atenção Primária à Saúde no Brasil",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Medicina Preventiva › Gestão, Planejamento e Regulação em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Promoção da Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Saúde Suplementar",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED151",
+     "nome": "Suporte de Vida em Urgência e Emergência",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "BLS e ACLS, choque, insuficiência respiratória, politrauma, urgência cirúrgica, classificação de risco.",
+     "temas": [
+      {
+       "tema": "Cardiologia › Parada Cardiorrespiratória PCR",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Choque",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Pneumologia Intensiva",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cirurgia › Trauma: Avaliação Inicial (ATLS)",
+       "papel": "principal"
+      },
+      {
+       "tema": "Urgência e Emergência › Via Aérea e Intubação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Urgência e Emergência › Classificação de Risco",
+       "papel": "principal"
+      },
+      {
+       "tema": "Urgência e Emergência › Insuficiência Respiratória Aguda",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "APM010",
+     "nome": "Medicina Legal",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Perícia, documentos médicos, declaração de óbito, tanatologia, traumatologia e sexologia forenses.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Medicina Legal e Declaração de Óbito",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 9,
+   "disciplinas": [
+    {
+     "codigo": "CLM152",
+     "nome": "Estágio em Clínica Médica",
+     "ch": 270,
+     "tipo": "obrigatoria",
+     "ementa": "Enfermaria: prescrição, glicemia, anemias, IC, cirrose, LRA, DPOC, pneumonias, sepse, pielonefrite, neutropenia febril, TEV, delirium e álcool, paliativos, eletrólitos.",
+     "temas": [
+      {
+       "tema": "Hematologia › Introdução ao Estudo das Anemias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Insuficiência Cardíaca Aguda",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Insuficiência Cardíaca Parte 1 Classificação fisiopatologia diagnostico e exames complemantares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Cirrose Hepática",
+       "papel": "principal"
+      },
+      {
+       "tema": "Hepatologia › Complicações da Cirrose Hepática",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Lesão Renal Aguda",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › DPOC",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Pneumonias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Sepse",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Neutropenia e FOI",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pneumologia › Tromboembolismo Pulmonar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Distúrbios do Potássio",
+       "papel": "principal"
+      },
+      {
+       "tema": "Nefrologia › Distúrbios do Sódio",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Diabetes Mellitus Hiperglicemia Hospitalar",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Geriatria e Cuidados Paliativos › Cuidados Paliativos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Delirium e Psiquiatria no Hospital Geral",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos por Uso de Substâncias",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PED040",
+     "nome": "Estágio em Clínica Pediátrica",
+     "ch": 270,
+     "tipo": "obrigatoria",
+     "ementa": "Neonatologia e enfermaria pediátrica: hidratação, antibióticos, respiratórias, sepse, colestase, câncer infantil, falciforme, meningites, icterícia, infecções verticais.",
+     "temas": [
+      {
+       "tema": "Pediatria › Cuidados Neonatais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Reanimação Neonatal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Distúrbios Metabólicos do Neonato",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Distúrbios Respiratórios do Período Neonatal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Sífilis Congênita",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Infecções Congênitas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Aleitamento Materno",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Bronquiolite",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Asma",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Pneumonias na Infância",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Choque em Pediatria",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Infectologia › Meningites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Coqueluche",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Pediatria › Icterícia e Colestase Neonatal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Anemias na Infância e Doença Falciforme",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Câncer na Infância",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "CLM150",
+     "nome": "Atenção Secundária em Dermatologia",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Lesões elementares, eczemas, piodermites, hanseníase, sífilis, micoses, viroses, câncer de pele, farmacodermias.",
+     "temas": [
+      {
+       "tema": "Dermatologia › Câncer de pele",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Dermatoses infecciosas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Dermatoses Vesicobolhosas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Eczematosas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Farmacodermias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Hanseníase",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Leishmaniose tegumentar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Lesões Ele. e Hist",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Miscelânea",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Papuloescamosas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Dermatologia › Síndromes Verrucosas",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "CLM151",
+     "nome": "Atenção Secundária em Neurologia",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Cefaleias, epilepsias, AVC, infecções do SNC, demências, distúrbios do movimento, neuropatias, desmielinizantes, coma.",
+     "temas": [
+      {
+       "tema": "Neurologia › Acidentes Vasculares Cerebrais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Anatomia Fisiologia e Semiologia Neurológica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Cefaleias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Coma e alterações",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Demências",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Distúrbios do Movimento",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Distúrbios do Sono",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Doenças Neuromusculares 1",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Epilepsias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Traumatismo Cranioencefálico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Tumores Intracranianos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Doenças Desmielinizantes",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Neuropatias Periféricas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Hipertensão Intracraniana",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED152",
+     "nome": "Propedêutica Contextualizada I: Clínica Médica",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Propedêutica aplicada aos casos do estágio de clínica médica.",
+     "temas": []
+    },
+    {
+     "codigo": "MED153",
+     "nome": "Propedêutica Contextualizada II: Clínica Pediátrica",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Propedêutica aplicada aos casos do estágio de pediatria.",
+     "temas": []
+    },
+    {
+     "codigo": "PSQ005",
+     "nome": "Interconsulta Psiquiátrica I: Clínica Médica",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Psiquiatria no hospital geral: delirium, depressão em doença clínica, ansiedade, substâncias, perinatal, suicídio e agitação.",
+     "temas": [
+      {
+       "tema": "Psiquiatria › Transtornos de humor",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Delirium e Psiquiatria no Hospital Geral",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Suicídio e Urgências Psiquiátricas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Psiquiatria › Transtornos de Ansiedade e Pânico",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "PSQ006",
+     "nome": "Interconsulta Psiquiátrica II: Pediatria",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Psiquiatria da criança internada.",
+     "temas": [
+      {
+       "tema": "Psiquiatria › Psiquiatria Infantil",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 10,
+   "disciplinas": [
+    {
+     "codigo": "CIR025",
+     "nome": "Estágio em Clínica Cirúrgica",
+     "ch": 270,
+     "tipo": "obrigatoria",
+     "ementa": "DUP, bariátrica, DRGE, icterícia obstrutiva, colelitíase, câncer digestivo, diverticulite, DII, HDB, hérnias, próstata, anestesia, cirurgia pediátrica, massas cervicais.",
+     "temas": [
+      {
+       "tema": "Gastroenterologia › DUP Doença Ulcerosa Péptica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Doenças das Vias Biliares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › DRGE",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › Cirurgia Bariátrica e Metabólica",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Doenças Inflamatórias Intestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Pólipos e Neoplasias Intestinais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Gastroenterologia › Hemorragia Digestiva Baixa",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Hérnias da Parede Abdominal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Urologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Pré e Pós-operatório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Anestesiologia",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Hemorrágico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Obstrutivo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Perfurativo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Vascular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Inflamatório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Apendicite Aguda",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cirurgia Infantil Parte 1",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Cirurgia Infantil Parte II",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Neoplasias Pulmonares",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cirurgia › Cabeça e Pescoço",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "GOB018",
+     "nome": "Estágio em Ginecologia e Obstetrícia",
+     "ch": 270,
+     "tipo": "obrigatoria",
+     "ementa": "Parto e partograma, intercorrências, abdome agudo, SUA, tumores genitais, mama, IST, endometriose, climatério, pré-natal de alto risco, puerpério.",
+     "temas": [
+      {
+       "tema": "Ginecologia › Abdome Agudo em Ginecologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Adenomiose",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Amenorreia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Anatomia do Trato Genital Feminino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Assistência a Vítima de Violência Sexual",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › CA Corpo Útero",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Câncer de Colo Uterino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Câncer de mama",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Cervicites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Ciclo Menstrual",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Climatério",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › DIP",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Doença de Vulva e Vagina",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Doenças benignas da mama",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Dor Pélvica Crônica e Dismenorreia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Incontinência Urinária",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Infertilidade Conjugal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Miomatose Uterina",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Planejamento Familiar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Pólipos uterinos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Prolapsos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Rastreamento do Câncer de Colo Uterino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Rastreamento do câncer de mama",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Sangramento Uterino Anormal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Síndrome Pré Menstrual",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Síndrome dos Ovários Policísticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Tumores anexiais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Úlceras Genitais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Vulvovaginites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › endometriose",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ginecologia › Saúde LGBT+",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Abortamento Habitual",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Aloimunização materna e Doença hemolítica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Alteração do Volume de Líquido Amniótico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Assistência ao Parto",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Bacia Obstétrica e Pelvimetria e Estática Fetal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Diabetes na Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Distúrbios Hipertensivos da Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Gestação Múltipla",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Hemorragia Pós Parto",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Indução do parto e gestação prolongada 2023",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Infecção Puerperal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Infecções Congênitas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Mecanismo de Parto e Fases Clínicas do Parto",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Modificações Fisiológicas da Gestação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Parto Vaginal Operatório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Partograma e Distocia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Prematuridade e Trabalho de Parto Prematuro",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Pré Natal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Restrição de Crescimento Fetal e Óbito Fetal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Rotura Prematura de Membranas RPM",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Sangramento da Segunda Metade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Sangramento da primeira metade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Ultrassom em Obstetrícia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Vitalidade Fetal",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Puerpério Fisiológico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Obstetrícia › Medicamentos e Vacinas na Gestação",
+       "papel": "principal"
+      }
+     ],
+     "submaterias": [
+      {
+       "nome": "Ginecologia",
+       "temas": [
+        {
+         "tema": "Ginecologia › Abdome Agudo em Ginecologia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Adenomiose",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Amenorreia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Anatomia do Trato Genital Feminino",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Assistência a Vítima de Violência Sexual",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › CA Corpo Útero",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Câncer de Colo Uterino",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Câncer de mama",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Cervicites",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Ciclo Menstrual",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Climatério",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › DIP",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Doença de Vulva e Vagina",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Doenças benignas da mama",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Dor Pélvica Crônica e Dismenorreia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Incontinência Urinária",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Infertilidade Conjugal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Miomatose Uterina",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Planejamento Familiar",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Pólipos uterinos",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Prolapsos",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Rastreamento do Câncer de Colo Uterino",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Rastreamento do câncer de mama",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Sangramento Uterino Anormal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Síndrome Pré Menstrual",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Síndrome dos Ovários Policísticos",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Tumores anexiais",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Úlceras Genitais",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Vulvovaginites",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › endometriose",
+         "papel": "principal"
+        },
+        {
+         "tema": "Ginecologia › Saúde LGBT+",
+         "papel": "principal"
+        }
+       ]
+      },
+      {
+       "nome": "Obstetrícia",
+       "temas": [
+        {
+         "tema": "Obstetrícia › Abortamento Habitual",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Aloimunização materna e Doença hemolítica",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Alteração do Volume de Líquido Amniótico",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Assistência ao Parto",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Bacia Obstétrica e Pelvimetria e Estática Fetal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Diabetes na Gestação",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Distúrbios Hipertensivos da Gestação",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Gestação Múltipla",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Hemorragia Pós Parto",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Indução do parto e gestação prolongada 2023",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Infecção Puerperal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Infecções Congênitas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Mecanismo de Parto e Fases Clínicas do Parto",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Modificações Fisiológicas da Gestação",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Parto Vaginal Operatório",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Partograma e Distocia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Prematuridade e Trabalho de Parto Prematuro",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Pré Natal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Restrição de Crescimento Fetal e Óbito Fetal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Rotura Prematura de Membranas RPM",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Sangramento da Segunda Metade",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Sangramento da primeira metade",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Ultrassom em Obstetrícia",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Vitalidade Fetal",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Puerpério Fisiológico",
+         "papel": "principal"
+        },
+        {
+         "tema": "Obstetrícia › Medicamentos e Vacinas na Gestação",
+         "papel": "principal"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "codigo": "ALO012",
+     "nome": "Atenção Secundária em Reumatologia",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Padrões articulares, mono e poliartrites, osteoartrite, osteoporose, fibromialgia, partes moles, coluna, líquido sinovial.",
+     "temas": [
+      {
+       "tema": "Reumatologia › Artrite Reumatoide",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Artrites infecciosas artropatias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Doenças do Osso e da Cartilagem",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Doenças inflamatórias do tecido conjutivo parte I",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Doenças inflamatórias do tecido conjutivo parte II",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Espondiloartrites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Miopatias Autoimunes Sistêmicas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Miscelânea reumato",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Outras Artropatias Inflamatórias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Reumatologia pediatria",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Vasculites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › introdução a reumatologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › manifestações reumatologicas de doenças sistêmicas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Reumatologia › Fibromialgia e Reumatismos de Partes Moles",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "ALO013",
+     "nome": "Atenção Secundária em Ortopedia",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Semiologia, imobilizações, infecções, ombro, mão, coluna, ortopedia pediátrica, quadril, joelho, pé, tumores, reabilitação.",
+     "temas": [
+      {
+       "tema": "Ortopedia › Coluna pediátrica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Complicações do Trauma Ortopédico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Conceitos Básicos de Anatomia e Semiologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Conceitos Básicos do Trauma Ortopédico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Desenvolvimento Ortopédico da Criança",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Doenças Neuromusculares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Doenças da Coluna Vertebral",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Doenças da Mão e Síndromes Compressivas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Doenças de Partes Moles",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Doenças do Ombro e Cotovelo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Fratura exposta",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Fraturas e Luxações",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Maus Tratos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Miscelânea Ortopédica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Ombro e Joelho Pediátricos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Oncologia Ortopédica e Osteomielite",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Politrauma Ortopédico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Quadril Pediátrico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Joelho",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Tornozelo e Pé",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Reabilitação e Amputações",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "OFT046",
+     "nome": "Atenção Secundária em Oftalmologia",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Acuidade e refração, fundo de olho, glaucoma, vias ópticas, estrabismo, olho vermelho, trauma ocular.",
+     "temas": [
+      {
+       "tema": "Oftalmologia › Anatomia e Fisiologia do Aparelho Visual",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Córnea e Cristalino",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Distúrbios da Refração",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Doenças do Polo Posterior",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Glaucoma",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Neurooftalmo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Síndrome do Olho Vermelh",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Traumatismos Oculares",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Tumores Oculares Malignos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Oftalmologia › Estrabismo e Motilidade Ocular",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "OFT047",
+     "nome": "Atenção Secundária em Otorrinolaringologia",
+     "ch": 45,
+     "tipo": "obrigatoria",
+     "ementa": "Respirador oral, apneia, rinossinusites, epistaxe, IVAS, otites, perda auditiva e TANU, tontura, disfonia, câncer de laringe.",
+     "temas": [
+      {
+       "tema": "Otorrinolaringologia › Doenças Congênitas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Faringites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Laringologia Apneia do Sono e SRO",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Otites Laingites e Linfadenites Cervicais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Otoneurologia Vertigens e Audiologia",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Rinossinusites Rinite Alérgica Epistaxe e CE",
+       "papel": "principal"
+      },
+      {
+       "tema": "Otorrinolaringologia › Perda Auditiva e Triagem Auditiva Neonatal",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED154",
+     "nome": "Propedêutica Contextualizada III: Ginecologia e Obstetrícia",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Propedêutica aplicada aos casos de GO.",
+     "temas": []
+    },
+    {
+     "codigo": "MED155",
+     "nome": "Propedêutica Contextualizada IV: Clínica Cirúrgica",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Propedêutica aplicada aos casos cirúrgicos.",
+     "temas": []
+    }
+   ]
+  },
+  {
+   "numero": 11,
+   "disciplinas": [
+    {
+     "codigo": "MED156",
+     "nome": "Estágio em Urgência e Emergência I",
+     "ch": 390,
+     "tipo": "obrigatoria",
+     "ementa": "Pronto-socorro: dor abdominal, choque, insuficiência respiratória, dor torácica, rebaixamento de consciência, arritmias.",
+     "temas": [
+      {
+       "tema": "Cirurgia › Abdome Agudo Hemorrágico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Obstrutivo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Perfurativo",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Vascular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Abdome Agudo Inflamatório",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Apendicite Aguda",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Choque",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › SCASSST Síndrome Coronária Aguda sem Supra",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › IAMCSST",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Síndromes Aórticas Agudas",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Cardiologia › Taquiarritmias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Bradiarritmias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Fibrilação e Flutter Atria",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Pneumologia Intensiva",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Coma e alterações",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Neurologia › Acidentes Vasculares Cerebrais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Sepse",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pneumologia › Tromboembolismo Pulmonar",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cardiologia › Parada Cardiorrespiratória PCR",
+       "papel": "principal"
+      },
+      {
+       "tema": "Urgência e Emergência › Via Aérea e Intubação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Urgência e Emergência › Classificação de Risco",
+       "papel": "principal"
+      },
+      {
+       "tema": "Urgência e Emergência › Insuficiência Respiratória Aguda",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MPS121",
+     "nome": "Estágio em Saúde Coletiva",
+     "ch": 330,
+     "tipo": "obrigatoria",
+     "ementa": "Internato rural: sistemas de informação, determinação social, vigilância, planejamento, territorialização, projeto de intervenção.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Atenção Primária à Saúde no Brasil",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Estatística Médica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Financiamento em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › História do SUS",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Indicadores Mortalidade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Marcos Legais do SUS",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medicina de Família e Comunidade",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medidas de Saúde Coletiva I",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medidas de Saúde Coletiva Parte II",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medidas de Saúde Coletiva Parte III",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Normas Regulamentadoras",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Políticas de Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Princípios e Diretrizes do SUS",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Processo Saúde Doença",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Processos de Descentralização e Regionalização",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Processos epidêmicos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Saúde do Idoso",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Saúde do Trabalhador",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Sistemas de Informação em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Testes Diagnósticos",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Vigilância em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Ética Médica",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Medicina Legal e Declaração de Óbito",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Gestão, Planejamento e Regulação em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Promoção da Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Saúde Suplementar",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MPS040",
+     "nome": "Gestão do Sistema de Saúde",
+     "ch": 30,
+     "tipo": "obrigatoria",
+     "ementa": "Instâncias de gestão do SUS, regulação, diagnóstico situacional, planejamento estratégico.",
+     "temas": [
+      {
+       "tema": "Medicina Preventiva › Processos de Descentralização e Regionalização",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Sistemas de Informação em Saúde",
+       "papel": "principal"
+      },
+      {
+       "tema": "Medicina Preventiva › Financiamento em Saúde",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Medicina Preventiva › Gestão, Planejamento e Regulação em Saúde",
+       "papel": "principal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "numero": 12,
+   "disciplinas": [
+    {
+     "codigo": "MED157",
+     "nome": "Estágio em Urgência e Emergência II",
+     "ch": 270,
+     "tipo": "obrigatoria",
+     "ementa": "Pediatria grave e PALS, asma, meningites, convulsões, CAD, choque, via aérea, arritmias, politrauma, TCE, queimaduras, fraturas.",
+     "temas": [
+      {
+       "tema": "Pediatria › Emergências Pediátricas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Pediatria › Asma",
+       "papel": "principal"
+      },
+      {
+       "tema": "Infectologia › Meningites",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Epilepsias",
+       "papel": "principal"
+      },
+      {
+       "tema": "Endocrinologia › DM Complicações Agudas",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Trauma: Avaliação Inicial (ATLS)",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Trauma Torácico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Trauma Abdominal e Pélvico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Trauma Cervical, de Face e Raquimedular",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Choque",
+       "papel": "principal"
+      },
+      {
+       "tema": "Neurologia › Traumatismo Cranioencefálico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Cirurgia › Queimaduras e Acidentes Ambientais",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Fratura exposta",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Fraturas e Luxações",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Politrauma Ortopédico",
+       "papel": "principal"
+      },
+      {
+       "tema": "Ortopedia › Complicações do Trauma Ortopédico",
+       "papel": "apoio"
+      },
+      {
+       "tema": "Urgência e Emergência › Via Aérea e Intubação",
+       "papel": "principal"
+      }
+     ]
+    },
+    {
+     "codigo": "MED158",
+     "nome": "Extensão em Saúde e Medicina",
+     "ch": 255,
+     "tipo": "obrigatoria",
+     "ementa": "Projeto de extensão em uma área à escolha.",
+     "temas": []
+    }
+   ]
+  }
+ ],
+ "optativas": [
+  {
+   "codigo": "CLM020",
+   "nome": "Interpretação de Eletrocardiograma em Repouso",
+   "ch": 45,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Cardiologia › Eletrocardiograma",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Taquiarritmias",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Bradiarritmias",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "CLM045",
+   "nome": "Terapêutica Clínica II: Medicina Hospitalar",
+   "ch": 30,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Hematologia › Introdução ao Estudo das Anemias",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Insuficiência Cardíaca Aguda",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Insuficiência Cardíaca Parte 1 Classificação fisiopatologia diagnostico e exames complemantares",
+     "papel": "principal"
+    },
+    {
+     "tema": "Hepatologia › Cirrose Hepática",
+     "papel": "principal"
+    },
+    {
+     "tema": "Hepatologia › Complicações da Cirrose Hepática",
+     "papel": "principal"
+    },
+    {
+     "tema": "Nefrologia › Lesão Renal Aguda",
+     "papel": "principal"
+    },
+    {
+     "tema": "Pneumologia › DPOC",
+     "papel": "principal"
+    },
+    {
+     "tema": "Infectologia › Pneumonias",
+     "papel": "principal"
+    },
+    {
+     "tema": "Infectologia › Sepse",
+     "papel": "principal"
+    },
+    {
+     "tema": "Infectologia › Neutropenia e FOI",
+     "papel": "principal"
+    },
+    {
+     "tema": "Pneumologia › Tromboembolismo Pulmonar",
+     "papel": "principal"
+    },
+    {
+     "tema": "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial",
+     "papel": "principal"
+    },
+    {
+     "tema": "Nefrologia › Distúrbios do Potássio",
+     "papel": "principal"
+    },
+    {
+     "tema": "Nefrologia › Distúrbios do Sódio",
+     "papel": "principal"
+    },
+    {
+     "tema": "Endocrinologia › Diabetes Mellitus Hiperglicemia Hospitalar",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "CLM046",
+   "nome": "Terapêutica Clínica III: Medicina de Urgência",
+   "ch": 30,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Cirurgia › Abdome Agudo Hemorrágico",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Obstrutivo",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Perfurativo",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Vascular",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Inflamatório",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Apendicite Aguda",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Choque",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › SCASSST Síndrome Coronária Aguda sem Supra",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › IAMCSST",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Síndromes Aórticas Agudas",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Taquiarritmias",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Bradiarritmias",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Fibrilação e Flutter Atria",
+     "papel": "principal"
+    },
+    {
+     "tema": "Pneumologia › Pneumologia Intensiva",
+     "papel": "principal"
+    },
+    {
+     "tema": "Neurologia › Coma e alterações",
+     "papel": "principal"
+    },
+    {
+     "tema": "Neurologia › Acidentes Vasculares Cerebrais",
+     "papel": "principal"
+    },
+    {
+     "tema": "Infectologia › Sepse",
+     "papel": "principal"
+    },
+    {
+     "tema": "Pneumologia › Tromboembolismo Pulmonar",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cardiologia › Parada Cardiorrespiratória PCR",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "CIR009",
+   "nome": "Anatomia Cirúrgica",
+   "ch": 60,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Anatomia › Conceitos Básicos de Anatomia",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Cardiovascular",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Digestório",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Esquelético",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Muscular",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Nervoso",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Reprodutor",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Respiratório",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Urinário",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Sistema Linfático",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Órgãos dos Sentidos",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Cabeça e Pescoço (topográfica e imagem)",
+     "papel": "principal"
+    },
+    {
+     "tema": "Anatomia › Tórax e Abdome (topográfica e imagem)",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "CIR032",
+   "nome": "Abdome Agudo não Traumático",
+   "ch": 30,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Cirurgia › Abdome Agudo Hemorrágico",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Obstrutivo",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Perfurativo",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Vascular",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Inflamatório",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Apendicite Aguda",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "CIR033",
+   "nome": "Cirurgia Vascular",
+   "ch": 30,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Cirurgia › Cirurgia Vascular",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Abdome Agudo Vascular",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "MED161",
+   "nome": "Estágio Curricular: Cirurgia Plástica",
+   "ch": 60,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Cirurgia › Cirurgia Plástica",
+     "papel": "principal"
+    },
+    {
+     "tema": "Cirurgia › Queimaduras e Acidentes Ambientais",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "GOB006",
+   "nome": "Mastologia",
+   "ch": 60,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Ginecologia › Câncer de mama",
+     "papel": "principal"
+    },
+    {
+     "tema": "Ginecologia › Doenças benignas da mama",
+     "papel": "principal"
+    },
+    {
+     "tema": "Ginecologia › Rastreamento do câncer de mama",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "OFT048",
+   "nome": "Tópicos em Oftalmologia A",
+   "ch": 15,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Oftalmologia › Doenças do Polo Posterior",
+     "papel": "principal"
+    },
+    {
+     "tema": "Oftalmologia › Síndrome do Olho Vermelh",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "PRO078",
+   "nome": "Avaliação Laboratorial da Função Endócrina",
+   "ch": 30,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Endocrinologia › Fisiologia da Hipófise e Hipopituitarismo",
+     "papel": "principal"
+    },
+    {
+     "tema": "Endocrinologia › Tireoide - Fisiologia e avaliação diagnóstica",
+     "papel": "principal"
+    },
+    {
+     "tema": "Endocrinologia › Morfofisiologia Adrenal",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "PSQ011",
+   "nome": "Farmacologia do Sistema Nervoso Central",
+   "ch": 60,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Farmacologia › Psicofármacos",
+     "papel": "principal"
+    },
+    {
+     "tema": "Psiquiatria › Psicofármacos na Prática Clínica",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "IMA180",
+   "nome": "Tópicos em Anatomia e Imagem B",
+   "ch": 30,
+   "tipo": "optativa",
+   "temas": [
+    {
+     "tema": "Anatomia › Sistema Nervoso",
+     "papel": "principal"
+    }
+   ]
+  },
+  {
+   "codigo": "MED020",
+   "nome": "História da Medicina",
+   "ch": 15,
+   "tipo": "optativa",
+   "temas": []
+  },
+  {
+   "codigo": "LET223",
+   "nome": "Fundamentos de Libras",
+   "ch": 60,
+   "tipo": "optativa",
+   "temas": []
+  },
+  {
+   "codigo": "IMA182",
+   "nome": "Inteligência Artificial Aplicada à Saúde",
+   "ch": 60,
+   "tipo": "optativa",
+   "temas": []
+  }
+ ]
+}
