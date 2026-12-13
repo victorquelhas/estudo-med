@@ -86,7 +86,10 @@ export function documentoDoSimulado(itens: ItemPdf[], info: InfoPdf): Record<str
       ...q.alternativas.flatMap((a) => imagens(it, a.letra)),
       ...(q.alternativas.length === 0 ? [{ text: `Gabarito: ${q.gabarito ?? "—"}`, bold: true, margin: [0, 4, 0, 0] }] : []),
       ...imagens(it, "comentario"),
-      ...(q.comentarios?.length ? [{ text: "Comentário", style: "secao" }, ...q.comentarios.map((c) => ({ text: c, margin: [0, 0, 0, 4] }))] : []),
+      ...(q.comentarios?.length ? [{ text: "Comentário", style: "secao" }, ...q.comentarios.flatMap((c) => [
+        { text: c.texto, margin: [0, 0, 0, c.fonte ? 1 : 4] },
+        ...(c.fonte ? [{ text: [{ text: "Fonte: ", bold: true }, c.fonte.url ? { text: c.fonte.titulo, link: c.fonte.url, color: "#1F6F5C", decoration: "underline" } : c.fonte.titulo], fontSize: 8, color: CINZA, margin: [0, 0, 0, 4] }] : []),
+      ])] : []),
       ...(it.baseadaEm?.length ? [{ text: `Baseada em: ${it.baseadaEm.join(", ")}`, fontSize: 8, color: CINZA, margin: [0, 2, 0, 0] }] : []),
     ], pageBreak: k === 0 ? "before" : undefined, margin: [0, 0, 0, 16], unbreakable: false });
     if (k < itens.length - 1) conteudo.push({ canvas: [{ type: "line", x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 0.5, lineColor: "#DAD8D2" }], margin: [0, 0, 0, 12] });

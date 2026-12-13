@@ -97,7 +97,12 @@ CREATE TABLE comentarios (
   questao_id INTEGER NOT NULL REFERENCES questoes(id) ON DELETE CASCADE,
   autor      TEXT NOT NULL CHECK (autor IN ('usuario','claude','web')),
   texto      TEXT NOT NULL,
-  criado_em  TEXT NOT NULL DEFAULT (datetime('now'))
+  criado_em  TEXT NOT NULL DEFAULT (datetime('now')),
+  -- Explicações escritas por IA com base numa fonte (tipo 'ia_com_fonte'): o app mostra a fonte como link.
+  tipo             TEXT,
+  fonte_titulo     TEXT,
+  fonte_url        TEXT,
+  fonte_consultada INTEGER  -- 1 = a IA abriu o documento; 0 = citou sem conferir
 );
 
 -- Busca de texto completo

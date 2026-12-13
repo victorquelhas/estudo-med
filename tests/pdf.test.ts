@@ -13,7 +13,7 @@ describe("PDF do simulado", () => {
   it("monta o resumo e cada questão, com inédita marcada, e gera um PDF válido", async () => {
     const itens: ItemPdf[] = [
       { numero: 1, questao: q(1), resposta: "B", acertou: true, figuras: [] },
-      { numero: 2, questao: q(2, { banca: null, ano: null, origem: "claude", comentarios: ["Pré-eclâmpsia grave: sulfato de magnésio e controle da PA."] }), resposta: "A", acertou: false, figuras: [], baseadaEm: ["UNIFESP 2022"] },
+      { numero: 2, questao: q(2, { banca: null, ano: null, origem: "claude", comentarios: [{ texto: "Pré-eclâmpsia grave: sulfato de magnésio e controle da PA. Explicação escrita por Claude (IA)", fonte: { titulo: "Protocolo FEBRASGO", url: "https://exemplo.org/febrasgo", consultada: true } }] }), resposta: "A", acertou: false, figuras: [], baseadaEm: ["UNIFESP 2022"] },
       { numero: 3, questao: q(3), resposta: undefined, acertou: false, figuras: [] },
     ];
     const doc = documentoDoSimulado(itens, { titulo: "Simulado", data: new Date(2026, 11, 9), porEspecialidade: [["Obstetrícia", { feitas: 2, acertos: 1 }]] });
@@ -22,6 +22,7 @@ describe("PDF do simulado", () => {
     expect(texto).toContain("sua resposta");
     expect(texto).toContain("Baseada em: UNIFESP 2022");
     expect(texto).toContain("não respondida");
+    expect(texto).toContain('"link":"https://exemplo.org/febrasgo"');
     const bytes = await gerarPdf(doc);
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
     writeFileSync("/tmp/simulado-teste.pdf", bytes);

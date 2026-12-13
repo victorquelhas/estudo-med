@@ -4,6 +4,7 @@ import * as bq from "../db/questoes";
 import { useBanco } from "../contexto";
 import { Botao, Campo, Selecao } from "../components/ui";
 import { Figuras, useFiguras } from "./Figuras";
+import { abrirLink } from "../db/tauri";
 
 /** Selo que substitui banca e ano numa questão inédita gerada por IA. */
 export function SeloInedita({ pequeno = false }: { pequeno?: boolean }) {
@@ -14,13 +15,30 @@ export function SeloInedita({ pequeno = false }: { pequeno?: boolean }) {
 }
 
 /** Comentário/explicação guardado no banco. */
-export function Comentarios({ textos }: { textos?: string[] }) {
+export function Comentarios({ textos }: { textos?: bq.Comentario[] }) {
   if (!textos?.length) return null;
   return (
     <div className="mt-4 rounded-lg bg-lateral px-4 py-3 text-sm leading-relaxed">
       <p className="lbl mb-1">Comentário</p>
-      {textos.map((t, i) => <p key={i} className="whitespace-pre-line">{t}</p>)}
+      {textos.map((c, i) => (
+        <div key={i} className={i > 0 ? "mt-3" : ""}>
+          <p className="whitespace-pre-line">{c.texto}</p>
+          {c.fonte && <Fonte {...c.fonte} />}
+        </div>
+      ))}
     </div>
+  );
+}
+
+function Fonte({ titulo, url, consultada }: NonNullable<bq.Comentario["fonte"]>) {
+  return (
+    <p className="mt-1.5 text-xs text-apagado">
+      <span className="font-medium text-tinta-2">Fonte: </span>
+      {url
+        ? <button className="text-left underline decoration-dotted underline-offset-2 hover:text-tinta" title={url} onClick={() => void abrirLink(url)}>{titulo} ↗</button>
+        : titulo}
+      {!consultada && <span title="A IA citou esta fonte, mas não conseguiu abrir o documento para conferir."> · não conferida</span>}
+    </p>
   );
 }
 

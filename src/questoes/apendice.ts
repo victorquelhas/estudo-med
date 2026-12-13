@@ -24,11 +24,22 @@ export interface QuestaoApendice {
   area: string | null; temImagem: number; origem: string; revisada: number;
   alternativas: { letra: string; texto: string }[];
   topicos: { materia: string; topico: string; confianca: string }[];
-  comentarios: { autor: string; texto: string }[];
+  comentarios: { autor: string; texto: string; tipo?: string | null; fonteTitulo?: string | null; fonteUrl?: string | null; fonteConsultada?: number | null }[];
   sementes: { codigo: string | null; id: number | null }[];
   verificacoes: { metodo: string; resposta: string | null; concordou: number; confianca: string | null; observacao: string | null }[];
   imagens: { ordem: number | null; local: string; mime: string; base64: string }[];
 }
+/** Grava um comentário; a fonte só vai se o banco já tiver as colunas (bancos antigos não têm). */
+async function inserirComentario(banco: Db, id: number, c: QuestaoApendice["comentarios"][number]) {
+  const autor = AUTORES.has(c.autor) ? c.autor : "web";
+  if (c.fonteTitulo || c.fonteUrl) {
+    const ok = await banco.execute("INSERT INTO comentarios (questao_id, autor, texto, tipo, fonte_titulo, fonte_url, fonte_consultada) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [id, autor, c.texto, c.tipo ?? null, c.fonteTitulo ?? null, c.fonteUrl ?? null, c.fonteConsultada ?? null]).then(() => true, () => false);
+    if (ok) return;
+  }
+  await banco.execute("INSERT INTO comentarios (questao_id, autor, texto) VALUES (?, ?, ?)", [id, autor, c.texto]);
+}
+
 export interface Apendice { nome: string; versao: string; descricao: string; questoes: QuestaoApendice[] }
 
 function linhas<T>(db: SqlJsDb, sql: string): T[] {
@@ -55,7 +66,11 @@ export function lerApendice(db: SqlJsDb): Apendice {
   };
   const alts = porQuestao<{ questao_id: number; letra: string; texto: string }>("SELECT questao_id, letra, texto FROM alternativas ORDER BY questao_id, letra");
   const tops = porQuestao<{ questao_id: number; materia: string; topico: string; confianca: string | null }>("SELECT questao_id, materia, topico, confianca FROM questao_topicos");
-  const coms = porQuestao<{ questao_id: number; autor: string; texto: string }>("SELECT questao_id, autor, texto FROM comentarios ORDER BY rowid");
+  type LinhaCom = { questao_id: number; autor: string; texto: string; tipo?: string | null; fonte_titulo?: string | null; fonte_url?: string | null; fonte_consultada?: number | null };
+  const colsCom = new Set(linhas<{ name: string }>(db, "PRAGMA table_info(comentarios)").map((c) => c.name));
+  const coms = porQuestao<LinhaCom>(colsCom.has("fonte_url")
+    ? "SELECT questao_id, autor, texto, tipo, fonte_titulo, fonte_url, fonte_consultada FROM comentarios ORDER BY rowid"
+    : "SELECT questao_id, autor, texto FROM comentarios ORDER BY rowid");
   const sems = porQuestao<{ questao_id: number; semente_codigo: string | null; semente_id: number | null }>("SELECT questao_id, semente_codigo, semente_id FROM questao_sementes");
   const vers = porQuestao<{ questao_id: number; metodo: string; resposta: string | null; concordou: number; confianca: string | null; observacao: string | null }>("SELECT questao_id, metodo, resposta, concordou, confianca, observacao FROM verificacoes");
   const imgs = porQuestao<{ questao_id: number; ordem: number | null; local: string | null; mime: string | null; dados: Uint8Array | null }>("SELECT questao_id, ordem, local, mime, dados FROM imagens ORDER BY questao_id, ordem");
@@ -68,7 +83,7 @@ export function lerApendice(db: SqlJsDb): Apendice {
         temImagem: q.tem_imagem ?? 0, origem: q.origem ?? "usuario", revisada: q.revisada ?? 0,
         alternativas: (alts.get(q.id) ?? []).map(({ letra, texto }) => ({ letra, texto })),
         topicos: (tops.get(q.id) ?? []).map(({ materia, topico, confianca }) => ({ materia, topico, confianca: confianca ?? "manual" })),
-        comentarios: (coms.get(q.id) ?? []).map(({ autor, texto }) => ({ autor, texto })),
+        comentarios: (coms.get(q.id) ?? []).map((c) => ({ autor: c.autor, texto: c.texto, ...(c.fonte_titulo || c.fonte_url ? { tipo: c.tipo ?? null, fonteTitulo: c.fonte_titulo ?? null, fonteUrl: c.fonte_url ?? null, fonteConsultada: c.fonte_consultada ?? null } : {}) })),
         sementes: (sems.get(q.id) ?? []).map((s) => ({ codigo: s.semente_codigo, id: s.semente_id })),
         verificacoes: (vers.get(q.id) ?? []).map(({ questao_id: _, ...v }) => v),
         imagens: (imgs.get(q.id) ?? []).filter((i) => i.dados).map((i) => ({ ordem: i.ordem, local: i.local ?? "enunciado", mime: i.mime ?? "image/png", base64: paraBase64(i.dados!) })),
@@ -145,7 +160,7 @@ export async function aplicarApendice(banco: Db, a: Apendice): Promise<{ novas: 
       await banco.execute("INSERT OR IGNORE INTO questao_topicos (questao_id, topico_id, confianca) VALUES (?, ?, ?)",
         [id, await idDoTopico(banco, t.materia, t.topico), CONFIANCAS.has(t.confianca) ? t.confianca : "manual"]);
     }
-    for (const c of q.comentarios) await banco.execute("INSERT INTO comentarios (questao_id, autor, texto) VALUES (?, ?, ?)", [id, AUTORES.has(c.autor) ? c.autor : "web", c.texto]);
+    for (const c of q.comentarios) await inserirComentario(banco, id, c);
     await ligarSementes(banco, id, q.sementes);
     for (const v of q.verificacoes) await banco.execute("INSERT INTO verificacoes (questao_id, metodo, resposta, concordou, confianca, observacao) VALUES (?, ?, ?, ?, ?, ?)", [id, v.metodo, v.resposta, v.concordou, v.confianca, v.observacao]);
     if (colsImg.has("dados")) {

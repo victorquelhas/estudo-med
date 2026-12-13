@@ -35,7 +35,7 @@ export interface Questao {
   /** estrategia, usuario, claude (inédita gerada por IA) ou web. */
   origem?: string;
   /** Comentários/explicações guardados no banco (as inéditas sempre trazem um). */
-  comentarios?: string[];
+  comentarios?: Comentario[];
 }
 
 /** Questão inédita gerada por IA: mostra o selo "Inédita (IA)" e não entra nas estatísticas por banca. */
@@ -102,6 +102,24 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
   return [...porId.values()].filter((c) => c.passa).map(({ passa: _, ...c }) => c);
 }
 
+/** Comentário de uma questão. Os escritos por IA trazem a fonte em que se basearam. */
+export interface Comentario {
+  texto: string;
+  fonte?: { titulo: string; url: string | null; consultada: boolean } | null;
+}
+
+/** Lê os comentários; bancos antigos não têm as colunas de fonte, então cai para só o texto. */
+export async function lerComentarios(banco: Db, id: number): Promise<Comentario[]> {
+  type Linha = { texto: string; fonte_titulo?: string | null; fonte_url?: string | null; fonte_consultada?: number | null };
+  const linhas = await banco.select<Linha>("SELECT texto, fonte_titulo, fonte_url, fonte_consultada FROM comentarios WHERE questao_id = ? ORDER BY rowid", [id])
+    .catch(() => banco.select<Linha>("SELECT texto FROM comentarios WHERE questao_id = ? ORDER BY rowid", [id]))
+    .catch(() => [] as Linha[]);
+  return linhas.map((l) => ({
+    texto: l.texto,
+    fonte: l.fonte_titulo || l.fonte_url ? { titulo: l.fonte_titulo || l.fonte_url!, url: l.fonte_url ?? null, consultada: l.fonte_consultada !== 0 } : null,
+  }));
+}
+
 export async function obterQuestao(banco: Db, id: number): Promise<Questao | null> {
   const [q] = await banco.select<Omit<Questao, "ref" | "alternativas" | "topicos"> & { codigo_ext: string | null }>(
     "SELECT id, codigo_ext, enunciado, tipo, gabarito, banca, ano, area, tem_imagem, origem FROM questoes WHERE id = ?", [id],
@@ -112,7 +130,7 @@ export async function obterQuestao(banco: Db, id: number): Promise<Questao | nul
     "SELECT m.nome AS materia, t.nome AS topico, qt.confianca FROM questao_topicos qt JOIN topicos t ON t.id = qt.topico_id JOIN materias m ON m.id = t.materia_id WHERE qt.questao_id = ?", [id],
   );
   const { codigo_ext, ...resto } = q;
-  const comentarios = (await banco.select<{ texto: string }>("SELECT texto FROM comentarios WHERE questao_id = ? ORDER BY id", [id]).catch(() => [])).map((c) => c.texto);
+  const comentarios = await lerComentarios(banco, id);
   const [prov] = !q.banca && q.origem !== ORIGEM_IA && (await bancoTemInferida(banco))
     ? await banco.select<{ banca: string; ano: number }>("SELECT banca, ano FROM questao_banca_inferida WHERE questao_id = ?", [id]) : [];
   return { ...resto, comentarios, temaSugerido: tops.length > 0 && tops.every((t) => t.confianca === "automatica"), bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => `${especialidadeNoApp(t.materia)} › ${t.topico}`) };
