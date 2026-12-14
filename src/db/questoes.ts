@@ -1,6 +1,6 @@
 import type { Db } from "./tipos";
 import type { Candidata } from "../simulado/planejar";
-import { normalizar } from "./repo";
+import { normalizar, obterAjustes } from "./repo";
 import seedTopicos from "./topicos-seed.json";
 import type { QuestaoNova } from "../importar/colar";
 import { normalizarBanca } from "../importar/colar";
@@ -43,6 +43,8 @@ export interface Questao {
   temaSugerido?: boolean;
   /** estrategia, usuario, claude (inédita gerada por IA) ou web. */
   origem?: string;
+  /** Gabarito desatualizado ou discutível frente às fontes atuais (tabela questao_avisos do banco). */
+  aviso?: AvisoGabarito | null;
   /** Comentários/explicações guardados no banco (as inéditas sempre trazem um). */
   comentarios?: Comentario[];
 }
@@ -112,6 +114,58 @@ export async function listarCandidatas(banco: Db, filtro: Filtro = {}): Promise<
   return [...porId.values()].filter((c) => c.passa).map(({ passa: _, ...c }) => c);
 }
 
+// ---------- Avisos de gabarito e questões ocultas ----------
+
+export type TipoAviso = "gabarito_desatualizado" | "gabarito_discutivel";
+export interface AvisoGabarito { tipo: TipoAviso; motivo: string; fonte: string | null }
+export const NOME_DO_AVISO: Record<TipoAviso, string> = { gabarito_desatualizado: "Gabarito desatualizado", gabarito_discutivel: "Gabarito discutível" };
+
+/** Aviso da questão, se houver. Bancos antigos não têm a tabela: sem aviso. */
+export async function avisoDaQuestao(banco: Db, id: number): Promise<AvisoGabarito | null> {
+  const [a] = await banco.select<AvisoGabarito>("SELECT tipo, motivo, fonte FROM questao_avisos WHERE questao_id = ?", [id]).catch(() => []);
+  return a ?? null;
+}
+
+/** Refs das questões com aviso, por tipo. */
+export async function refsComAviso(banco: Db): Promise<Map<string, TipoAviso>> {
+  const linhas = await banco.select<{ id: number; codigo_ext: string | null; tipo: TipoAviso }>(
+    "SELECT q.id, q.codigo_ext, a.tipo FROM questao_avisos a JOIN questoes q ON q.id = a.questao_id").catch(() => []);
+  return new Map(linhas.map((l) => [refDaQuestao(l), l.tipo]));
+}
+
+/** Questões que o usuário ocultou uma a uma (no estudo.db, pela ref, para sobreviver às atualizações do banco). */
+export async function questoesOcultadas(db: Db): Promise<string[]> {
+  const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'questoes_ocultas'");
+  return c ? (JSON.parse(c.valor) as string[]) : [];
+}
+
+export async function ocultarQuestao(db: Db, ref: string, ocultar = true): Promise<void> {
+  const atuais = new Set(await questoesOcultadas(db));
+  if (ocultar) atuais.add(ref); else atuais.delete(ref);
+  await db.execute("INSERT INTO config (chave, valor) VALUES ('questoes_ocultas', ?) ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor", [JSON.stringify([...atuais])]);
+}
+
+export async function reexibirTodas(db: Db): Promise<void> {
+  await db.execute("DELETE FROM config WHERE chave = 'questoes_ocultas'");
+}
+
+/** Tudo o que fica fora das listas e simulados: as ocultadas à mão e, conforme os Ajustes, as com aviso de gabarito. */
+export async function refsOcultas(db: Db, banco: Db, op: { ocultarDesatualizadas: boolean; ocultarDiscutiveis: boolean }): Promise<Set<string>> {
+  const fora = new Set(await questoesOcultadas(db));
+  if (op.ocultarDesatualizadas || op.ocultarDiscutiveis) {
+    for (const [ref, tipo] of await refsComAviso(banco)) {
+      if ((tipo === "gabarito_desatualizado" && op.ocultarDesatualizadas) || (tipo === "gabarito_discutivel" && op.ocultarDiscutiveis)) fora.add(ref);
+    }
+  }
+  return fora;
+}
+
+/** Tira das candidatas as questões ocultas (ver refsOcultas), conforme os Ajustes. */
+export async function semOcultas<T extends { ref: string }>(db: Db, banco: Db, cands: T[]): Promise<T[]> {
+  const fora = await refsOcultas(db, banco, await obterAjustes(db));
+  return fora.size ? cands.filter((c) => !fora.has(c.ref)) : cands;
+}
+
 /** Comentário de uma questão. Os escritos por IA trazem a fonte em que se basearam. */
 export interface Comentario {
   texto: string;
@@ -141,9 +195,10 @@ export async function obterQuestao(banco: Db, id: number): Promise<Questao | nul
   );
   const { codigo_ext, ...resto } = q;
   const comentarios = await lerComentarios(banco, id);
+  const aviso = await avisoDaQuestao(banco, id);
   const [prov] = !q.banca && q.origem !== ORIGEM_IA && (await bancoTemInferida(banco))
     ? await banco.select<{ banca: string; ano: number }>("SELECT banca, ano FROM questao_banca_inferida WHERE questao_id = ?", [id]) : [];
-  return { ...resto, comentarios, temaSugerido: tops.length > 0 && tops.every((t) => t.confianca === "automatica"), bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => caminhoNoApp(t.materia, t.topico)) };
+  return { ...resto, comentarios, aviso, temaSugerido: tops.length > 0 && tops.every((t) => t.confianca === "automatica"), bancaProvavel: prov ?? null, ref: refDaQuestao({ id, codigo_ext }), alternativas, topicos: tops.map((t) => caminhoNoApp(t.materia, t.topico)) };
 }
 
 /** Quantas questões o banco tem por especialidade (para os filtros). */

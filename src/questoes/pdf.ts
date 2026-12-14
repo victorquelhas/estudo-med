@@ -3,7 +3,7 @@
  * o gabarito, os comentários e as figuras. Inéditas (IA) aparecem marcadas.
  */
 import type { Questao } from "../db/questoes";
-import { ehInedita } from "../db/questoes";
+import { ehInedita, NOME_DO_AVISO } from "../db/questoes";
 
 export interface ItemPdf {
   numero: number;
@@ -85,6 +85,7 @@ export function documentoDoSimulado(itens: ItemPdf[], info: InfoPdf): Record<str
       ...alternativas(it),
       ...q.alternativas.flatMap((a) => imagens(it, a.letra)),
       ...(q.alternativas.length === 0 ? [{ text: `Gabarito: ${q.gabarito ?? "—"}`, bold: true, margin: [0, 4, 0, 0] }] : []),
+      ...(q.aviso ? [{ text: [{ text: `${NOME_DO_AVISO[q.aviso.tipo]}: `, bold: true }, q.aviso.motivo, ...(q.aviso.fonte ? [` Fonte: ${q.aviso.fonte}`] : [])], fontSize: 8, color: "#B3410C", margin: [0, 4, 0, 4] }] : []),
       ...imagens(it, "comentario"),
       ...(q.comentarios?.length ? [{ text: "Comentário", style: "secao" }, ...q.comentarios.flatMap((c) => [
         { text: c.texto, margin: [0, 0, 0, c.fonte ? 1 : 4] },

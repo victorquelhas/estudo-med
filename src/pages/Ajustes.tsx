@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import * as repo from "../db/repo";
+import * as bq from "../db/questoes";
 import type { Ajustes } from "../db/repo";
 import { useBanco, useBancoQuestoes } from "../contexto";
 import { Importar } from "./Importar";
@@ -56,11 +57,50 @@ export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
         </label>
       </section>
       <SecaoRevisao a={a} setA={setA} />
+      <SecaoOcultas a={a} setA={setA} />
       <SecaoBanco aoImportar={banco ? () => setImportando(true) : undefined} />
       <SecaoApendices />
       <SecaoAtualizacaoApp />
       <Tutoriais />
     </div>
+  );
+}
+
+/** Questões com aviso de gabarito (desatualizado ou discutível) e as que o usuário ocultou uma a uma. */
+function SecaoOcultas({ a, setA }: { a: Ajustes; setA: (x: Ajustes) => void }) {
+  const db = useBanco();
+  const banco = useBancoQuestoes();
+  const [contagem, setContagem] = useState<{ desatualizadas: number; discutiveis: number } | null>(null);
+  const [manuais, setManuais] = useState(0);
+  useEffect(() => {
+    if (banco) void bq.refsComAviso(banco).then((m) => {
+      const tipos = [...m.values()];
+      setContagem({ desatualizadas: tipos.filter((t) => t === "gabarito_desatualizado").length, discutiveis: tipos.filter((t) => t === "gabarito_discutivel").length });
+    });
+    void bq.questoesOcultadas(db).then((l) => setManuais(l.length));
+  }, [db, banco]);
+  const opcoes: { chave: "ocultarDesatualizadas" | "ocultarDiscutiveis"; nome: string; dica: string; n?: number }[] = [
+    { chave: "ocultarDesatualizadas", nome: "Ocultar questões com gabarito desatualizado", n: contagem?.desatualizadas,
+      dica: "O gabarito oficial era certo na época, mas a conduta ou a lei mudou (por exemplo, calendário vacinal antigo)." },
+    { chave: "ocultarDiscutiveis", nome: "Ocultar questões com gabarito discutível", n: contagem?.discutiveis,
+      dica: "O gabarito parece contrariar a fonte atual, ou a questão é ambígua." },
+  ];
+  return (
+    <section className="mt-5 rounded-xl border border-linha bg-superficie p-5">
+      <p className="lbl mb-3">Questões com aviso de gabarito</p>
+      <p className="mb-2 px-2 text-sm text-apagado">Por padrão, essas questões aparecem com um aviso que explica o motivo e cita a fonte atual. Ocultas, elas saem das listas, simulados e revisões.</p>
+      {opcoes.map((o) => (
+        <label key={o.chave} className="flex cursor-pointer gap-3 rounded-lg px-2 py-2.5 hover:bg-realce">
+          <input type="checkbox" className="mt-1 accent-tinta" checked={a[o.chave]} onChange={async (e) => setA(await repo.salvarAjustes(db, { [o.chave]: e.target.checked }))} />
+          <span><span className="block font-medium">{o.nome}{o.n !== undefined && <span className="num font-normal text-apagado"> · {o.n} no banco</span>}</span>
+            <span className="text-sm text-apagado">{o.dica}</span></span>
+        </label>
+      ))}
+      <div className="mt-2 flex items-center gap-3 px-2 text-sm">
+        <span className="text-apagado">{manuais === 0 ? "Nenhuma questão ocultada por você." : `${manuais} ${manuais === 1 ? "questão ocultada" : "questões ocultadas"} por você, pelo botão "Ocultar esta questão".`}</span>
+        {manuais > 0 && <Botao variante="secundario" onClick={async () => { await bq.reexibirTodas(db); setManuais(0); }}>Mostrar de novo</Botao>}
+      </div>
+    </section>
   );
 }
 
