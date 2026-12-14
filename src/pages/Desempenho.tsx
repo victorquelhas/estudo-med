@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { SugestaoAula } from "../videoaulas/SugestaoAula";
+import { abrirAulas } from "../videoaulas/JanelaAula";
+import { IconePlay } from "../videoaulas/BotaoVerAula";
+import { temAula, useCatalogo } from "../videoaulas/catalogo";
 import * as dp from "../db/desempenho";
 import * as bq from "../db/questoes";
 import * as mt from "../db/materias";
@@ -45,6 +49,7 @@ function Atividade({ dias, campo, rotulo, detalhe }: { dias: dp.Dia[]; campo: "q
 function ListaTemas({ titulo, dica, temas, marcados, alternar, vazio, limite = 8 }: { titulo: string; dica: string; temas: dp.TemaDesempenho[]; marcados: Set<string>; alternar: (c: string) => void; vazio: string; limite?: number }) {
   const [todos, setTodos] = useState(false);
   const lista = todos ? temas : temas.slice(0, limite);
+  const catalogo = useCatalogo();
   return (
     <Cartao titulo={<>{titulo} <span className="num">· {temas.length}</span></>}>
       <p className="-mt-2 mb-3 text-xs text-apagado">{dica}</p>
@@ -70,6 +75,11 @@ function ListaTemas({ titulo, dica, temas, marcados, alternar, vazio, limite = 8
                     {t.tendencia !== null && <Variacao v={t.tendencia} />}
                     {t.cards.revisoes > 0 && t.feitas > 0 && <span>cards: {pct(t.cards.lembrou, t.cards.revisoes)}% lembrados</span>}
                     {t.erradas.length > 0 && <span>{plural(t.erradas.length, "erro a refazer", "erros a refazer")}</span>}
+                    {temAula(t.caminho, catalogo) && (
+                      <button className="ml-auto inline-flex items-center gap-1 font-medium text-tinta-2 hover:text-tinta" onClick={() => abrirAulas({ caminho: t.caminho })} title="Ver videoaula do tema">
+                        <IconePlay className="i !h-3.5 !w-3.5" /> Aula
+                      </button>
+                    )}
                   </div>
                 </div>
               </li>
@@ -170,6 +180,8 @@ export function PaginaDesempenho() {
         <Indicador rotulo="Cards revisados" valor={r.cards.revisoes.toLocaleString("pt-BR")}
           detalhe={r.cards.revisoes ? `${pct(r.cards.lembrou, r.cards.revisoes)}% lembrados · ${r.cardsSemana} na semana` : "nenhuma revisão ainda"} />
       </div>
+
+      <SugestaoAula temas={[...r.fracos, ...r.melhorar]} />
 
       <div className="mt-4 grid grid-cols-[1fr_320px] gap-4">
         <Cartao titulo="Últimos 30 dias">

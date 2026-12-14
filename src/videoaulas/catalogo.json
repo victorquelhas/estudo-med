@@ -1,0 +1,2183 @@
+{
+ "formato": "estudo-med/videoaulas",
+ "versao": "2026-12-14.3",
+ "atualizadoEm": "2026-12-14",
+ "temas": [
+  {
+   "nome": "Pesquisa epidemiológica e medidas de associação",
+   "caminhos": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Não há diretriz: é conteúdo de livro-texto de epidemiologia."
+  },
+  {
+   "nome": "Distúrbios hipertensivos da gestação",
+   "caminhos": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "diretriz": {
+    "titulo": "Protocolo FEBRASGO nº 8: Pré-eclâmpsia/eclâmpsia (2018)",
+    "url": "https://www.febrasgo.org.br/images/pec/Protocolos-assistenciais/2020-Pr-Eclmpsia.pdf",
+    "aviso": "Conferir versão mais nova"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Imunizações",
+   "caminhos": [
+    "Pediatria › Imunizações"
+   ],
+   "diretriz": {
+    "titulo": "Instrução Normativa do Calendário Nacional de Vacinação 2026",
+    "url": "https://www.gov.br/saude/pt-br/composicao/svsa/pni/calendario-tecnico/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "HIV",
+   "caminhos": [
+    "Infectologia › HIV"
+   ],
+   "diretriz": {
+    "titulo": "PCDT para manejo da infecção pelo HIV em adultos, módulo 1: tratamento",
+    "url": "https://www.gov.br/conitec/pt-br/midias/protocolos/PCDTManejodaInfecopeloHIVemAdultosMdulo1Tratamento.pdf",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "DRGE",
+   "caminhos": [
+    "Gastroenterologia › DRGE"
+   ],
+   "diretriz": {
+    "titulo": "ACG Clinical Guideline: GERD (2022), texto completo grátis",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/8754510",
+    "aviso": "Em inglês"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Tuberculose",
+   "caminhos": [
+    "Infectologia › Tuberculose"
+   ],
+   "diretriz": {
+    "titulo": "Manual de recomendações para o controle da tuberculose no Brasil, 2ª ed. (2019)",
+    "url": "https://portaldeboaspraticas.iff.fiocruz.br/wp-content/uploads/2021/04/manual_recomendacoes_controle_tuberculose_brasil_2_ed.pdf",
+    "aviso": "Conferir notas técnicas recentes"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Meningites",
+   "caminhos": [
+    "Infectologia › Meningites"
+   ],
+   "diretriz": {
+    "titulo": "Diretrizes para enfrentamento das meningites até 2030 (Ministério da Saúde, 2024)",
+    "url": "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/guias-e-manuais/2024/diretrizes-para-enfrentamento-das-meningites-ate-2030.pdf",
+    "aviso": "Foco em vigilância"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sífilis na gestação e congênita",
+   "caminhos": [
+    "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas"
+   ],
+   "diretriz": {
+    "titulo": "PCDT Prevenção da transmissão vertical do HIV, sífilis e hepatites virais (atualizado em jan/2025)",
+    "url": "https://www.gov.br/saude/pt-br/assuntos/pcdt/p/prevencao-da-transmissao-vertical-do-hiv-sifilis-e-hepatites-virais/view",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Transtornos de humor",
+   "caminhos": [
+    "Psiquiatria › Transtornos de humor"
+   ],
+   "diretriz": {
+    "titulo": "CANMAT/ISBD 2018: tratamento do transtorno bipolar, texto completo grátis",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5947163/",
+    "aviso": "Em inglês"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Choque",
+   "caminhos": [
+    "Cirurgia › Choque"
+   ],
+   "diretriz": {
+    "titulo": "Surviving Sepsis Campaign 2026 (choque séptico)",
+    "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+    "aviso": "Choque no trauma: o ATLS não é gratuito"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cirurgia vascular",
+   "caminhos": [
+    "Cirurgia › Cirurgia Vascular"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "As diretrizes da SBACV são gratuitas no site da sociedade; entram na checagem."
+  },
+  {
+   "nome": "Atenção Primária à Saúde no Brasil",
+   "caminhos": [
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil"
+   ],
+   "diretriz": {
+    "titulo": "Política Nacional de Atenção Básica (Portaria nº 2.436/2017)",
+    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/gm/2017/prt2436_22_09_2017.html",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Princípios e diretrizes do SUS",
+   "caminhos": [
+    "Medicina Preventiva › Princípios e Diretrizes do SUS"
+   ],
+   "diretriz": {
+    "titulo": "Lei nº 8.080/1990 (Lei Orgânica da Saúde), texto atualizado",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/l8080.htm",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Parasitoses",
+   "caminhos": [
+    "Infectologia › Parasitoses"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Sem diretriz própria; o tratamento segue o que está nas aulas e nos livros de infectologia."
+  },
+  {
+   "nome": "Pré-natal",
+   "caminhos": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "diretriz": {
+    "titulo": "Caderno de Atenção Básica nº 32: Atenção ao pré-natal de baixo risco",
+    "url": "https://portaldeboaspraticas.iff.fiocruz.br/biblioteca/atencao-ao-pre-natal-de-baixo-risco/",
+    "aviso": "De 2012; exames mudaram desde então"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Planejamento familiar",
+   "caminhos": [
+    "Ginecologia › Planejamento Familiar"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Critérios de elegibilidade da OMS (em inglês) entram na checagem."
+  },
+  {
+   "nome": "Climatério",
+   "caminhos": [
+    "Ginecologia › Climatério"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Posicionamento da FEBRASGO/Sobrac sobre terapia hormonal entra na checagem."
+  },
+  {
+   "nome": "Rastreamento do câncer de colo uterino",
+   "caminhos": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "diretriz": {
+    "titulo": "Diretrizes para o rastreamento do câncer do colo do útero 2025 (INCA)",
+    "url": "https://ninho.inca.gov.br/jspui/bitstream/123456789/17858/3/Diretrizes%20para%20o%20Rastreamento%20do%20c%c3%a2ncer%20do%20colo%20do%20%c3%batero_2025_completo.pdf",
+    "aviso": "Parte II em consulta pública em 2026"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Traumatismo cranioencefálico",
+   "caminhos": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "O ATLS não é gratuito; as aulas cobrem a 11ª edição."
+  },
+  {
+   "nome": "Câncer de mama",
+   "caminhos": [
+    "Ginecologia › Câncer de mama"
+   ],
+   "diretriz": {
+    "titulo": "Ministério da Saúde: mamografia recomendada a partir dos 40 anos (set/2025)",
+    "url": "https://agenciagov.ebc.com.br/noticias/202509/ministerio-da-saude-padroniza-informacoes-para-acesso-ao-exame-de-mamografia-no-sus",
+    "aviso": "Notícia oficial; nota técnica no INCA"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Processo saúde-doença",
+   "caminhos": [
+    "Medicina Preventiva › Processo Saúde Doença"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sistemas de informação em saúde",
+   "caminhos": [
+    "Medicina Preventiva › Sistemas de Informação em Saúde"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Vigilância em saúde",
+   "caminhos": [
+    "Medicina Preventiva › Vigilância em Saúde"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Saúde do trabalhador",
+   "caminhos": [
+    "Medicina Preventiva › Saúde do Trabalhador"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Saúde do idoso",
+   "caminhos": [
+    "Medicina Preventiva › Saúde do Idoso"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Vulvovaginites",
+   "caminhos": [
+    "Ginecologia › Vulvovaginites"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Amenorreia",
+   "caminhos": [
+    "Ginecologia › Amenorreia"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Violência sexual",
+   "caminhos": [
+    "Ginecologia › Assistência a Vítima de Violência Sexual"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Intoxicações exógenas",
+   "caminhos": [
+    "Psiquiatria › Intoxicações Exógenas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Pneumonias",
+   "caminhos": [
+    "Infectologia › Pneumonias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Pneumonias na infância",
+   "caminhos": [
+    "Pediatria › Pneumonias na Infância"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Arboviroses",
+   "caminhos": [
+    "Infectologia › Arboviroses"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Faringites",
+   "caminhos": [
+    "Otorrinolaringologia › Faringites"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Otites",
+   "caminhos": [
+    "Otorrinolaringologia › Otites Laingites e Linfadenites Cervicais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Nódulos e câncer de tireoide",
+   "caminhos": [
+    "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Tireotoxicose",
+   "caminhos": [
+    "Endocrinologia › Tireotoxicose"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Diabetes mellitus tipo 2",
+   "caminhos": [
+    "Endocrinologia › Diabetes Mellitus Tipo 2"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Modificações fisiológicas da gestação",
+   "caminhos": [
+    "Obstetrícia › Modificações Fisiológicas da Gestação"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Diabetes na gestação",
+   "caminhos": [
+    "Obstetrícia › Diabetes na Gestação"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sangramento da primeira metade",
+   "caminhos": [
+    "Obstetrícia › Sangramento da primeira metade"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sangramento da segunda metade",
+   "caminhos": [
+    "Obstetrícia › Sangramento da Segunda Metade"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Infecções congênitas",
+   "caminhos": [
+    "Obstetrícia › Infecções Congênitas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Apendicite aguda",
+   "caminhos": [
+    "Cirurgia › Apendicite Aguda"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Quadril pediátrico",
+   "caminhos": [
+    "Ortopedia › Quadril Pediátrico"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cuidados neonatais",
+   "caminhos": [
+    "Pediatria › Cuidados Neonatais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Aleitamento materno",
+   "caminhos": [
+    "Pediatria › Aleitamento Materno"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cardiopatias congênitas",
+   "caminhos": [
+    "Pediatria › Cardiopatias Congênitas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Neoplasias de estômago e esôfago",
+   "caminhos": [
+    "Gastroenterologia › Neoplasias de Estômago e Esôfago"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Pancreatites",
+   "caminhos": [
+    "Gastroenterologia › Pancreatites"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças glomerulares",
+   "caminhos": [
+    "Nefrologia › Doenças Glomerulares"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "DPOC",
+   "caminhos": [
+    "Pneumologia › DPOC"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Testes diagnósticos",
+   "caminhos": [
+    "Medicina Preventiva › Testes Diagnósticos"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Rastreamento do câncer de mama",
+   "caminhos": [
+    "Ginecologia › Rastreamento do câncer de mama"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Asma",
+   "caminhos": [
+    "Pediatria › Asma"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Crescimento",
+   "caminhos": [
+    "Pediatria › Crescimento"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Desenvolvimento neuropsicomotor",
+   "caminhos": [
+    "Pediatria › Desenvolvimento Neuropsicomotor"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças exantemáticas",
+   "caminhos": [
+    "Pediatria › Doenças Exantemáticas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Queimaduras",
+   "caminhos": [
+    "Cirurgia › Queimaduras e Acidentes Ambientais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Abdome agudo obstrutivo",
+   "caminhos": [
+    "Cirurgia › Abdome Agudo Obstrutivo"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Tratamento da hipertensão",
+   "caminhos": [
+    "Cardiologia › HAS Parte II Tratamento"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "HAS secundária e crise hipertensiva",
+   "caminhos": [
+    "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Processos epidêmicos",
+   "caminhos": [
+    "Medicina Preventiva › Processos epidêmicos"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Medidas de saúde coletiva",
+   "caminhos": [
+    "Medicina Preventiva › Medidas de Saúde Coletiva I"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Marcos legais do SUS",
+   "caminhos": [
+    "Medicina Preventiva › Marcos Legais do SUS"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças benignas da mama",
+   "caminhos": [
+    "Ginecologia › Doenças benignas da mama"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Síndrome dos ovários policísticos",
+   "caminhos": [
+    "Ginecologia › Síndrome dos Ovários Policísticos"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Endometriose",
+   "caminhos": [
+    "Ginecologia › Endometriose"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças inflamatórias intestinais",
+   "caminhos": [
+    "Gastroenterologia › Doenças Inflamatórias Intestinais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Pólipos e câncer colorretal",
+   "caminhos": [
+    "Gastroenterologia › Pólipos e Neoplasias Intestinais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Vitalidade fetal",
+   "caminhos": [
+    "Obstetrícia › Vitalidade Fetal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  }
+ ],
+ "aulas": [
+  {
+   "id": "fbFQ0KkvKbI",
+   "titulo": "Questões comentadas de estudos epidemiológicos e medidas de associação",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 86,
+   "publicada": "2024-02-27",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "6P-yeuSAoQk",
+   "titulo": "Revisando com questões: testes diagnósticos",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 110,
+   "publicada": "2023-09-23",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação",
+    "Medicina Preventiva › Testes Diagnósticos"
+   ],
+   "ordem": 1,
+   "obs": "Tema vizinho (testes diagnósticos), também muito cobrado."
+  },
+  {
+   "id": "eDy4trxx-3o",
+   "titulo": "Medidas de associação em estudos epidemiológicos",
+   "canal": "Dra. Camila Lucena",
+   "idioma": "pt",
+   "duracaoMin": 19,
+   "publicada": "2020-05-04",
+   "cursinho": false,
+   "temas": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+   ],
+   "ordem": 2,
+   "obs": "Aula teórica, para quem quer a base antes das questões."
+  },
+  {
+   "id": "ClR5O4pYWRo",
+   "titulo": "Trilha da Aprovação TEGO 2024: síndromes hipertensivas na gestação",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 55,
+   "publicada": "2023-11-04",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "AEZZPRke9_o",
+   "titulo": "Síndromes hipertensivas na gestação | Aprendendo com questões",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2025-03-12",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "EMDIQHw601Y",
+   "titulo": "Encontro com Especialistas 21/03/2025: síndromes hipertensivas na gestação",
+   "canal": "Portal de Boas Práticas IFF/Fiocruz",
+   "idioma": "pt",
+   "duracaoMin": 76,
+   "publicada": "2025-03-21",
+   "cursinho": false,
+   "temas": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "ordem": 2,
+   "obs": "Fonte pública, com a conduta atualizada."
+  },
+  {
+   "id": "GB36R5Nl2Ts",
+   "titulo": "Aula Resumo ENAMED: Imunizações",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 65,
+   "publicada": "2026-01-16",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Imunizações"
+   ],
+   "ordem": 0,
+   "obs": "Pode não ter as mudanças de setembro de 2026."
+  },
+  {
+   "id": "PsMj6whsQM4",
+   "titulo": "Calendário vacinal 2026: atualizações de setembro de 2026",
+   "canal": "Fernanda Barboza, Concursos e Residências",
+   "idioma": "pt",
+   "duracaoMin": 49,
+   "publicada": "2026-09-08",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Imunizações"
+   ],
+   "ordem": 1,
+   "obs": "Só as mudanças do calendário de 2026."
+  },
+  {
+   "id": "s2_fmGRvgEQ",
+   "titulo": "HIV/AIDS (parte 1): definição, etiologia e transmissão (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2018-03-19",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › HIV"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "iDdGDfOmiFI",
+   "titulo": "R+ Prime Class Clínica Médica: HIV",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 55,
+   "publicada": "2025-04-22",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › HIV"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ne1BDhdvIdo",
+   "titulo": "HIV e suas manifestações | Aprendendo com questões: Clínica Médica",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 31,
+   "publicada": "2023-07-06",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › HIV"
+   ],
+   "ordem": 2,
+   "obs": "No formato de questões."
+  },
+  {
+   "id": "gt-YQcfBqRQ",
+   "titulo": "Doença do refluxo gastroesofágico | Revisando Gastroenterologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 34,
+   "publicada": "2021-05-05",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › DRGE"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "IkMs1V4BnDA",
+   "titulo": "Tuberculose (parte 1): etiologia, fisiopatologia e manifestações clínicas (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 27,
+   "publicada": "2018-03-22",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Tuberculose"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "laTgf7NhoZ4",
+   "titulo": "Webpalestra: tuberculose, diagnóstico, tratamento e seguimento",
+   "canal": "Saúde Digital UFSC",
+   "idioma": "pt",
+   "duracaoMin": 62,
+   "publicada": "2023-03-28",
+   "cursinho": false,
+   "temas": [
+    "Infectologia › Tuberculose"
+   ],
+   "ordem": 1,
+   "obs": "Fonte pública, com o esquema do Ministério."
+  },
+  {
+   "id": "xuU38h6m3BE",
+   "titulo": "Meningite bacteriana: aula completa (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 22,
+   "publicada": "2018-02-19",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Meningites"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "LQOpSbaA3LQ",
+   "titulo": "Infecções congênitas: resumo de Pediatria, aula ao vivo",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 79,
+   "publicada": "2022-03-31",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "XvokXWA-734",
+   "titulo": "Webpalestra: diagnóstico e manejo da sífilis na gestação",
+   "canal": "Saúde Digital UFSC",
+   "idioma": "pt",
+   "duracaoMin": 71,
+   "publicada": "2025-09-26",
+   "cursinho": false,
+   "temas": [
+    "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas"
+   ],
+   "ordem": 1,
+   "obs": "Fonte pública, com a conduta do Ministério."
+  },
+  {
+   "id": "hk3oRx_Yzaw",
+   "titulo": "Transtornos do humor | Revisando Psiquiatria",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 66,
+   "publicada": "2021-05-18",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › Transtornos de humor"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "e9Os-_ZfIxU",
+   "titulo": "Aula Resumo ENAMED: trauma, choque (Prof. Antonio Rivas)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 51,
+   "publicada": "2026-02-25",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Choque"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "2z5iVsX8k18",
+   "titulo": "Choque (hipovolêmico, obstrutivo, cardiogênico...): o que você precisa saber (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 26,
+   "publicada": "2017-10-13",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Choque"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "f_mdaILppz0",
+   "titulo": "Aula Resumo ENAMED: Cirurgia Vascular",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2026-02-04",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cirurgia Vascular"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Bi9119eNSzs",
+   "titulo": "Doença arterial periférica | Revisando com Estratégia MED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2021-10-04",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cirurgia Vascular"
+   ],
+   "ordem": 1,
+   "obs": "Aprofunda a doença arterial periférica; tema estável."
+  },
+  {
+   "id": "SNt-yLJOfEM",
+   "titulo": "Aula Resumo ENAMED: Atenção Primária à Saúde",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 61,
+   "publicada": "2026-01-30",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "0eDZKC6UB9M",
+   "titulo": "Atenção primária | Cortes de aula: Medicina Preventiva",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 29,
+   "publicada": "2024-05-29",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "-7BIwp-bZ-k",
+   "titulo": "SUS parte II: princípios e diretrizes do SUS (Profª Bárbara D’Alegria)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 77,
+   "publicada": "2026-02-17",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Princípios e Diretrizes do SUS"
+   ],
+   "ordem": 0,
+   "obs": "Parte II de uma série, mas inteira sobre princípios e diretrizes."
+  },
+  {
+   "id": "eVV-55i8Hag",
+   "titulo": "O SUS no ENARE: princípios e diretrizes, aula atualizada 2026",
+   "canal": "Gran Cursos Saúde",
+   "idioma": "pt",
+   "duracaoMin": 68,
+   "publicada": "2026-06-17",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Princípios e Diretrizes do SUS"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "7dFLhLG9nSI",
+   "titulo": "Parasitoses intestinais | Aprendendo com questões: Clínica Médica",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2022-08-25",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Parasitoses"
+   ],
+   "ordem": 0,
+   "obs": "No formato de questões."
+  },
+  {
+   "id": "2XcuP-8p8qU",
+   "titulo": "Parasitoses intestinais: aula SanarFlix",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 15,
+   "publicada": "2020-08-10",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Parasitoses"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "5ero2GV-v14",
+   "titulo": "Aula Resumo ENAMED: Pré-natal",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 71,
+   "publicada": "2026-02-05",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "-XJQGS14tVk",
+   "titulo": "Assistência ao pré-natal: o que mais cai em prova",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 12,
+   "publicada": "2026-01-07",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "4WqKSsva9z0",
+   "titulo": "Pré-natal completo: residência e Revalida INEP 2026",
+   "canal": "Sangue nos Olhos - Residência e Revalida",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2026-08-03",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "B6MvTOJujog",
+   "titulo": "Aula Resumo ENAMED: Planejamento familiar",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 65,
+   "publicada": "2026-01-28",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Planejamento Familiar"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "UBBQ0P4HPG8",
+   "titulo": "Anticoncepção: métodos disponíveis",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 57,
+   "publicada": "2024-08-15",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Planejamento Familiar"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "vdYRWPQiFO8",
+   "titulo": "Aula Resumo ENAMED: Climatério e terapia hormonal",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2026-01-27",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Climatério"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "GBnP5LDirb0",
+   "titulo": "Intensivo Residência Médica: Climatério e terapia hormonal (Prof. Carlos Martins)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 35,
+   "publicada": "2026-04-17",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Climatério"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "N0mPTKpXhdg",
+   "titulo": "Rastreamento do câncer de colo do útero: atualização 2025, nova diretriz do MS",
+   "canal": "Professor Matheus - Medicina",
+   "idioma": "pt",
+   "duracaoMin": 19,
+   "publicada": "2026-03-04",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "dRGrvVZRgu8",
+   "titulo": "Nova diretriz do rastreamento do câncer de colo uterino (MS), primeira aula da série",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 82,
+   "publicada": "2026-07-22",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "ordem": 1,
+   "obs": "Primeira aula da série; assista antes da parte 2."
+  },
+  {
+   "id": "cBsH6V06QpE",
+   "titulo": "Atualização: nova diretriz do rastreamento do câncer de colo uterino, parte 2",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 70,
+   "publicada": "2026-11-05",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "ordem": 2,
+   "depoisDe": "dRGrvVZRgu8",
+   "obs": "Continuação da primeira aula da série."
+  },
+  {
+   "id": "8toJieYmUzA",
+   "titulo": "Traumatismo cranioencefálico: o que mais cai na residência",
+   "canal": "Medway",
+   "idioma": "pt",
+   "duracaoMin": 62,
+   "publicada": "2026-12-04",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Bs4qZqtI6NY",
+   "titulo": "Aula Resumo ENAMED: Traumatismo cranioencefálico (Prof. Rodrigo Frezatti)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2026-05-19",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "RzhYK70NYbw",
+   "titulo": "Atualização: TCE no ATLS 11ª edição",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 24,
+   "publicada": "2025-05-29",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "ordem": 2,
+   "obs": "Só o que mudou no ATLS 11ª edição."
+  },
+  {
+   "id": "TKcpGPFdypQ",
+   "titulo": "Aula Resumo ENAMED: Câncer de mama",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 66,
+   "publicada": "2026-02-04",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Câncer de mama",
+    "Ginecologia › Rastreamento do câncer de mama"
+   ],
+   "ordem": 0,
+   "obs": "Confira o rastreamento: a mamografia passou a ser recomendada aos 40 anos em set/2025."
+  },
+  {
+   "id": "KDv3LCL4RfQ",
+   "titulo": "Câncer de mama + rastreamento atualizado: tudo que cai no ENAMED e Revalida 2026",
+   "canal": "Sangue nos Olhos - Residência e Revalida",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2026-08-28",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Câncer de mama"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "72E9qPcP6z0",
+   "titulo": "Aula Resumo ENAMED/ENARE: Processo saúde-doença",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 40,
+   "publicada": "2025-05-24",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Processo Saúde Doença"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "j1VsypF05vQ",
+   "titulo": "Aula Resumo ENAMED/ENARE: Sistemas de informação em saúde",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 60,
+   "publicada": "2025-05-20",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Sistemas de Informação em Saúde"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "fC1cZlvDkLc",
+   "titulo": "Vigilância em saúde: aula do Intensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 52,
+   "publicada": "2024-06-18",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Vigilância em Saúde"
+   ],
+   "ordem": 1,
+   "obs": "Confira a lista de notificação compulsória: ela muda por portaria."
+  },
+  {
+   "id": "Y5mqjwTHPoA",
+   "titulo": "Aula Resumo ENAMED: Bases da saúde do trabalhador e normas regulamentadoras",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 55,
+   "publicada": "2026-02-03",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Saúde do Trabalhador"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ef-SXYRxayw",
+   "titulo": "Aula Resumo ENAMED/ENARE: Cuidados paliativos e saúde do idoso",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 85,
+   "publicada": "2025-05-23",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Saúde do Idoso"
+   ],
+   "ordem": 1,
+   "obs": "Também cobre cuidados paliativos."
+  },
+  {
+   "id": "1v3LykdTJBM",
+   "titulo": "Aula Resumo ENAMED: Vulvovaginites",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2026-01-23",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Vulvovaginites"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ePRwsmsaQ7E",
+   "titulo": "Vulvovaginites: aula do Intensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2024-06-11",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Vulvovaginites"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "Odt_BYn4cjw",
+   "titulo": "Aula Resumo ENAMED: Amenorreia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 41,
+   "publicada": "2026-01-13",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Amenorreia"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "NFrgRdx9CT8",
+   "titulo": "Amenorreias: diagnóstico e investigação | Aprendendo com questões",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2022-05-26",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Amenorreia"
+   ],
+   "ordem": 2,
+   "obs": "No formato de questões."
+  },
+  {
+   "id": "sEluZ-jsjjU",
+   "titulo": "Aula Resumo ENAMED: Assistência à vítima de violência sexual (Prof. Alexandre Melitto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2026-02-25",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Assistência a Vítima de Violência Sexual"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "A9oMzGMAGEc",
+   "titulo": "Aula Resumo ENAMED: Intoxicações exógenas (Prof. Thales Thaumaturgo)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 59,
+   "publicada": "2026-05-14",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › Intoxicações Exógenas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "Zsi6rR0vJBc",
+   "titulo": "Aula Resumo de Psiquiatria: Intoxicações exógenas",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 29,
+   "publicada": "2025-12-12",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › Intoxicações Exógenas"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "UaU6d6yHRJk",
+   "titulo": "Pneumonia adquirida na comunidade: tudo que cai nas provas de residência",
+   "canal": "MED Review",
+   "idioma": "pt",
+   "duracaoMin": 37,
+   "publicada": "2025-06-15",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Pneumonias"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "kbDmJ37NEK8",
+   "titulo": "Intensivo Residência Médica: Pneumonias na infância (Profª Helena Schetinger)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 45,
+   "publicada": "2026-04-17",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Pneumonias na Infância"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "7ly_OOJj5eI",
+   "titulo": "Aula Resumo ENAMED/ENARE: Arboviroses",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 64,
+   "publicada": "2025-05-15",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Arboviroses"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "Nv0f-ne-eC0",
+   "titulo": "Principais atualizações 2025: arboviroses e febre Oropouche",
+   "canal": "Gran Cursos Saúde",
+   "idioma": "pt",
+   "duracaoMin": 63,
+   "publicada": "2025-04-04",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Arboviroses"
+   ],
+   "ordem": 2,
+   "obs": "Só as mudanças de 2025."
+  },
+  {
+   "id": "NWSDHY5Qaqw",
+   "titulo": "Faringoamigdalite viral x bacteriana: diagnóstico e conduta",
+   "canal": "Médico na Prática",
+   "idioma": "pt",
+   "duracaoMin": 15,
+   "publicada": "2025-02-13",
+   "cursinho": false,
+   "temas": [
+    "Otorrinolaringologia › Faringites"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "jA3QgRu2EK4",
+   "titulo": "Otite média aguda e faringites | Cortes de aula de Pediatria",
+   "canal": "Medclub Oficial",
+   "idioma": "pt",
+   "duracaoMin": 15,
+   "publicada": "2024-05-18",
+   "cursinho": true,
+   "temas": [
+    "Otorrinolaringologia › Faringites",
+    "Otorrinolaringologia › Otites Laingites e Linfadenites Cervicais"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "3AvnBqlLzLo",
+   "titulo": "Câncer de tireoide na prova de residência médica",
+   "canal": "Aristo Residência Médica",
+   "idioma": "pt",
+   "duracaoMin": 9,
+   "publicada": "2022-07-09",
+   "cursinho": true,
+   "temas": [
+    "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "2hM8QVrx5LA",
+   "titulo": "Abordagem de nódulos de tireoide",
+   "canal": "Medicina Interna",
+   "idioma": "pt",
+   "duracaoMin": 50,
+   "publicada": "2024-07-23",
+   "cursinho": false,
+   "temas": [
+    "Otorrinolaringologia › Manejo dos Nódulos Tireoidianos Câncer de tireoide e tireoidectomia"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "vVMDmZFxc5M",
+   "titulo": "Aula Resumo ENAMED: Tireoide e tireotoxicose (Profª Larissa Santos)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 45,
+   "publicada": "2026-05-08",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Tireotoxicose"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "NkLihIH4ZOU",
+   "titulo": "Aula Resumo ENAMED: Diabetes mellitus tipo 2 (Prof. Ênio Macedo)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 49,
+   "publicada": "2026-05-05",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Diabetes Mellitus Tipo 2"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "rETEm53ejK0",
+   "titulo": "Atualização: nova diretriz da Sociedade Brasileira de Diabetes",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 18,
+   "publicada": "2026-09-09",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Diabetes Mellitus Tipo 2"
+   ],
+   "ordem": 2,
+   "obs": "Só o que mudou na diretriz."
+  },
+  {
+   "id": "SgVkYUx2v08",
+   "titulo": "Intensivo Residência Médica: Modificações fisiológicas da gestação (Profª Natalia Carvalho)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 50,
+   "publicada": "2026-04-16",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Modificações Fisiológicas da Gestação"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "r2G75RcvHGI",
+   "titulo": "Como a gravidez altera o organismo materno",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2024-08-20",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Modificações Fisiológicas da Gestação"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "X8kkmf4Axa4",
+   "titulo": "Aula Resumo ENAMED: Diabetes mellitus na gestação",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2026-01-22",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Diabetes na Gestação"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "3dc5tsUZju8",
+   "titulo": "Diabetes gestacional: diagnóstico, tratamento e conduta",
+   "canal": "Grupo Medtask | Residência Médica",
+   "idioma": "pt",
+   "duracaoMin": 41,
+   "publicada": "2025-01-20",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Diabetes na Gestação"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "DMZPPemtrss",
+   "titulo": "Aula Resumo ENAMED: Sangramento da primeira metade",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 59,
+   "publicada": "2026-01-29",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Sangramento da primeira metade"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "uzZjS3Mn-Qc",
+   "titulo": "Sangramento da primeira metade da gestação: aula resumo para provas de residência",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 48,
+   "publicada": "2026-02-02",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Sangramento da primeira metade"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "MbnhB9GmdLI",
+   "titulo": "DPP, placenta prévia e rotura uterina: você sabe diferenciar na prova?",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 8,
+   "publicada": "2026-01-16",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Sangramento da Segunda Metade"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "wvI72OiOKUQ",
+   "titulo": "Questões comentadas de sangramento da segunda metade",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 58,
+   "publicada": "2023-05-04",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Sangramento da Segunda Metade"
+   ],
+   "ordem": 2,
+   "obs": "No formato de questões."
+  },
+  {
+   "id": "CA80v4CB9t4",
+   "titulo": "Infecções congênitas: aula de Pediatria do Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 92,
+   "publicada": "2025-01-03",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Infecções Congênitas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "IfzgJY1ktLA",
+   "titulo": "Aula Resumo ENAMED/ENARE: Apendicite e diverticulite aguda",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 61,
+   "publicada": "2025-05-24",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Apendicite Aguda"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "SGn6tV4yeO4",
+   "titulo": "Apendicite aguda | Cortes de aula: Cirurgia geral",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 20,
+   "publicada": "2024-04-09",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Apendicite Aguda"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "SRiEb651xDo",
+   "titulo": "Displasia do desenvolvimento do quadril (DDQ): aula completa",
+   "canal": "WavesMed Educação médica",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2025-01-04",
+   "cursinho": false,
+   "temas": [
+    "Ortopedia › Quadril Pediátrico"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "od1eFQHXefc",
+   "titulo": "Ortopedia: Quadril infantil, aula para residência médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 85,
+   "publicada": "2021-03-15",
+   "cursinho": true,
+   "temas": [
+    "Ortopedia › Quadril Pediátrico"
+   ],
+   "ordem": 2,
+   "obs": "Mais antiga, mas o tema é estável."
+  },
+  {
+   "id": "pyT04Q6Rhtc",
+   "titulo": "Aula Resumo ENAMED: Cuidados neonatais",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 72,
+   "publicada": "2026-01-23",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Cuidados Neonatais"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "0wmzgwkFLmY",
+   "titulo": "Atualização: novas diretrizes de reanimação neonatal da SBP 2026",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 69,
+   "publicada": "2026-06-16",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Cuidados Neonatais"
+   ],
+   "ordem": 2,
+   "obs": "Reanimação mudou em 2026: confira esta depois da primeira."
+  },
+  {
+   "id": "f_5d1XrsvGg",
+   "titulo": "Aula Resumo ENAMED/ENARE: Aleitamento materno",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 78,
+   "publicada": "2025-05-25",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Aleitamento Materno"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "Y1COlX4sM-g",
+   "titulo": "Cardiopatias congênitas: podcast de Pediatria para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2025-08-21",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Cardiopatias Congênitas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "_RQfl8gBp9Q",
+   "titulo": "Cardiopatias congênitas: aula do Intensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 67,
+   "publicada": "2024-05-31",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Cardiopatias Congênitas"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "YTUekd5rXgo",
+   "titulo": "Aula Resumo ENAMED: Neoplasias de estômago e esôfago",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 79,
+   "publicada": "2026-01-20",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Neoplasias de Estômago e Esôfago"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "oM1HV6RMj3Y",
+   "titulo": "Aula Resumo ENAMED: Pancreatites (Profª Karine Turke)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2026-04-16",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Pancreatites"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "TEJ26M7GbRM",
+   "titulo": "Aula Resumo ENAMED: Doenças glomerulares (Prof. Ricardo Leal)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 51,
+   "publicada": "2026-04-22",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Doenças Glomerulares"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "goXGKYUcUlg",
+   "titulo": "Síndrome nefrítica e nefrótica na Pediatria",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 53,
+   "publicada": "2022-12-08",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Doenças Glomerulares"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "LoZ1sb_fqcs",
+   "titulo": "Aula Resumo ENAMED: DPOC",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 49,
+   "publicada": "2026-01-17",
+   "cursinho": true,
+   "temas": [
+    "Pneumologia › DPOC"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "87cc2-pOwMY",
+   "titulo": "GOLD 2026: guia completo e atualizações para DPOC nas provas",
+   "canal": "Mundo Revalida",
+   "idioma": "pt",
+   "duracaoMin": 20,
+   "publicada": "2026-02-23",
+   "cursinho": true,
+   "temas": [
+    "Pneumologia › DPOC"
+   ],
+   "ordem": 2,
+   "obs": "Só as mudanças do GOLD 2026."
+  },
+  {
+   "id": "b_GlAXdlG7w",
+   "titulo": "Aula Resumo ENAMED: Asma",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 44,
+   "publicada": "2026-01-24",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Asma"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "6Wxh9vzuzhM",
+   "titulo": "Atualização: GINA 2026, asma na infância",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 63,
+   "publicada": "2026-05-08",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Asma"
+   ],
+   "ordem": 2,
+   "obs": "Só as mudanças do GINA 2026."
+  },
+  {
+   "id": "q8TlKg81dWI",
+   "titulo": "Resumo de crescimento: aula de Pediatria para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 50,
+   "publicada": "2022-08-10",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Crescimento"
+   ],
+   "ordem": 1,
+   "obs": "Mais antiga, mas o tema é estável."
+  },
+  {
+   "id": "BEUz_AGJcwc",
+   "titulo": "Resumo de desenvolvimento neuropsicomotor: aula de Pediatria para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 51,
+   "publicada": "2022-08-17",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Desenvolvimento Neuropsicomotor"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "p_M5a7Dfar8",
+   "titulo": "R+ Prime Class Pediatria: Desenvolvimento neuropsicomotor",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 86,
+   "publicada": "2025-04-26",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Desenvolvimento Neuropsicomotor"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "U9zX3xPACaA",
+   "titulo": "Aula Resumo ENAMED: Doenças exantemáticas",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 52,
+   "publicada": "2026-01-30",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Doenças Exantemáticas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "pmLLtV0JZLo",
+   "titulo": "Aula Resumo ENAMED: Trauma, queimaduras e trauma elétrico",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 65,
+   "publicada": "2026-01-28",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Queimaduras e Acidentes Ambientais"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "OMKUFGPN2qk",
+   "titulo": "Aula Resumo ENAMED: Abdome agudo obstrutivo (Profª Renatha Paiva)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2026-02-20",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Abdome Agudo Obstrutivo"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "66Qj_A12Pso",
+   "titulo": "Aula Resumo ENAMED: Hipertensão arterial sistêmica (Prof. Bruno Ferraz)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 57,
+   "publicada": "2026-05-01",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › HAS Parte II Tratamento"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "tOUABAniPPA",
+   "titulo": "Aula Resumo ENAMED: Hipertensão secundária e crise hipertensiva (Prof. Paulo Dalto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2026-04-28",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › HAS Parte III Secundária e Crise Hipertensiva"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "oh1umBoPKcw",
+   "titulo": "Resumo de processos epidêmicos e epidemiologia das doenças infecciosas",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 92,
+   "publicada": "2022-03-21",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Processos epidêmicos"
+   ],
+   "ordem": 1,
+   "obs": "Mais antiga e longa; o conteúdo é estável."
+  },
+  {
+   "id": "U8mb5g5Yfpw",
+   "titulo": "Indicadores de morbidade (Medidas de saúde coletiva, parte 1): Extensivo",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 108,
+   "publicada": "2023-01-18",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Medidas de Saúde Coletiva I"
+   ],
+   "ordem": 1,
+   "obs": "Longa: vale como base."
+  },
+  {
+   "id": "MJ7BWs2plYo",
+   "titulo": "Leis orgânicas 8.080/90 e 8.142/90: aula do Intensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 94,
+   "publicada": "2024-06-04",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Marcos Legais do SUS"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "6jZScEwvi8c",
+   "titulo": "Aula Resumo ENAMED: Doenças benignas da mama (Prof. Alexandre Melitto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 40,
+   "publicada": "2026-02-18",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Doenças benignas da mama"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "87J_nozza4A",
+   "titulo": "Resumo de síndrome dos ovários policísticos: aula de Ginecologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 44,
+   "publicada": "2022-07-28",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Síndrome dos Ovários Policísticos"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "j_bOs4UVldw",
+   "titulo": "Atualização: síndrome ovariana metabólica poliendócrina (SOMP)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 18,
+   "publicada": "2026-05-13",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Síndrome dos Ovários Policísticos"
+   ],
+   "ordem": 2,
+   "obs": "O nome novo da SOP; veja depois da primeira."
+  },
+  {
+   "id": "j62JN_u2MzY",
+   "titulo": "Aula Resumo ENAMED: Endometriose (Alexandre Melitto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 46,
+   "publicada": "2026-02-11",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Endometriose"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "t91QRxrUgn4",
+   "titulo": "Aula Resumo ENAMED: Doença inflamatória intestinal (Profª Karine Turke)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 45,
+   "publicada": "2026-04-17",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Doenças Inflamatórias Intestinais"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "VXmRiHL-mAo",
+   "titulo": "Aula Resumo ENAMED: Polipose intestinal e câncer colorretal (Prof. Elio Castro)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 61,
+   "publicada": "2026-02-17",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Pólipos e Neoplasias Intestinais"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "gQ1bYv78gMQ",
+   "titulo": "Aula Resumo ENAMED: Vitalidade fetal (Profª Natalia Carvalho)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 68,
+   "publicada": "2026-02-26",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Vitalidade Fetal"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ADFNKc7EAlI",
+   "titulo": "O que mais cai nas provas sobre vitalidade fetal",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 51,
+   "publicada": "2026-03-04",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Vitalidade Fetal"
+   ],
+   "ordem": 2,
+   "obs": null
+  }
+ ]
+}

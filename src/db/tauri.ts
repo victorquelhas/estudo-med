@@ -71,3 +71,6 @@ export const bancoBaixadoAteAgora = () => invoke<number>("banco_baixado_ate_agor
 export const reiniciarApp = () => invoke<void>("reiniciar_app");
 /** Troca o banco por um arquivo do computador; vale quando o app reinicia. */
 export const trocarBancoPorArquivo = (origem: string) => invoke<number>("trocar_banco_por_arquivo", { origem });
+
+/** Porta do servidor local que entrega a página do player das videoaulas (null se não subiu). */
+export const portaPlayer = () => invoke<number | null>("porta_player");

@@ -8,7 +8,7 @@ export type MateriaPratica = { materiaId: number; nome: string; materiaIds?: num
 export type SeriePronta = { nome: string; questoes: Cand[] };
 /** Reforço de alguns cards (monitor de desempenho): entram também os que ainda não venceram. */
 export type FocoRevisao = { nome: string; guids: string[] };
-export type AbaMateria = "geral" | "temas" | "cards" | "materiais";
+export type AbaMateria = "geral" | "temas" | "cards" | "materiais" | "aulas";
 
 /**
  * Para onde ir, e com o quê. É o único jeito de trocar de tela: cada página

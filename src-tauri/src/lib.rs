@@ -82,6 +82,12 @@ pub fn migrations() -> Vec<Migration> {
         description: "curriculo: codigo da disciplina nas materias e presets de periodo",
         sql: include_str!("../migrations/0012_curriculo.sql"),
         kind: MigrationKind::Up,
+    },
+    Migration {
+        version: 13,
+        description: "videoaulas: quanto foi visto, opinioes e aulas escondidas",
+        sql: include_str!("../migrations/0013_videoaulas.sql"),
+        kind: MigrationKind::Up,
     }]
 }
 
@@ -306,6 +312,46 @@ fn abrir_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
     Ok(())
 }
 
+// ---------- Player das videoaulas ----------
+// O YouTube só aceita o player embutido numa página http(s) que ele consiga identificar (sem isso, erro 153).
+// A janela do app é tauri://, então um servidorzinho local, só em 127.0.0.1, entrega a página do player
+// (public/player.html) e a janela a abre num iframe. Ele não serve mais nada.
+
+const PAGINA_PLAYER: &str = include_str!("../../public/player.html");
+static PORTA_PLAYER: std::sync::OnceLock<u16> = std::sync::OnceLock::new();
+
+fn iniciar_servidor_player() {
+    use std::io::Write;
+    let Ok(ouvinte) = std::net::TcpListener::bind("127.0.0.1:0") else { return };
+    let Ok(endereco) = ouvinte.local_addr() else { return };
+    let _ = PORTA_PLAYER.set(endereco.port());
+    std::thread::spawn(move || {
+        for conexao in ouvinte.incoming() {
+            let Ok(mut c) = conexao else { continue };
+            let _ = c.set_read_timeout(Some(std::time::Duration::from_secs(5)));
+            let mut buf = [0u8; 4096];
+            let n = c.read(&mut buf).unwrap_or(0);
+            let pedido = String::from_utf8_lossy(&buf[..n]);
+            let caminho = pedido.split_whitespace().nth(1).unwrap_or("");
+            let resposta = if pedido.starts_with("GET ") && (caminho == "/player.html" || caminho.starts_with("/player.html?")) {
+                format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nReferrer-Policy: strict-origin-when-cross-origin\r\nConnection: close\r\n\r\n{}",
+                    PAGINA_PLAYER.len(), PAGINA_PLAYER
+                )
+            } else {
+                "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+            };
+            let _ = c.write_all(resposta.as_bytes());
+        }
+    });
+}
+
+/// Porta do servidor local do player (None se não subiu: o app oferece abrir no YouTube).
+#[tauri::command]
+fn porta_player() -> Option<u16> {
+    PORTA_PLAYER.get().copied()
+}
+
 /// Abre um link no navegador padrão.
 #[tauri::command]
 fn abrir_link(url: String) -> Result<(), String> {
@@ -347,13 +393,13 @@ fn apagar_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
 // O banco novo é baixado ao lado do atual (questoes.db.baixando), conferido e guardado como
 // questoes.db.pendente. Na próxima abertura do app, antes de qualquer conexão, ele substitui o atual.
 
-/// Lê um arquivo de texto pequeno da internet (a versão do banco).
+/// Lê um arquivo de texto pequeno da internet (a versão do banco, o catálogo de videoaulas).
 #[tauri::command]
 async fn ler_texto_url(url: String) -> Result<String, String> {
     if !url.starts_with("https://") { return Err("O link precisa começar com https://".into()); }
     tauri::async_runtime::spawn_blocking(move || {
         let saida = comando("curl")
-            .args(["-sSfL", "--max-time", "20", "--max-filesize", "100000", "--", &url])
+            .args(["-sSfL", "--max-time", "20", "--max-filesize", "2000000", "--", &url])
             .output()
             .map_err(|e| format!("Não consegui acessar o link: {e}"))?;
         if !saida.status.success() { return Err("Não consegui ler a versão. Confira o link e a internet.".to_string()); }
@@ -445,8 +491,8 @@ pub fn run() {
         )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .setup(|app| { aplicar_banco_pendente(app.handle()); Ok(()) })
-        .invoke_handler(tauri::generate_handler![trocar_banco_por_arquivo, ler_texto_url, baixar_banco, banco_baixado_ate_agora, reiniciar_app, banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, abrir_pdf, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada])
+        .setup(|app| { aplicar_banco_pendente(app.handle()); iniciar_servidor_player(); Ok(()) })
+        .invoke_handler(tauri::generate_handler![trocar_banco_por_arquivo, ler_texto_url, baixar_banco, banco_baixado_ate_agora, reiniciar_app, banco_instalado, instalar_banco, salvar_arquivo, ler_arquivo, guardar_material, ler_material, abrir_material, apagar_material, abrir_link, abrir_pdf, guardar_material_bytes, ler_imagem_banco, guardar_midia, ler_midia, baixar_imagem, imagem_copiada, porta_player])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o app");
 }

@@ -512,6 +512,11 @@ export interface Ajustes {
   ocultarDesatualizadas: boolean;
   /** Idem para as de gabarito discutível. */
   ocultarDiscutiveis: boolean;
+  /**
+   * Pasta onde o app grava sozinho o arquivo de opiniões sobre as videoaulas a cada opinião dada
+   * (ex.: uma pasta do Google Drive), para a curadoria mensal ler. Vazio: só pelo botão em Ajustes.
+   */
+  videoaulasPasta: string;
 }
 export type Intensidade = "leve" | "padrao" | "intensiva";
 export type Tutorial = "geral" | "semestre" | "treino";
@@ -520,7 +525,7 @@ export type UsoBancasAlvo = "priorizar" | "so" | "ignorar";
 /** Links padrão do banco de questões no Google Drive (atualização pela internet). */
 export const LINK_BANCO_PADRAO = "https://drive.google.com/file/d/1KkSdbbCHXXlbGyiy8LS7GX3En5tVoB-p/view?usp=drive_link";
 export const LINK_VERSAO_PADRAO = "https://drive.google.com/file/d/1TOBr40PWI8FC-SF289dy6bchGaMo5Ft2/view?usp=drive_link";
-const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, intensidade: "padrao", provasGuiamCards: false, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {}, provasAlvoSincronizadas: true, atualizarAppSozinho: true, ocultarDesatualizadas: false, ocultarDiscutiveis: false };
+const AJUSTES_PADRAO: Ajustes = { usoBancasAlvo: "priorizar", cardsDosErros: false, novosPorDia: 20, intensidade: "padrao", provasGuiamCards: false, nome: "", metaQuestoes: 20, modo: null, bancoLinkArquivo: LINK_BANCO_PADRAO, bancoLinkVersao: LINK_VERSAO_PADRAO, bancoVersao: null, calendarioIcs: "", tutoriais: {}, provasAlvoSincronizadas: true, atualizarAppSozinho: true, ocultarDesatualizadas: false, ocultarDiscutiveis: false, videoaulasPasta: "" };
 
 export async function obterAjustes(db: Db): Promise<Ajustes> {
   const [c] = await db.select<{ valor: string }>("SELECT valor FROM config WHERE chave = 'ajustes'");

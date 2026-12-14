@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import { abrirAulas } from "../videoaulas/JanelaAula";
+import { IconePlay } from "../videoaulas/BotaoVerAula";
+import { temAula, useCatalogo } from "../videoaulas/catalogo";
 import * as repo from "../db/repo";
 import type { NoTopico } from "../db/tipos";
 import { useAcao, useBanco, useBancoQuestoes } from "../contexto";
@@ -61,6 +64,7 @@ function No({ no, nivel, raiz, banco, filtrando, combina, aoMudar }: { no: NoTop
   const [novoFilho, setNovoFilho] = useState("");
   const [uso, setUso] = useState<number | null>(null);
   const expandido = aberto || filtrando;
+  const catalogo = useCatalogo();
 
   return (
     <li>
@@ -76,6 +80,12 @@ function No({ no, nivel, raiz, banco, filtrando, combina, aoMudar }: { no: NoTop
             {no.nome}
             {no.filhos.length > 0 && <span className="ml-2 text-xs font-normal text-apagado">{no.filhos.length}</span>}
           </span>
+        )}
+        {!editando && nivel === 1 && temAula(`${raiz} › ${no.nome}`, catalogo) && (
+          <button onClick={() => abrirAulas({ caminho: `${raiz} › ${no.nome}` })} title="Ver videoaula do tema"
+            className="inline-flex h-6 items-center gap-1 rounded-full border border-linha px-2 text-xs font-medium text-tinta-2 hover:border-contorno hover:text-tinta">
+            <IconePlay className="i !h-3.5 !w-3.5" /> Aula
+          </button>
         )}
         {!editando && (
           <span className="invisible flex items-center gap-1 group-hover:visible" onMouseEnter={() => uso === null && repo.usoDoTopico(db, no.id).then(setUso)}>
