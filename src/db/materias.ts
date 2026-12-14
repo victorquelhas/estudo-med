@@ -35,13 +35,19 @@ export async function candidatasPorRefs(banco: Db, refs: string[]): Promise<Cand
   return (await listarCandidatas(banco, { discursivas: true })).filter((c) => alvo.has(c.id));
 }
 
-/** Questões da matéria = as dos temas, menos as tiradas, mais as acrescentadas. */
-export async function questoesDaMateria(db: Db, banco: Db, materiaId: number): Promise<Cand[]> {
-  const temas = await temasDaMateria(db, materiaId);
+/**
+ * Questões da matéria = as dos temas, menos as tiradas, mais as acrescentadas.
+ * Com `topicoIds`, só os temas escolhidos (e só as acrescentadas que são desses temas).
+ */
+export async function questoesDaMateria(db: Db, banco: Db, materiaId: number, topicoIds?: number[]): Promise<Cand[]> {
+  const doTema = topicoIds && new Set(topicoIds);
+  const temas = (await temasDaMateria(db, materiaId)).filter((t) => !doTema || doTema.has(t.id));
   const { fora, dentro } = await ajustes(db, "materia_questoes", "questao_ref", materiaId);
   const pelosTemas = temas.length ? await listarCandidatas(banco, { topicos: temas }) : [];
   const ja = new Set(pelosTemas.map((c) => c.ref));
-  const extras = await candidatasPorRefs(banco, [...dentro].filter((r) => !ja.has(r)));
+  const caminhos = new Set(temas.map((t) => normalizar(`${t.especialidade} › ${t.topico}`)));
+  const extras = (await candidatasPorRefs(banco, [...dentro].filter((r) => !ja.has(r))))
+    .filter((c) => !doTema || caminhos.has(normalizar(c.caminho)));
   return [...pelosTemas, ...extras].filter((c) => !fora.has(c.ref));
 }
 
@@ -179,8 +185,19 @@ export async function soAsDoEstudo<T extends { ref: string; caminho: string }>(d
 
 /** Questões de várias matérias, sem repetir. */
 export async function questoesDasMaterias(db: Db, banco: Db, materiaIds: number[]): Promise<Cand[]> {
+  return questoesDaEscolha(db, banco, materiaIds.map((materiaId) => ({ materiaId })));
+}
+
+/** Uma matéria inteira (sem `topicoIds`) ou só alguns temas dela. */
+export type EscolhaMateria = { materiaId: number; topicoIds?: number[] };
+
+/** Questões de matérias inteiras e de temas soltos de várias matérias, sem repetir. */
+export async function questoesDaEscolha(db: Db, banco: Db, escolha: EscolhaMateria[]): Promise<Cand[]> {
   const vistas = new Map<string, Cand>();
-  for (const id of materiaIds) for (const c of await questoesDaMateria(db, banco, id)) if (!vistas.has(c.ref)) vistas.set(c.ref, c);
+  for (const e of escolha) {
+    if (e.topicoIds && !e.topicoIds.length) continue;
+    for (const c of await questoesDaMateria(db, banco, e.materiaId, e.topicoIds)) if (!vistas.has(c.ref)) vistas.set(c.ref, c);
+  }
   return [...vistas.values()];
 }
 

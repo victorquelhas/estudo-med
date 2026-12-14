@@ -29,6 +29,25 @@ describe("questões da matéria", () => {
     await mt.ajustarQuestao(db, m, "id:3", true);                                         // questão de outro tema
     expect((await mt.questoesDaMateria(db, banco, m)).map((c) => c.id)).toEqual([1, 3]);
   });
+  it("escolha por temas: só os temas marcados, de uma ou várias matérias", async () => {
+    const { db, m, sincope } = await preparar();
+    const banco = bancoQuestoes();
+    const [valvo] = await repo.buscarTopicos(db, "Valvopatias");
+    await repo.ligarTopico(db, m, valvo.id);
+    const s = (await repo.obterSemestreAtual(db))!.id;
+    const [obst] = (await repo.listarEspecialidades(db)).filter((e) => e.nome === "Obstetrícia");
+    const o = await repo.criarMateria(db, s, "Obstetrícia", obst.id);
+    const prenatal = { id: await repo.criarTopico(db, "Pré-natal", obst.id) };   // nome igual ao do banco de teste
+    await repo.ligarTopico(db, o, prenatal.id);
+    const ids = async (e: mt.EscolhaMateria[]) => (await mt.questoesDaEscolha(db, banco, e)).map((c) => c.id).sort();
+    expect(await ids([{ materiaId: m }])).toEqual([1, 2]);
+    expect(await ids([{ materiaId: m, topicoIds: [sincope.id] }])).toEqual([1]);
+    expect(await ids([{ materiaId: m, topicoIds: [valvo.id] }, { materiaId: o, topicoIds: [prenatal.id] }])).toEqual([1, 2, 3]);
+    expect(await ids([{ materiaId: m, topicoIds: [] }])).toEqual([]);
+    // A questão tirada da matéria também fica fora quando só um tema é escolhido.
+    await mt.ajustarQuestao(db, m, "400001", false);
+    expect(await ids([{ materiaId: m, topicoIds: [sincope.id] }])).toEqual([]);
+  });
   it("busca questões pelo enunciado", async () => {
     const r = await mt.buscarQuestoes(bancoQuestoes(), "Gestante pré-natal");
     expect(r.map((x) => x.ref)).toEqual(["id:3"]);
