@@ -47,7 +47,7 @@ jobs:
 
   mac:
     needs: versao
-    runs-on: macos-15-intel
+    runs-on: macos-15
     env:
       VERSAO: ${{ needs.versao.outputs.versao }}
       GH_TOKEN: ${{ github.token }}
