@@ -10,7 +10,7 @@ import { frenteDaLacuna, versoDaLacuna } from "./lacuna";
 
 import { useEscopoBaralhos } from "./escopo";
 import type { FocoRevisao, MateriaPratica } from "../navegacao";
-import { HtmlCard } from "./Editor";
+import { AreaTexto, HtmlCard } from "./Editor";
 import { atualizarProvasDoCalendario } from "../db/provas-cards";
 
 /** Frente e verso prontos para mostrar (lacuna ou básico). */
@@ -39,8 +39,8 @@ function AvisoDeLapsos({ card, lapsos, aoMudar }: { card: Card; lapsos: number; 
         </div>
       ) : (
         <div className="mt-3 space-y-2">
-          <textarea className="min-h-20 w-full rounded-lg border border-borda-campo bg-superficie p-2" value={frente} onChange={(e) => setFrente(e.target.value)} aria-label="Frente do card" />
-          <textarea className="min-h-16 w-full rounded-lg border border-borda-campo bg-superficie p-2" value={verso} onChange={(e) => setVerso(e.target.value)} aria-label="Verso do card" />
+          <AreaTexto valor={frente} aoMudar={setFrente} placeholder="Frente do card" />
+          <AreaTexto valor={verso} aoMudar={setVerso} placeholder="Verso do card" linhas={2} />
           {card.tipo === "lacuna" && <p className="text-xs text-apagado">Mantenha as lacunas no formato {"{{c1::resposta}}"}.</p>}
           {erro && <p className="text-xs text-acento-texto">{erro}</p>}
           <div className="flex gap-2">
@@ -102,7 +102,7 @@ export function Revisao({ baralho, nome, materia, foco, aoSair }: { baralho: num
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLElement && e.target.isContentEditable)) return;
       if (!virado && (e.key === " " || e.key === "Enter")) { e.preventDefault(); setVirado(true); }
       else if (virado && ["1", "2", "3", "4"].includes(e.key)) void responder(Number(e.key) as Nota);
     };

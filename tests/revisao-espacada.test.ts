@@ -11,60 +11,73 @@ import { bancoDeTeste } from "./banco-teste";
 const D = (s: string) => new Date(s);
 const DIA = 86400000;
 
-describe("cards de erro com resposta ativa e o porquê", () => {
-  const base = { ref: "400010", enunciado: "Gestante com PA 170x110 e convulsão. Qual a droga de escolha?", banca: "USP RP", ano: 2023, caminho: "Obstetrícia › Eclâmpsia",
-    alternativas: [{ letra: "A", texto: "Hidralazina" }, { letra: "B", texto: "Sulfato de magnésio" }], gabarito: "B", resposta: "A",
+describe("cards de erro no padrão Osler", () => {
+  const base = { ref: "400010", enunciado: "Gestante de 32 semanas, hipertensa, com PA 170x110 mmHg e convulsão há 2 horas. Qual a droga de escolha?", banca: "USP RP", ano: 2023, caminho: "Obstetrícia › Eclâmpsia",
+    alternativas: [{ letra: "A", texto: "Hidralazina" }, { letra: "B", texto: "sulfato de magnésio;" }], gabarito: "B", resposta: "A",
     comentarios: ["O sulfato de magnésio previne e trata a convulsão eclâmptica.\nMonitorar reflexo patelar e diurese."] };
 
-  it("resposta curta vira lacuna, com o comentário e a alternativa marcada no verso", () => {
+  it("frente: enunciado com os dados-chave grifados e a pergunta em negrito; verso: só a resposta certa e o comentário", () => {
     const c = f.cardDoErro(base);
-    expect(numerosDasLacunas(c.frente)).toEqual([1]);
-    expect(c.frente).toContain("{{c1::Sulfato de magnésio}}");
+    expect(numerosDasLacunas(c.frente)).toEqual([]);
     expect(c.frente).toContain("USP RP 2023");
-    expect(c.verso).toContain("Por quê:");
+    expect(c.frente).toContain("<mark>Gestante</mark>");
+    expect(c.frente).toContain("<mark>hipertensa</mark>");
+    expect(c.frente).toContain("<mark>PA 170x110 mmHg</mark>");
+    expect(c.frente).toContain("<mark>há 2 horas</mark>");
+    expect(c.frente).toContain("<b>Qual a droga de escolha?</b>");
+    expect(c.frente).not.toContain("Hidralazina");            // sem as alternativas: responder de memória
+    expect(c.verso).toContain("<b>Resposta:</b> Sulfato de magnésio");
+    expect(c.verso).not.toContain("sulfato de magnésio;");
+    expect(c.verso).toContain("<b>Comentário:</b>");
     expect(c.verso).toContain("Monitorar reflexo patelar");
-    expect(c.verso).toContain("Você marcou A) Hidralazina");
+    expect(c.verso).not.toContain("Hidralazina");             // a alternativa marcada não entra
+    expect(c.verso).not.toContain("Você marcou");
   });
 
-  it("comentário do banco com fonte: o texto vai para o porquê e a fonte aparece embaixo", () => {
+  it("comentário com fonte: o texto vai para o comentário e a fonte aparece embaixo", () => {
     const c = f.cardDoErro({ ...base, comentarios: [{ texto: "Sulfato de magnésio é a droga de escolha. Explicação escrita por Claude (IA)", fonte: { titulo: "Protocolo RBEHG 2023", url: "https://exemplo.org/rbehg", consultada: true } }] });
     expect(c.verso).toContain("Sulfato de magnésio é a droga de escolha");
     expect(c.verso).toContain("Fonte: Protocolo RBEHG 2023");
   });
 
-  it("certo/errado e resposta longa viram card básico que pede a resposta de memória", () => {
-    const ce = f.cardDoErro({ ...base, alternativas: [{ letra: "A", texto: "Certo" }, { letra: "B", texto: "Errado" }], gabarito: "B" });
-    expect(numerosDasLacunas(ce.frente)).toEqual([]);
-    expect(ce.frente).toContain("Responda de memória");
-    expect(ce.verso).toContain("B) Errado");
-    const longa = "x".repeat(150);
-    const l = f.cardDoErro({ ...base, alternativas: [{ letra: "A", texto: "Curta" }, { letra: "B", texto: longa }], gabarito: "B" });
-    expect(numerosDasLacunas(l.frente)).toEqual([]);
-    expect(l.verso).toContain(longa);
+  it("pergunta que depende das alternativas (assinale a incorreta) mostra as alternativas na frente", () => {
+    const c = f.cardDoErro({ ...base, enunciado: "De acordo com o GINA 2022, assinale a alternativa incorreta .", alternativas: [{ letra: "A", texto: "Corticoide oral é tão eficaz quanto o venoso." }, { letra: "B", texto: "Manter ipratrópio de horário." }], gabarito: "B" });
+    expect(c.frente).toContain("A) Corticoide oral é tão eficaz quanto o venoso.");
+    expect(c.frente).toContain("B) Manter ipratrópio de horário.");
+    expect(c.frente).toContain("incorreta.");
+    expect(c.verso).toContain("Resposta (a alternativa que a questão pede):</b> B) Manter ipratrópio de horário.");
+    const itens = f.cardDoErro({ ...base, enunciado: "I. Um. II. Dois. É correto o que se afirma em", alternativas: [{ letra: "A", texto: "I, apenas." }, { letra: "B", texto: "I e II, apenas." }], gabarito: "B" });
+    expect(itens.frente).toContain("A) I, apenas.");
+    expect(itens.verso).toContain("B) I e II, apenas.");
   });
 
-  it("sem comentário não inventa o porquê; com texto estranho não quebra o card", () => {
-    const sem = f.cardDoErro({ ...base, comentarios: undefined, resposta: "B" });
-    expect(sem.verso).toBe("");
-    const estranho = f.cardDoErro({ ...base, enunciado: "<b>A</b> {{x}}", alternativas: [{ letra: "B", texto: "a::b }} c" }], gabarito: "B", resposta: null });
+  it("certo/errado pergunta \"Certo ou errado?\" e responde com o gabarito", () => {
+    const ce = f.cardDoErro({ ...base, enunciado: "A hidralazina é a droga de escolha na eclâmpsia.", alternativas: [{ letra: "A", texto: "Certo" }, { letra: "B", texto: "Errado" }], gabarito: "B" });
+    expect(ce.frente).toContain("Certo ou errado?");
+    expect(ce.verso).toContain("<b>Resposta:</b> Errado");
+  });
+
+  it("sem comentário fica só a resposta; texto estranho é escapado e não vira lacuna", () => {
+    const sem = f.cardDoErro({ ...base, comentarios: undefined });
+    expect(sem.verso).toBe("<b>Resposta:</b> Sulfato de magnésio");
+    const estranho = f.cardDoErro({ ...base, enunciado: "<b>A</b> {{c1::x}}", alternativas: [{ letra: "B", texto: "a::b }} c" }], gabarito: "B", resposta: null });
     expect(estranho.frente).toContain("&lt;b&gt;A&lt;/b&gt;");
-    expect(numerosDasLacunas(estranho.frente)).toEqual([1]);
   });
 
   it("corta comentários enormes numa frase", () => {
-    const grande = Array.from({ length: 60 }, (_, i) => `Frase número ${i} do comentário.`).join(" ");
+    const grande = Array.from({ length: 80 }, (_, i) => `Frase número ${i} do comentário.`).join(" ");
     const c = f.cardDoErro({ ...base, comentarios: [grande] });
-    expect((c.verso ?? "").length).toBeLessThan(900);
+    expect((c.verso ?? "").length).toBeLessThan(1400);
     expect(c.verso).toContain("…");
   });
 
-  it("cria o card de lacuna uma vez só", async () => {
+  it("cria o card uma vez só, como card básico", async () => {
     const db = bancoDeTeste();
     const id = await f.criarCardDoErro(db, base);
     expect(id).not.toBeNull();
     expect(await f.criarCardDoErro(db, base)).toBeNull();
     const [card] = await db.select<f.Card>("SELECT * FROM cards WHERE id = ?", [id]);
-    expect(card).toMatchObject({ tipo: "lacuna", origem: "erro", questao_ref: "400010" });
+    expect(card).toMatchObject({ tipo: "basico", origem: "erro", questao_ref: "400010" });
   });
 });
 

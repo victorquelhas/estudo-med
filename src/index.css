@@ -65,3 +65,6 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .resumo th { background: var(--color-realce); font-weight: 600; }
 
 .card-html img { display: block; max-width: 100%; max-height: 380px; margin: 0.6em auto; border-radius: 8px; }
+.card-html mark, .editor-card mark { background: color-mix(in srgb, var(--color-acento) 22%, transparent); color: inherit; padding: 0 0.15em; border-radius: 3px; }
+.editor-card img { display: block; max-width: 100%; max-height: 260px; margin: 0.4em 0; border-radius: 6px; }
+.editor-card:empty::before { content: attr(data-placeholder); color: var(--color-apagado); pointer-events: none; }
