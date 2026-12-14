@@ -1,6 +1,6 @@
 {
  "formato": "estudo-med/videoaulas",
- "versao": "2026-12-14.3",
+ "versao": "2026-12-14.4",
  "atualizadoEm": "2026-12-14",
  "temas": [
   {
@@ -618,6 +618,318 @@
    ],
    "diretriz": null,
    "notaDiretriz": null
+  },
+  {
+   "nome": "Medicina de família e comunidade",
+   "caminhos": [
+    "Medicina Preventiva › Medicina de Família e Comunidade"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Infecção hospitalar (IRAS)",
+   "caminhos": [
+    "Infectologia › Infecção Hospitalar IRAS"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cirurgia plástica",
+   "caminhos": [
+    "Cirurgia › Cirurgia Plástica"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cicatrização de feridas",
+   "caminhos": [
+    "Cirurgia › Cicatrização de Feridas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Medidas de saúde coletiva II",
+   "caminhos": [
+    "Medicina Preventiva › Medidas de Saúde Coletiva Parte II"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Bacia obstétrica e estática fetal",
+   "caminhos": [
+    "Obstetrícia › Bacia Obstétrica e Pelvimetria e Estática Fetal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Financiamento em saúde",
+   "caminhos": [
+    "Medicina Preventiva › Financiamento em Saúde"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Puberdade",
+   "caminhos": [
+    "Pediatria › Puberdade"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cirurgia infantil",
+   "caminhos": [
+    "Cirurgia › Cirurgia Infantil Parte II"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Antibióticos",
+   "caminhos": [
+    "Infectologia › Antibióticos"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Estatística médica",
+   "caminhos": [
+    "Medicina Preventiva › Estatística Médica"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Câncer de endométrio",
+   "caminhos": [
+    "Ginecologia › CA Corpo Útero"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Infecção do trato urinário",
+   "caminhos": [
+    "Nefrologia › Infecções do Trato Urinário"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "AVC",
+   "caminhos": [
+    "Neurologia › Acidentes Vasculares Cerebrais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Incontinência urinária",
+   "caminhos": [
+    "Ginecologia › Incontinência Urinária"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Anemias hemolíticas",
+   "caminhos": [
+    "Hematologia › Anemias Hemolíticas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Anemias microcíticas",
+   "caminhos": [
+    "Hematologia › Anemias Microciticas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Psiquiatria infantil",
+   "caminhos": [
+    "Psiquiatria › Psiquiatria Infantil"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hemorragia pós-parto",
+   "caminhos": [
+    "Obstetrícia › Hemorragia Pós Parto"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Derrame pleural",
+   "caminhos": [
+    "Pneumologia › Derrame Pleural"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Tratamento da insuficiência cardíaca",
+   "caminhos": [
+    "Cardiologia › IC Parte II Tratamento"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Tumores anexiais",
+   "caminhos": [
+    "Ginecologia › Tumores anexiais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Gestação múltipla",
+   "caminhos": [
+    "Obstetrícia › Gestação Múltipla"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "SCA sem supra",
+   "caminhos": [
+    "Cardiologia › SCASSST Síndrome Coronária Aguda sem Supra"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Disfagia e motilidade do esôfago",
+   "caminhos": [
+    "Gastroenterologia › Disfagia Alterações Estruturais e Distúrbios da motilidade do esofago"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Parada cardiorrespiratória",
+   "caminhos": [
+    "Cardiologia › Parada Cardiorrespiratória PCR"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Complicações agudas do diabetes",
+   "caminhos": [
+    "Endocrinologia › DM Complicações Agudas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cefaleias",
+   "caminhos": [
+    "Neurologia › Cefaleias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Rinossinusites e rinites",
+   "caminhos": [
+    "Otorrinolaringologia › Rinossinusites Rinite Alérgica Epistaxe e CE"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sepse",
+   "caminhos": [
+    "Infectologia › Sepse"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Epilepsias",
+   "caminhos": [
+    "Neurologia › Epilepsias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Trabalho de parto prematuro",
+   "caminhos": [
+    "Obstetrícia › Prematuridade e Trabalho de Parto Prematuro"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Rotura prematura de membranas",
+   "caminhos": [
+    "Obstetrícia › Rotura Prematura de Membranas RPM"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Emergências pediátricas",
+   "caminhos": [
+    "Pediatria › Emergências Pediátricas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doença ulcerosa péptica",
+   "caminhos": [
+    "Gastroenterologia › DUP Doença Ulcerosa Péptica"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hemorragia digestiva alta não varicosa",
+   "caminhos": [
+    "Gastroenterologia › Hemorragia Digestiva Alta Não Varicosa"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Câncer de pele",
+   "caminhos": [
+    "Dermatologia › Câncer de pele"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Politrauma ortopédico",
+   "caminhos": [
+    "Ortopedia › Politrauma Ortopédico"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sangramento uterino anormal",
+   "caminhos": [
+    "Ginecologia › Sangramento Uterino Anormal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
   }
  ],
  "aulas": [
@@ -939,7 +1251,8 @@
    "publicada": "2026-01-30",
    "cursinho": true,
    "temas": [
-    "Medicina Preventiva › Atenção Primária à Saúde no Brasil"
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil",
+    "Medicina Preventiva › Medicina de Família e Comunidade"
    ],
    "ordem": 0,
    "obs": null
@@ -2177,6 +2490,609 @@
     "Obstetrícia › Vitalidade Fetal"
    ],
    "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "VP_pxJHM6q4",
+   "titulo": "Atributos da APS (Dr. Darizon Filho) | Revalida Fácil",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 15,
+   "publicada": "2025-08-04",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Medicina de Família e Comunidade"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "5pUvtvOgg_M",
+   "titulo": "Infecções relacionadas à assistência à saúde",
+   "canal": "Medicina Interna",
+   "idioma": "pt",
+   "duracaoMin": 52,
+   "publicada": "2026-08-11",
+   "cursinho": false,
+   "temas": [
+    "Infectologia › Infecção Hospitalar IRAS"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "mEr7rMtrxMw",
+   "titulo": "R+ Cirurgia: Cicatrização, enxertos e retalhos",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 40,
+   "publicada": "2022-08-29",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cirurgia Plástica",
+    "Cirurgia › Cicatrização de Feridas"
+   ],
+   "ordem": 1,
+   "obs": "Mais antiga, mas o tema é estável."
+  },
+  {
+   "id": "KkN6cxfupx4",
+   "titulo": "Sistema tegumentar: cicatrização de feridas (Ciclo Básico do Zero)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 34,
+   "publicada": "2025-06-11",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cicatrização de Feridas"
+   ],
+   "ordem": 1,
+   "obs": "Aula de base; a de enxertos e retalhos completa o que cai."
+  },
+  {
+   "id": "HQOdbwA_u4Y",
+   "titulo": "Indicadores de mortalidade (Medidas de saúde coletiva, parte 2): Extensivo",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 76,
+   "publicada": "2023-01-31",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Medidas de Saúde Coletiva Parte II"
+   ],
+   "ordem": 1,
+   "obs": "Longa: vale como base."
+  },
+  {
+   "id": "Ru3S4iEftkQ",
+   "titulo": "Aula completa sobre estática fetal",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 25,
+   "publicada": "2026-09-18",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Bacia Obstétrica e Pelvimetria e Estática Fetal"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "kHVhoxbXZyk",
+   "titulo": "Revalida Exclusive: bacia obstétrica, estática fetal, mecanismo e clínica do parto",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 77,
+   "publicada": "2026-05-14",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Bacia Obstétrica e Pelvimetria e Estática Fetal"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "gGf-vhK5LRA",
+   "titulo": "Resumo de financiamento em saúde: aula de Medicina Preventiva",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 67,
+   "publicada": "2025-04-01",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Financiamento em Saúde"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "fOvHax7MCLo",
+   "titulo": "Puberdade: aula de Pediatria MR",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 9,
+   "publicada": "2022-03-10",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Puberdade"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "MD5EeFeDS9w",
+   "titulo": "Resumo de puberdade: aula de Pediatria para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 66,
+   "publicada": "2022-08-02",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Puberdade"
+   ],
+   "ordem": 2,
+   "obs": "Mais antiga, mas o tema é estável."
+  },
+  {
+   "id": "79uwgbhOuHI",
+   "titulo": "Aula Resumo ENAMED/ENARE: Cirurgia infantil",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 55,
+   "publicada": "2025-05-14",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cirurgia Infantil Parte II"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "a4HJkSz98Zc",
+   "titulo": "Antibióticos (Dra. Jaqueline Palazzo)",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 80,
+   "publicada": "2023-07-05",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Antibióticos"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "iZoDE99g6ok",
+   "titulo": "Revisando com questões: Estatística médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 105,
+   "publicada": "2023-09-30",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Estatística Médica"
+   ],
+   "ordem": 1,
+   "obs": "No formato de questões; longa."
+  },
+  {
+   "id": "aGjWNtnABjo",
+   "titulo": "Resumo de câncer de endométrio: aula de Ginecologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2022-07-28",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › CA Corpo Útero"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "BZuNqqJ0Quk",
+   "titulo": "Aula Resumo ENAMED: Infecção do trato urinário (Prof. Diego Ennes)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 34,
+   "publicada": "2026-04-21",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Infecções do Trato Urinário"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ok78JnoPqpE",
+   "titulo": "Aula Resumo ENAMED: Acidentes vasculares cerebrais (Prof. João Paulo Telles)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2026-05-20",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Acidentes Vasculares Cerebrais"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "SrBem-Uvl0k",
+   "titulo": "Incontinência urinária: aula do Intensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 46,
+   "publicada": "2025-06-24",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Incontinência Urinária"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "vaUM6peRKcg",
+   "titulo": "Aula Resumo ENAMED: Anemias hemolíticas (Prof. Thiago Peixoto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2026-04-11",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Anemias Hemolíticas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "GF7Zq4uSfIE",
+   "titulo": "Aula Resumo ENAMED: Anemias microcíticas (Prof. Thiago Peixoto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 41,
+   "publicada": "2026-04-04",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Anemias Microciticas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "aNq_2ZjThlg",
+   "titulo": "Aula Resumo ENAMED: Psiquiatria infantil (Prof. Thales Thaumaturgo)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2026-05-13",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › Psiquiatria Infantil"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "GddNtlpOjQ0",
+   "titulo": "Aula Resumo ENAMED: Hemorragia pós-parto (Profª Natalia Carvalho)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 44,
+   "publicada": "2026-02-19",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Hemorragia Pós Parto"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "r_8TPSx6wtM",
+   "titulo": "Atualização do protocolo de hemorragia pós-parto (OMS 2025)",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 15,
+   "publicada": "2025-10-08",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Hemorragia Pós Parto"
+   ],
+   "ordem": 2,
+   "obs": "Só o que mudou com a OMS 2025."
+  },
+  {
+   "id": "XlWSQd2vmKM",
+   "titulo": "Aula Resumo ENAMED: Derrame pleural",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2026-01-31",
+   "cursinho": true,
+   "temas": [
+    "Pneumologia › Derrame Pleural"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "-tjEiWfRims",
+   "titulo": "Tratamento da insuficiência cardíaca: aula do Intensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 56,
+   "publicada": "2025-06-07",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › IC Parte II Tratamento"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "yPGBCg129as",
+   "titulo": "Aula Resumo ENAMED: Tumores anexiais e câncer de ovário",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2026-02-03",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Tumores anexiais"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "gP_YeKvqNq8",
+   "titulo": "Gemelaridade: tudo o que você precisa saber (Dr. Gelson Arcos)",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2024-11-20",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Gestação Múltipla"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "FPetuXoxPBY",
+   "titulo": "Aula Resumo ENAMED: Síndrome coronária aguda sem supra (Prof. Paulo Dalto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 41,
+   "publicada": "2026-04-29",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › SCASSST Síndrome Coronária Aguda sem Supra"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "UVIRD6IHH88",
+   "titulo": "Intensivo Residência Médica: Distúrbios da motilidade do esôfago (Prof. Elio Castro)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2026-04-14",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Disfagia Alterações Estruturais e Distúrbios da motilidade do esofago"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "exJs5HyDxM8",
+   "titulo": "Aula Resumo ENAMED: Parada cardiorrespiratória",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 60,
+   "publicada": "2026-02-14",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Parada Cardiorrespiratória PCR"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "dZuY9UVJAXs",
+   "titulo": "Aula Resumo ENAMED/ENARE: Diabetes, complicações agudas",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 37,
+   "publicada": "2025-05-24",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › DM Complicações Agudas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "5u7kPJomltE",
+   "titulo": "Cefaleia: podcast de Neurologia para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 41,
+   "publicada": "2024-12-12",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Cefaleias"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "b5pEvtuAl9g",
+   "titulo": "Rinite e sinusite: aula de Otorrinolaringologia SanarFlix",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 26,
+   "publicada": "2020-02-03",
+   "cursinho": true,
+   "temas": [
+    "Otorrinolaringologia › Rinossinusites Rinite Alérgica Epistaxe e CE"
+   ],
+   "ordem": 1,
+   "obs": "Mais antiga; não cobre epistaxe nem corpo estranho."
+  },
+  {
+   "id": "V7xc3du9Zno",
+   "titulo": "Atualização: Surviving Sepsis Campaign 2026",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 62,
+   "publicada": "2026-04-02",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Sepse"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "QageUfLGXFc",
+   "titulo": "Aula Resumo ENAMED: Epilepsias (Prof. Rodrigo Frezatti)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 79,
+   "publicada": "2026-05-22",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Epilepsias"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "sQt4bJdDe1g",
+   "titulo": "Trabalho de parto prematuro: causas e cuidados (Dra. Isabela Pasotti)",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2024-11-13",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Prematuridade e Trabalho de Parto Prematuro"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "UJb6bACynIs",
+   "titulo": "Rotura prematura de membranas ovulares: podcast para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 22,
+   "publicada": "2025-11-11",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Rotura Prematura de Membranas RPM"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "fSNBZpLMiXw",
+   "titulo": "Resumo de rotura prematura de membranas: Café com Obstetrícia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 36,
+   "publicada": "2024-08-13",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Rotura Prematura de Membranas RPM"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "kHY-k6lUrI8",
+   "titulo": "Curso Pré-Internato: Emergência na Pediatria (Prof. Bruno Calvo)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 79,
+   "publicada": "2026-06-26",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Emergências Pediátricas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "oSiE_oaVthg",
+   "titulo": "Aula Resumo ENAMED: Doença ulcerosa péptica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 79,
+   "publicada": "2026-02-03",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › DUP Doença Ulcerosa Péptica"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "H-nCtxkk7gw",
+   "titulo": "Aula Resumo ENAMED: Hemorragia digestiva alta não varicosa",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 60,
+   "publicada": "2026-01-27",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Hemorragia Digestiva Alta Não Varicosa"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "SbI2diapnBw",
+   "titulo": "Aula Resumo ENAMED: Oncologia cutânea (Dr. Bruno Souza)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 28,
+   "publicada": "2026-04-10",
+   "cursinho": true,
+   "temas": [
+    "Dermatologia › Câncer de pele"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "WMQT9GfSGAI",
+   "titulo": "Aula Resumo ENAMED: Complicações do trauma ortopédico (Prof. David Nordon)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 48,
+   "publicada": "2026-04-03",
+   "cursinho": true,
+   "temas": [
+    "Ortopedia › Politrauma Ortopédico"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "jwxtEod8TTA",
+   "titulo": "Aula Resumo ENAMED: Sangramento uterino anormal",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 45,
+   "publicada": "2026-01-21",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Sangramento Uterino Anormal"
+   ],
+   "ordem": 1,
    "obs": null
   }
  ]
