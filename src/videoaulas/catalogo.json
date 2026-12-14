@@ -1,6 +1,6 @@
 {
  "formato": "estudo-med/videoaulas",
- "versao": "2026-12-14.5",
+ "versao": "2026-12-14.6",
  "atualizadoEm": "2026-12-14",
  "temas": [
   {
@@ -390,7 +390,8 @@
   {
    "nome": "Infecções congênitas",
    "caminhos": [
-    "Obstetrícia › Infecções Congênitas"
+    "Obstetrícia › Infecções Congênitas",
+    "Pediatria › Infecções Congênitas"
    ],
    "diretriz": null,
    "notaDiretriz": null
@@ -1202,6 +1203,647 @@
    ],
    "diretriz": null,
    "notaDiretriz": null
+  },
+  {
+   "nome": "Políticas de saúde",
+   "caminhos": [
+    "Medicina Preventiva › Políticas de Saúde"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Descentralização e regionalização do SUS",
+   "caminhos": [
+    "Medicina Preventiva › Processos de Descentralização e Regionalização"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Pneumologia intensiva",
+   "caminhos": [
+    "Pneumologia › Pneumologia Intensiva"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Erros inatos do metabolismo",
+   "caminhos": [
+    "Pediatria › Síndromes e erros inatos do metabolismo"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "TOC",
+   "caminhos": [
+    "Psiquiatria › TOC"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Anemias macrocíticas",
+   "caminhos": [
+    "Hematologia › Anemias Macrocíticas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Fraturas e luxações",
+   "caminhos": [
+    "Ortopedia › Fraturas e Luxações"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Febre reumática",
+   "caminhos": [
+    "Pediatria › Febre Reumática"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Oncologia ortopédica e osteomielite",
+   "caminhos": [
+    "Ortopedia › Oncologia Ortopédica e Osteomielite"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Semiologia neurológica",
+   "caminhos": [
+    "Neurologia › Anatomia Fisiologia e Semiologia Neurológica"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Restrição de crescimento fetal e óbito fetal",
+   "caminhos": [
+    "Obstetrícia › Restrição de Crescimento Fetal e Óbito Fetal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cardiomiopatias",
+   "caminhos": [
+    "Cardiologia › Cardiomiopatias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Valvopatias",
+   "caminhos": [
+    "Cardiologia › Valvopatias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Distúrbios do potássio",
+   "caminhos": [
+    "Nefrologia › Distúrbios do Potássio"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças de vulva e vagina",
+   "caminhos": [
+    "Ginecologia › Doença de Vulva e Vagina"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Artrite reumatoide",
+   "caminhos": [
+    "Reumatologia › Artrite Reumatoide"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Distúrbios do sódio",
+   "caminhos": [
+    "Nefrologia › Distúrbios do Sódio"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doença inflamatória pélvica",
+   "caminhos": [
+    "Ginecologia › DIP"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hérnias da parede abdominal",
+   "caminhos": [
+    "Cirurgia › Hérnias da Parede Abdominal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Ciclo menstrual",
+   "caminhos": [
+    "Ginecologia › Ciclo Menstrual"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Lúpus e síndrome antifosfolípide",
+   "caminhos": [
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte I"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Infertilidade conjugal",
+   "caminhos": [
+    "Ginecologia › Infertilidade Conjugal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Raiva, tétano e mordeduras",
+   "caminhos": [
+    "Infectologia › Raiva Tétano Mordedura e Arranhadura Animal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Fibrose cística",
+   "caminhos": [
+    "Pediatria › Fibrose Cística"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Vasculites",
+   "caminhos": [
+    "Reumatologia › Vasculites"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Fibrilação e flutter atrial",
+   "caminhos": [
+    "Cardiologia › Fibrilação e Flutter Atria"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Obesidade e síndrome metabólica",
+   "caminhos": [
+    "Endocrinologia › OBESIDADE E SÍNDROME METABÓLICA"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hepatites virais",
+   "caminhos": [
+    "Hepatologia › Hepatites Virais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Olho vermelho",
+   "caminhos": [
+    "Oftalmologia › Síndrome do Olho Vermelh"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Espondiloartrites",
+   "caminhos": [
+    "Reumatologia › Espondiloartrites"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doença renal crônica",
+   "caminhos": [
+    "Nefrologia › Doença Renal Crônica DRC Parte II",
+    "Nefrologia › Doença Renal cronica DRC"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Parto vaginal operatório",
+   "caminhos": [
+    "Obstetrícia › Parto Vaginal Operatório"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Transtornos alimentares",
+   "caminhos": [
+    "Psiquiatria › Transtornos Alimentares"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hipotireoidismo",
+   "caminhos": [
+    "Endocrinologia › Hipotireoidismo"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Estômago e doença ulcerosa péptica",
+   "caminhos": [
+    "Gastroenterologia › Anatomofisiologia Gástrica"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Úlceras genitais",
+   "caminhos": [
+    "Ginecologia › Úlceras Genitais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Neutropenia febril",
+   "caminhos": [
+    "Infectologia › Neutropenia e FOI"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Piodermites",
+   "caminhos": [
+    "Infectologia › Piodermites"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Introdução às anemias",
+   "caminhos": [
+    "Hematologia › Introdução ao Estudo das Anemias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Distúrbios do sono",
+   "caminhos": [
+    "Neurologia › Distúrbios do Sono"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Prolapsos genitais",
+   "caminhos": [
+    "Ginecologia › Prolapsos"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Leucemias crônicas, linfomas e mielodisplasias",
+   "caminhos": [
+    "Hematologia › Leucemias Crônicas Linfomas Mielodisplasias e mieloproliferações"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Eletrocardiograma",
+   "caminhos": [
+    "Cardiologia › Eletrocardiograma"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Divertículos colônicos e de Meckel",
+   "caminhos": [
+    "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sífilis congênita",
+   "caminhos": [
+    "Pediatria › Sífilis Congênita"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Reanimação neonatal",
+   "caminhos": [
+    "Pediatria › Reanimação Neonatal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Taquiarritmias",
+   "caminhos": [
+    "Cardiologia › Taquiarritmias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Líquido amniótico",
+   "caminhos": [
+    "Obstetrícia › Alteração do Volume de Líquido Amniótico"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Diagnóstico nutricional na criança",
+   "caminhos": [
+    "Pediatria › Diagnóstico Nutricional"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Osteoporose e metabolismo ósseo",
+   "caminhos": [
+    "Endocrinologia › Metabolismo ósseo e mineral Osteoporose"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Insuficiência cardíaca aguda",
+   "caminhos": [
+    "Cardiologia › Insuficiência Cardíaca Aguda"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Choque em pediatria",
+   "caminhos": [
+    "Pediatria › Choque em Pediatria"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hipertensão na criança",
+   "caminhos": [
+    "Pediatria › Hipertensão na Criança e Adolescente"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Indução do parto e gestação prolongada",
+   "caminhos": [
+    "Obstetrícia › Indução do parto e gestação prolongada 2023"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sinais vitais",
+   "caminhos": [
+    "Semiologia › Semiologia Geral e Sinais Vitais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hemostasia e anticoagulantes",
+   "caminhos": [
+    "Hematologia › Hemostasia I Conceitos Básicos e Anticoagulantes"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Endocardite infecciosa",
+   "caminhos": [
+    "Infectologia › Endocardite infecciosa"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Abdome agudo perfurativo",
+   "caminhos": [
+    "Cirurgia › Abdome Agudo Perfurativo"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Abdome agudo vascular",
+   "caminhos": [
+    "Cirurgia › Abdome Agudo Vascular"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "ITU na criança",
+   "caminhos": [
+    "Pediatria › Infecção do Trato Urinário"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Trauma torácico",
+   "caminhos": [
+    "Cirurgia › Trauma Torácico"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Ética médica",
+   "caminhos": [
+    "Medicina Preventiva › Ética Médica"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doença coronariana crônica",
+   "caminhos": [
+    "Cardiologia › Doença Arterial Coronariana Estáve"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Distúrbios respiratórios do recém-nascido",
+   "caminhos": [
+    "Pediatria › Distúrbios Respiratórios do Período Neonatal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Vasculite por IgA (Henoch-Schönlein)",
+   "caminhos": [
+    "Pediatria › Púrpura de Henoch Schonleinvasculite por IGA"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Medicina transfusional",
+   "caminhos": [
+    "Hematologia › Medicina Transfusional"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Obesidade infantil",
+   "caminhos": [
+    "Pediatria › Obesidade Infantil e na Adolescência"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Síndromes aórticas agudas",
+   "caminhos": [
+    "Cardiologia › Síndromes Aórticas Agudas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Gamopatias monoclonais",
+   "caminhos": [
+    "Hematologia › Gamopatias Monoclonais"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hipercortisolismo",
+   "caminhos": [
+    "Endocrinologia › Hipercortisolismo"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Anafilaxia e urticária na criança",
+   "caminhos": [
+    "Pediatria › Anafilaxia Urticaria"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Constipação intestinal na criança",
+   "caminhos": [
+    "Pediatria › Constipação Intestinal"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Farmacodermias",
+   "caminhos": [
+    "Dermatologia › Farmacodermias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hipocortisolismo",
+   "caminhos": [
+    "Endocrinologia › Hipocortisolismo"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Síndromes disabsortivas",
+   "caminhos": [
+    "Gastroenterologia › Síndromes Disabsortivas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Distúrbios metabólicos do recém-nascido",
+   "caminhos": [
+    "Pediatria › Distúrbios Metabólicos do Neonato"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Pericardiopatias",
+   "caminhos": [
+    "Cardiologia › Pericardiopatias"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Complicações crônicas do diabetes",
+   "caminhos": [
+    "Endocrinologia › DM Complicações Crônicas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Insulinoterapia",
+   "caminhos": [
+    "Endocrinologia › Diabetes Mellitus Insulinoterapia e Cirurgia"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Alergia alimentar",
+   "caminhos": [
+    "Pediatria › Alergia Alimentar"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
   }
  ],
  "aulas": [
@@ -1890,7 +2532,8 @@
    "publicada": "2026-01-23",
    "cursinho": true,
    "temas": [
-    "Ginecologia › Vulvovaginites"
+    "Ginecologia › Vulvovaginites",
+    "Ginecologia › Doença de Vulva e Vagina"
    ],
    "ordem": 1,
    "obs": null
@@ -2340,7 +2983,8 @@
    "publicada": "2026-06-16",
    "cursinho": true,
    "temas": [
-    "Pediatria › Cuidados Neonatais"
+    "Pediatria › Cuidados Neonatais",
+    "Pediatria › Reanimação Neonatal"
    ],
    "ordem": 2,
    "obs": "Reanimação mudou em 2026: confira esta depois da primeira."
@@ -2874,7 +3518,8 @@
    "publicada": "2025-04-01",
    "cursinho": true,
    "temas": [
-    "Medicina Preventiva › Financiamento em Saúde"
+    "Medicina Preventiva › Financiamento em Saúde",
+    "Medicina Preventiva › Políticas de Saúde"
    ],
    "ordem": 1,
    "obs": null
@@ -3309,7 +3954,8 @@
    "publicada": "2026-02-03",
    "cursinho": true,
    "temas": [
-    "Gastroenterologia › DUP Doença Ulcerosa Péptica"
+    "Gastroenterologia › DUP Doença Ulcerosa Péptica",
+    "Gastroenterologia › Anatomofisiologia Gástrica"
    ],
    "ordem": 1,
    "obs": null
@@ -3606,7 +4252,8 @@
    "publicada": "2026-04-25",
    "cursinho": true,
    "temas": [
-    "Hematologia › Hemostasia II Doenças Hemostáticas"
+    "Hematologia › Hemostasia II Doenças Hemostáticas",
+    "Hematologia › Hemostasia I Conceitos Básicos e Anticoagulantes"
    ],
    "ordem": 1,
    "obs": null
@@ -3704,7 +4351,8 @@
    "publicada": "2026-01-22",
    "cursinho": true,
    "temas": [
-    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte II"
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte II",
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte I"
    ],
    "ordem": 1,
    "obs": null
@@ -3803,6 +4451,1257 @@
    "cursinho": true,
    "temas": [
     "Medicina Preventiva › História do SUS"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "_JPFr7kKRMM",
+   "titulo": "Atualização: Novo Financiamento da APS (Atenção Primária à Saúde) - Medicina Preventiva",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 47,
+   "publicada": "2024-04-19",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Políticas de Saúde"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "rG-YQpWQw34",
+   "titulo": "Temporada das Residências 2027 | Decreto 7508/11 em Questões com Natale Souza",
+   "canal": "Gran Cursos Saúde",
+   "idioma": "pt",
+   "duracaoMin": 60,
+   "publicada": "2026-05-20",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Processos de Descentralização e Regionalização"
+   ],
+   "ordem": 0,
+   "obs": "Professora de cursinho de SUS, aula voltada para residência 2027."
+  },
+  {
+   "id": "Qjun2BOZhkc",
+   "titulo": "Pacto pela Saúde: pacto pela vida, em defesa do SUS e de gestão",
+   "canal": "EU TE EXPLICO SUS - Concurso e Residência",
+   "idioma": "pt",
+   "duracaoMin": 34,
+   "publicada": "2025-02-25",
+   "cursinho": false,
+   "temas": [
+    "Medicina Preventiva › Processos de Descentralização e Regionalização"
+   ],
+   "ordem": 1,
+   "obs": "Canal focado em SUS para concurso e residência."
+  },
+  {
+   "id": "1NMu8PV3j2A",
+   "titulo": "Ventilação Mecânica DO ZERO: Parâmetros, Admissão e Ajustes | Aula de Pneumologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 95,
+   "publicada": "2021-12-02",
+   "cursinho": true,
+   "temas": [
+    "Pneumologia › Pneumologia Intensiva"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "dqzCXx1A0Rc",
+   "titulo": "Síndrome do Desconforto Respiratório Agudo: Tudo o que você precisa saber. Com Dr. Douglas Toledo",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2024-07-03",
+   "cursinho": true,
+   "temas": [
+    "Pneumologia › Pneumologia Intensiva"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "lDYbuOPl4XM",
+   "titulo": "Erros Inatos do Metabolismo - Aula de Pediatria do Curso Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 28,
+   "publicada": "2022-08-23",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Síndromes e erros inatos do metabolismo"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "i0AtXP_6_Dw",
+   "titulo": "Aula Resumo - Psiquiatria - Transtorno Obsessivo-Compulsivo e Transtornos",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2025-12-17",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › TOC"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "PhrvszuOf8M",
+   "titulo": "Aula Resumo ENAMED - Anemia Macrocítica - com prof. Thiago Peixoto",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 56,
+   "publicada": "2026-04-04",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Anemias Macrocíticas"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "E3YMBP3BmRM",
+   "titulo": "O que você precisa saber do Ciclo Básico de Ortopedia? Aula do Curso Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 151,
+   "publicada": "2024-04-06",
+   "cursinho": true,
+   "temas": [
+    "Ortopedia › Fraturas e Luxações"
+   ],
+   "ordem": 0,
+   "obs": "Ciclo básico de ortopedia; cobre fraturas e luxações."
+  },
+  {
+   "id": "uTwDRmD__pk",
+   "titulo": "Aula Resumo ENAMED / ENARE – Febre Reumática",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 76,
+   "publicada": "2025-05-18",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Febre Reumática"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "xHwXyylu0fY",
+   "titulo": "Aula Resumo ENAMED - Oncologia Ortopédica e Osteomielite com prof. David Nordon",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 47,
+   "publicada": "2026-04-04",
+   "cursinho": true,
+   "temas": [
+    "Ortopedia › Oncologia Ortopédica e Osteomielite"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "4_Mh7I3WNUw",
+   "titulo": "Anatomia, Fisiologia e Semiologia Neurológica | Super Revisão de Neurologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2022-04-05",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Anatomia Fisiologia e Semiologia Neurológica"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "grRM9WVXxe4",
+   "titulo": "Resumo de Restrição de Crescimento fetal e Óbito fetal - Café com Obstetrícia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2024-08-14",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Restrição de Crescimento Fetal e Óbito Fetal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "2liRF4SnH8w",
+   "titulo": "Restrição de Crescimento Fetal - Aula de Ginecologia e Obstetrícia do Prime Class R+ GO",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 79,
+   "publicada": "2025-01-26",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Restrição de Crescimento Fetal e Óbito Fetal"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "jzVbFam6oGY",
+   "titulo": "Cardiomiopatias - Aula de Cardiologia do Curso Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 111,
+   "publicada": "2024-09-14",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Cardiomiopatias"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "hzkaMvsQWl8",
+   "titulo": "Aula Reta Final Revalida - Cardiomiopatias e pericardiopatias - com prof. Juan Demolinari",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 47,
+   "publicada": "2026-05-16",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Cardiomiopatias",
+    "Cardiologia › Pericardiopatias"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "Gq8fdmvTp2Y",
+   "titulo": "Aula Resumo ENAMED - Valvopatias com Prof. Juan Demolinari Ferreira",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2026-02-28",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Valvopatias"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "JMxWtbENkfU",
+   "titulo": "Distúrbios do Potássio | Super Revisão de Nefrologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 31,
+   "publicada": "2022-04-28",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Distúrbios do Potássio"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "_KL2UZ23dEQ",
+   "titulo": "Aula Resumo ENAMED - Artrite Reumatoide | Taysa Moreira",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2026-02-12",
+   "cursinho": true,
+   "temas": [
+    "Reumatologia › Artrite Reumatoide"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Har2-8WmrtY",
+   "titulo": "Distúrbios do Sódio | Super Revisão de Nefrologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 50,
+   "publicada": "2022-04-27",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Distúrbios do Sódio"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "V71j3YUHszE",
+   "titulo": "Aula Resumo ENAMED - Doença Inflamatória Pélvica | Prof. Carlos Eduardo do Nascimento Martins",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2026-02-17",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › DIP"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "BclH8c5FMY4",
+   "titulo": "Aula Resumo ENAMED - Hérnias da Parede Abdominal | Antonio Rivas",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 72,
+   "publicada": "2026-02-11",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Hérnias da Parede Abdominal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "wA9PZHIug-s",
+   "titulo": "Ciclo Menstrual - Aula Resumo de Ginecologia do Extensivo Residência Médica 2023",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 25,
+   "publicada": "2023-01-16",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Ciclo Menstrual"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "_hX99n-NsSg",
+   "titulo": "Aula Resumo ENAMED - Infertilidade Conjugal com Prof. Carlos Eduardo do Nascimento",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 28,
+   "publicada": "2026-02-24",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Infertilidade Conjugal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "d3gCXdQ8Axc",
+   "titulo": "Mordedura, raiva e tétano - Estudo Acompanhado Revalida 2025.2 com João Victor Fernandes",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 61,
+   "publicada": "2025-06-05",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Raiva Tétano Mordedura e Arranhadura Animal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "PCDYJWYrfdk",
+   "titulo": "Resumo Fibrose Cística - Aula de Pediatria para Residência Médica e Revalida",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2022-08-03",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Fibrose Cística"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "WMK_mZT3Ivk",
+   "titulo": "Aula Resumo ENAMED - Vasculites | Prof. Taysa Moreira",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 66,
+   "publicada": "2026-02-19",
+   "cursinho": true,
+   "temas": [
+    "Reumatologia › Vasculites"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "alTn0F8z2Nw",
+   "titulo": "Aula Resumo ENAMED - Fibrilação e Flutter Atrial | Prof. Juan Demolinari Ferreira",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 49,
+   "publicada": "2026-02-21",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Fibrilação e Flutter Atria",
+    "Cardiologia › Taquiarritmias"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Or2-RZmT3Oc",
+   "titulo": "Obesidade | Revisando Endocrinologia com o Estratégia MED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2021-06-07",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › OBESIDADE E SÍNDROME METABÓLICA"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "qOMhUkyBymo",
+   "titulo": "Nova definição de obesidade 2025 - o que mudou?",
+   "canal": "Afya Endocrinopapers",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2025-02-25",
+   "cursinho": false,
+   "temas": [
+    "Endocrinologia › OBESIDADE E SÍNDROME METABÓLICA"
+   ],
+   "ordem": 1,
+   "obs": "Atualiza a nova definição de obesidade de 2025, que a aula do cursinho não tem."
+  },
+  {
+   "id": "rU8W0kRAK1o",
+   "titulo": "Aula Resumo ENAMED - Hepatites Virais - com prof. Elio Castro",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 44,
+   "publicada": "2026-04-14",
+   "cursinho": true,
+   "temas": [
+    "Hepatologia › Hepatites Virais"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "rmUmjVRECJc",
+   "titulo": "Olho Vermelho com professora Evelyn Ciuffo | Preparação para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 112,
+   "publicada": "2021-04-16",
+   "cursinho": true,
+   "temas": [
+    "Oftalmologia › Síndrome do Olho Vermelh"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "CCTX0dH8KfQ",
+   "titulo": "Aula Resumo ENAMED - Espondiloartrites",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2026-01-29",
+   "cursinho": true,
+   "temas": [
+    "Reumatologia › Espondiloartrites"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "aIOXXlVb7mw",
+   "titulo": "Aula Resumo ENAMED - Doença Renal Crônica - com profª. Fernanda Badiani",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 41,
+   "publicada": "2026-04-23",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Doença Renal Crônica DRC Parte II",
+    "Nefrologia › Doença Renal cronica DRC"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "9o8ycv_o-3Q",
+   "titulo": "Parto Vaginal Operatório: entenda o que é mais cobrado",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2026-08-25",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Parto Vaginal Operatório"
+   ],
+   "ordem": 0,
+   "obs": "Canal da professora de obstetrícia do Estratégia MED."
+  },
+  {
+   "id": "YFteCRLrg1M",
+   "titulo": "Aula Resumo - Psiquiatria - Transtornos Alimentares",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 25,
+   "publicada": "2025-12-14",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › Transtornos Alimentares"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "khYexURiLOI",
+   "titulo": "Aula Resumo ENAMED - Tireoide - Hipotireoidismo - com profª. Larissa Santos",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 47,
+   "publicada": "2026-05-07",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Hipotireoidismo"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "DVlwJeL4I2Y",
+   "titulo": "Aula Resumo ENAMED - Úlceras Genitais | Carlos Eduardo do Nascimento Martins",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 29,
+   "publicada": "2026-02-10",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Úlceras Genitais"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "ku7D_0uFxwQ",
+   "titulo": "Neutropenia Febril: saiba tudo! - Aula de Infectologia para Residência Médica e Revalida",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 8,
+   "publicada": "2023-08-05",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Neutropenia e FOI"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "BmSsGiWjLeY",
+   "titulo": "Infectologia do Dia a Dia: Neutropenia febril - Prof Thelma Flosi",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 63,
+   "publicada": "2026-05-28",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Neutropenia e FOI"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "81N-ybjJ1W0",
+   "titulo": "Piodermites - Podcast Estratégia MED - Aula de Dermatologia para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 29,
+   "publicada": "2024-12-27",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Piodermites"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "-rKCwKG9GW4",
+   "titulo": "Introdução aos Estudos das Anemias - Podcast EMED - Aula para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2025-12-25",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Introdução ao Estudo das Anemias"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Vi6i06KZKJk",
+   "titulo": "Distúrbio do Sono - Podcast Estratégia MED - Neurologia para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 26,
+   "publicada": "2024-08-10",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Distúrbios do Sono"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "ieKBoqDHWQc",
+   "titulo": "Prolapsos de Órgãos Pélvicos - Aula de Ginecologia do Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 59,
+   "publicada": "2024-01-23",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Prolapsos"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "5Eq-gqRh5HQ",
+   "titulo": "Leucemias Crônicas, Linfomas, Mielodisplasias e Mieloproliferações | Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 37,
+   "publicada": "2026-06-18",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Leucemias Crônicas Linfomas Mielodisplasias e mieloproliferações"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "_kOwsnt1me8",
+   "titulo": "Eletrocardiograma do Zero - Aula de Cardiologia | Curso Pré-Internato",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 127,
+   "publicada": "2021-06-30",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Eletrocardiograma"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "BcrmC9TjLgg",
+   "titulo": "Divertículos Colônicos e Divertículo de Meckel | Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 34,
+   "publicada": "2026-08-01",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Divertículos Colônicos e Divertículo de Meckel"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "7kVFLyxI4jA",
+   "titulo": "Sífilis Congênita - Podcast Estratégia MED - Aula de Pediatria para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 21,
+   "publicada": "2025-05-20",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Sífilis Congênita"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "MpXS1W_AjnI",
+   "titulo": "Aula Resumo ENAMED - Infecções Congênitas | Prof. Helena Schetinger Ávila",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 35,
+   "publicada": "2026-02-20",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Sífilis Congênita",
+    "Pediatria › Infecções Congênitas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "dmcacgu8Q0w",
+   "titulo": "Aula Resumo ENAMED - Reanimação Neonatal | Helena Schetinger Ávila",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2026-02-13",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Reanimação Neonatal"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "Wzhs8g6HhVE",
+   "titulo": "Taqui e bradiarritmias - Eletrocardiograma",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 87,
+   "publicada": "2021-10-20",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Taquiarritmias"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "n3eqR_xk3lM",
+   "titulo": "Resumo de Avaliação Volume Líquido Amniótico - Café com Obstetrícia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 37,
+   "publicada": "2024-08-12",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Alteração do Volume de Líquido Amniótico"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "0Ix-efRZ09I",
+   "titulo": "Diagnóstico Nutricional - Aula de Pediatria do Curso Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 61,
+   "publicada": "2023-02-13",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Diagnóstico Nutricional"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "zYte_8Cjz-o",
+   "titulo": "Aula Resumo ENAMED - Metabolismo Ósseo e Mineral - Osteoporose e Doença Óssea de Paget - Prof. Ênio",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 31,
+   "publicada": "2026-05-09",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Metabolismo ósseo e mineral Osteoporose"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "-vIjopvyOj0",
+   "titulo": "Insuficiência Cardíaca Aguda - Podcast EMED - Aula de Cardiologia para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 27,
+   "publicada": "2025-07-08",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Insuficiência Cardíaca Aguda"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "KioLmhGrCGg",
+   "titulo": "Aula Resumo Choque em Pediatria | Residência Médica e Revalida",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 53,
+   "publicada": "2022-07-20",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Choque em Pediatria"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "T7TBuo-oB84",
+   "titulo": "Hipertensão na Infância - Aula de Pediatria do Curso Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 58,
+   "publicada": "2023-01-19",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Hipertensão na Criança e Adolescente"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "3zPKBG1wWwU",
+   "titulo": "Aula resumo sobre indução do trabalho de parto e gestação prolongada",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 16,
+   "publicada": "2026-08-24",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Indução do parto e gestação prolongada 2023"
+   ],
+   "ordem": 0,
+   "obs": "Canal da professora de obstetrícia do Estratégia MED."
+  },
+  {
+   "id": "pWp6Y66J8Sc",
+   "titulo": "Indução do Parto e Pós-Datismo - Aula de Obstetrícia do Curso Extensivo de Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 72,
+   "publicada": "2023-03-07",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Indução do parto e gestação prolongada 2023"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ISl5NnF7IPc",
+   "titulo": "Sinais vitais - Semiologia do ZERO",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 13,
+   "publicada": "2024-05-08",
+   "cursinho": true,
+   "temas": [
+    "Semiologia › Semiologia Geral e Sinais Vitais"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Nq6HkL6Pu4c",
+   "titulo": "Hemostasia: Conceitos Básicos e Anticoagulantes | Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 36,
+   "publicada": "2026-01-27",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Hemostasia I Conceitos Básicos e Anticoagulantes"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "J3ufktrxHvI",
+   "titulo": "Novos critérios de Duke para o diagnóstico de Endocardite - Atualização de Infectologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 35,
+   "publicada": "2023-05-23",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Endocardite infecciosa"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "eZb6fJryOBY",
+   "titulo": "Endocardite Infecciosa - Dr. João Paulo Queiroz - VR MED",
+   "canal": "VRMED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2026-01-19",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Endocardite infecciosa"
+   ],
+   "ordem": 1,
+   "obs": "Cursinho VR MED."
+  },
+  {
+   "id": "vqtcgMgKvBw",
+   "titulo": "Abdome agudo perfurativo | Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 17,
+   "publicada": "2026-02-02",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Abdome Agudo Perfurativo"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "A2KHMnwq0RA",
+   "titulo": "Aula Resumo ENAMED - Abdome Agudo Vascular com Profa. Renatha Paiva",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 60,
+   "publicada": "2026-02-27",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Abdome Agudo Vascular"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "VuVuC2T52ho",
+   "titulo": "Resumo de ITU na Infância - Aula de Pediatria - Revisão Ao Vivo",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 71,
+   "publicada": "2022-02-24",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Infecção do Trato Urinário"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "ImhA-e3rknU",
+   "titulo": "Aula Resumo ENAMED - Trauma - Avaliação Inicial, Vias Aéreas e Trauma Torácico",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 74,
+   "publicada": "2026-01-21",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Trauma Torácico"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "w35vv7ZSLoY",
+   "titulo": "Aula Resumo ENAMED - Ética Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 53,
+   "publicada": "2026-01-20",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Ética Médica"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "zpdkqvODB4A",
+   "titulo": "Atualização: Nova Diretriz Brasileira de Síndrome Coronariana Crônica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2025-10-13",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Doença Arterial Coronariana Estáve"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "PFLjxH44bJY",
+   "titulo": "Doença Aterosclerótica Coronariana - Cardiologia - Prof Paulo Cesar Dalto Filho",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 92,
+   "publicada": "2023-08-31",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Doença Arterial Coronariana Estáve"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "zw3uE5q0LhU",
+   "titulo": "Aula Resumo ENAMED / ENARE - Distúrbios Respiratórios do Período Neonatal",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 58,
+   "publicada": "2025-05-22",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Distúrbios Respiratórios do Período Neonatal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Mlereqi3YHc",
+   "titulo": "Vasculite por IgA - Podcast EMED - Aula de Pediatria para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 10,
+   "publicada": "2025-08-05",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Púrpura de Henoch Schonleinvasculite por IGA"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "thOsdltMf8w",
+   "titulo": "Púrpura de Henoch-Schönlein/Vasculite por IgA - Aula de Pediatria do Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 46,
+   "publicada": "2023-01-25",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Púrpura de Henoch Schonleinvasculite por IGA"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "JHi-MOww5OQ",
+   "titulo": "Medicina Transfusional | Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 26,
+   "publicada": "2026-06-23",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Medicina Transfusional"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "VYlBx4lsjH8",
+   "titulo": "Resumo de Obesidade na infância e adolescência - Aula de Pediatria para Residência Médica e Revalida",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 53,
+   "publicada": "2022-08-10",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Obesidade Infantil e na Adolescência"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "9dWhFNJoCrM",
+   "titulo": "Síndromes Aórticas Agudas | Super Revisão de Cardiologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 31,
+   "publicada": "2022-03-21",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › Síndromes Aórticas Agudas"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "bgmd7ueI7XU",
+   "titulo": "Aula Resumo ENAMED - Mieloma Múltiplo - com prof. Thiago Peixoto",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 45,
+   "publicada": "2026-05-01",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Gamopatias Monoclonais"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "MSpzmvtdPDE",
+   "titulo": "Adrenal - Hipercortisolismo (Síndrome de Cushing) - Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 21,
+   "publicada": "2026-05-19",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Hipercortisolismo"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "iQCWa8AG4-A",
+   "titulo": "Adrenal - Distúrbios do Cortisol - Profª Camila Moma - Endocrinologia Revalida Exclusive",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 36,
+   "publicada": "2023-11-07",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Hipercortisolismo",
+    "Endocrinologia › Hipocortisolismo"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "n4t0KwcH2to",
+   "titulo": "Anafilaxia - Podcast EMED - Aula de Pediatria para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 13,
+   "publicada": "2025-11-06",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Anafilaxia Urticaria"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "WgYnUfZCFJE",
+   "titulo": "Resumo de Anafilaxia e Urticária - Aula de Pediatria para Residência Médica e Revalida",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 50,
+   "publicada": "2022-08-06",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Anafilaxia Urticaria"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "jZN7D8eQuKM",
+   "titulo": "Constipação Intestinal - Podcast EMED - Aula de Pediatria para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 17,
+   "publicada": "2025-07-17",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Constipação Intestinal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "OyCJbYkwE0I",
+   "titulo": "Farmacodermias - Podcast Estratégia MED - Aula de Dermatologia para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2024-11-05",
+   "cursinho": true,
+   "temas": [
+    "Dermatologia › Farmacodermias"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "kObdFX-_qpQ",
+   "titulo": "Síndrome Disabsortiva e Doença Celíaca: o que cai na Residência | Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 51,
+   "publicada": "2026-12-13",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Síndromes Disabsortivas"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "oPOGkN_6EIY",
+   "titulo": "Distúrbios do Período Neonatal - Podcast EMED - Aula de Pediatria para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 22,
+   "publicada": "2025-07-22",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Distúrbios Metabólicos do Neonato"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "6DgvY9GDCYU",
+   "titulo": "Diabetes Mellitus - Complicações Crônicas | Podcast EMED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2026-05-11",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › DM Complicações Crônicas"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "daR0gyf0rDM",
+   "titulo": "Insulinoterapia | Revisando Endocrinologia com o Estratégia MED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 36,
+   "publicada": "2021-06-11",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Diabetes Mellitus Insulinoterapia e Cirurgia"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "SMdTBVfquX0",
+   "titulo": "Alergia Alimentar - Podcast EMED - Aula de Pediatria para Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 18,
+   "publicada": "2025-10-13",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Alergia Alimentar"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "9NshOgUyQN8",
+   "titulo": "Alergia Alimentar - Aula de Pediatria do Curso Intensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2024-06-07",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Alergia Alimentar"
    ],
    "ordem": 1,
    "obs": null
