@@ -4,6 +4,7 @@ import { numerosDasLacunas } from "../flashcards/lacuna";
 import type { NotaAnki } from "../anki/importar";
 import { ajusteDaProva, provaDoCard, retencaoDaIntensidade } from "./provas-cards";
 import { obterAjustes } from "./repo";
+import type { Comentario } from "./questoes";
 
 export interface Baralho { id: number; nome: string; origem: string; total: number; novos: number; vencidos: number }
 export interface Card {
@@ -325,14 +326,14 @@ export interface ErroDeQuestao {
   ref: string; enunciado: string; banca: string | null; ano: number | null;
   alternativas: { letra: string; texto: string }[]; gabarito: string | null; resposta: string | null; caminho: string;
   /** Comentários do banco sobre a questão (o porquê do gabarito). */
-  comentarios?: string[];
+  comentarios?: (string | Comentario)[];
 }
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const emHtml = (t: string) => esc(t.trim()).replace(/\n+/g, "<br>");
 /** Corta o comentário na frase mais próxima do limite, para o card não virar um texto de apostila. */
-function resumoDoComentario(comentarios: string[] | undefined, limite = 700): string {
-  const texto = (comentarios ?? []).map((c) => c.trim()).filter(Boolean).join("\n");
+function resumoDoComentario(comentarios: (string | Comentario)[] | undefined, limite = 700): string {
+  const texto = (comentarios ?? []).map((c) => (typeof c === "string" ? c : c.texto).trim()).filter(Boolean).join("\n");
   if (texto.length <= limite) return texto;
   const corte = texto.slice(0, limite);
   const fim = Math.max(corte.lastIndexOf(". "), corte.lastIndexOf(".\n"));
@@ -357,8 +358,9 @@ export function cardDoErro(e: ErroDeQuestao): CardNovo {
   const tema = e.caminho.split(" › ").pop();
   const cabecalho = `<b>${esc(tema ?? "")}</b>${origem ? ` <span>(${esc(origem)})</span>` : ""}<br>${emHtml(e.enunciado)}`;
   const porque = resumoDoComentario(e.comentarios);
+  const fontes = [...new Set((e.comentarios ?? []).flatMap((c) => (typeof c !== "string" && c.fonte ? [c.fonte.titulo] : [])))];
   const extra = [
-    porque ? `<b>Por quê:</b> ${emHtml(porque)}` : "",
+    porque ? `<b>Por quê:</b> ${emHtml(porque)}${fontes.length ? `<br><span>Fonte: ${esc(fontes.join("; "))}</span>` : ""}` : "",
     marcada && marcada !== certa ? `Você marcou ${esc(marcada.letra)}) ${esc(marcada.texto)}` : "",
   ].filter(Boolean).join("<br><br>");
   if (serveParaLacuna(certa, e.alternativas)) {

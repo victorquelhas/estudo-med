@@ -26,6 +26,12 @@ describe("cards de erro com resposta ativa e o porquê", () => {
     expect(c.verso).toContain("Você marcou A) Hidralazina");
   });
 
+  it("comentário do banco com fonte: o texto vai para o porquê e a fonte aparece embaixo", () => {
+    const c = f.cardDoErro({ ...base, comentarios: [{ texto: "Sulfato de magnésio é a droga de escolha. Explicação escrita por Claude (IA)", fonte: { titulo: "Protocolo RBEHG 2023", url: "https://exemplo.org/rbehg", consultada: true } }] });
+    expect(c.verso).toContain("Sulfato de magnésio é a droga de escolha");
+    expect(c.verso).toContain("Fonte: Protocolo RBEHG 2023");
+  });
+
   it("certo/errado e resposta longa viram card básico que pede a resposta de memória", () => {
     const ce = f.cardDoErro({ ...base, alternativas: [{ letra: "A", texto: "Certo" }, { letra: "B", texto: "Errado" }], gabarito: "B" });
     expect(numerosDasLacunas(ce.frente)).toEqual([]);
