@@ -1,6 +1,6 @@
 {
  "formato": "estudo-med/videoaulas",
- "versao": "2026-12-14.4",
+ "versao": "2026-12-14.5",
  "atualizadoEm": "2026-12-14",
  "temas": [
   {
@@ -930,6 +930,278 @@
    ],
    "diretriz": null,
    "notaDiretriz": null
+  },
+  {
+   "nome": "Diabetes mellitus: introdução",
+   "caminhos": [
+    "Endocrinologia › Diabetes Mellitus Introdução"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Distúrbios do movimento",
+   "caminhos": [
+    "Neurologia › Distúrbios do Movimento"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Mecanismo e fases clínicas do parto",
+   "caminhos": [
+    "Obstetrícia › Mecanismo de Parto e Fases Clínicas do Parto"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Assistência ao parto",
+   "caminhos": [
+    "Obstetrícia › Assistência ao Parto"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Partograma e distocia",
+   "caminhos": [
+    "Obstetrícia › Partograma e Distocia"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Ultrassom em obstetrícia",
+   "caminhos": [
+    "Obstetrícia › Ultrassom em Obstetrícia"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Bronquiolite",
+   "caminhos": [
+    "Pediatria › Bronquiolite"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "HDA varicosa",
+   "caminhos": [
+    "Gastroenterologia › HDA Varicosa"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "IAM com supra",
+   "caminhos": [
+    "Cardiologia › IAMCSST"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Distúrbios acidobásicos",
+   "caminhos": [
+    "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Maus-tratos",
+   "caminhos": [
+    "Ortopedia › Maus Tratos"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Convulsão febril",
+   "caminhos": [
+    "Pediatria › Convulsão Febril"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Miomatose uterina",
+   "caminhos": [
+    "Ginecologia › Miomatose Uterina"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Lesão renal aguda",
+   "caminhos": [
+    "Nefrologia › Lesão Renal Aguda"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Tuberculose na infância",
+   "caminhos": [
+    "Pediatria › Tuberculose na Infância"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hanseníase",
+   "caminhos": [
+    "Dermatologia › Hanseníase"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Complicações do trauma ortopédico",
+   "caminhos": [
+    "Ortopedia › Complicações do Trauma Ortopédico"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Leucemias agudas",
+   "caminhos": [
+    "Hematologia › Leucemias Agudas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Coma",
+   "caminhos": [
+    "Neurologia › Coma e alterações"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Neoplasias pulmonares",
+   "caminhos": [
+    "Pneumologia › Neoplasias Pulmonares"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças hemostáticas",
+   "caminhos": [
+    "Hematologia › Hemostasia II Doenças Hemostáticas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Nefrolitíase",
+   "caminhos": [
+    "Nefrologia › Nefrolitíase"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Hemorragia digestiva baixa",
+   "caminhos": [
+    "Gastroenterologia › Hemorragia Digestiva Baixa"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças da coluna",
+   "caminhos": [
+    "Ortopedia › Doenças da Coluna Vertebral"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cirurgia infantil (parte 1)",
+   "caminhos": [
+    "Cirurgia › Cirurgia Infantil Parte 1"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Dermatoses infecciosas",
+   "caminhos": [
+    "Dermatologia › Dermatoses infecciosas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "LES e SAF",
+   "caminhos": [
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte II"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Dermatoses eczematosas",
+   "caminhos": [
+    "Dermatologia › Eczematosas"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cirurgia bariátrica",
+   "caminhos": [
+    "Endocrinologia › Cirurgia Bariátrica e Metabólica"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Câncer de colo uterino",
+   "caminhos": [
+    "Ginecologia › Câncer de Colo Uterino"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Transtornos psicóticos",
+   "caminhos": [
+    "Psiquiatria › Transtornos Psicóticos"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Demências",
+   "caminhos": [
+    "Neurologia › Demências"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Doenças neuromusculares",
+   "caminhos": [
+    "Neurologia › Doenças Neuromusculares 1"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
+  },
+  {
+   "nome": "História do SUS",
+   "caminhos": [
+    "Medicina Preventiva › História do SUS"
+   ],
+   "diretriz": null,
+   "notaDiretriz": null
   }
  ],
  "aulas": [
@@ -1843,7 +2115,8 @@
    "publicada": "2026-05-05",
    "cursinho": true,
    "temas": [
-    "Endocrinologia › Diabetes Mellitus Tipo 2"
+    "Endocrinologia › Diabetes Mellitus Tipo 2",
+    "Endocrinologia › Diabetes Mellitus Introdução"
    ],
    "ordem": 1,
    "obs": null
@@ -2586,7 +2859,8 @@
    "publicada": "2026-05-14",
    "cursinho": true,
    "temas": [
-    "Obstetrícia › Bacia Obstétrica e Pelvimetria e Estática Fetal"
+    "Obstetrícia › Bacia Obstétrica e Pelvimetria e Estática Fetal",
+    "Obstetrícia › Mecanismo de Parto e Fases Clínicas do Parto"
    ],
    "ordem": 2,
    "obs": null
@@ -2642,7 +2916,8 @@
    "publicada": "2025-05-14",
    "cursinho": true,
    "temas": [
-    "Cirurgia › Cirurgia Infantil Parte II"
+    "Cirurgia › Cirurgia Infantil Parte II",
+    "Cirurgia › Cirurgia Infantil Parte 1"
    ],
    "ordem": 1,
    "obs": null
@@ -3076,7 +3351,8 @@
    "publicada": "2026-04-03",
    "cursinho": true,
    "temas": [
-    "Ortopedia › Politrauma Ortopédico"
+    "Ortopedia › Politrauma Ortopédico",
+    "Ortopedia › Complicações do Trauma Ortopédico"
    ],
    "ordem": 1,
    "obs": null
@@ -3091,6 +3367,442 @@
    "cursinho": true,
    "temas": [
     "Ginecologia › Sangramento Uterino Anormal"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "KybC2FS6u3U",
+   "titulo": "Aula Resumo ENAMED: Distúrbios do movimento (Prof. Rodrigo Frezatti)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 48,
+   "publicada": "2026-05-21",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Distúrbios do Movimento"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "_CSbyp0J4ck",
+   "titulo": "Aula Resumo ENAMED/ENARE: Assistência ao parto",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 71,
+   "publicada": "2025-05-22",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Mecanismo de Parto e Fases Clínicas do Parto",
+    "Obstetrícia › Assistência ao Parto",
+    "Obstetrícia › Partograma e Distocia"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "IofEx0XWmLU",
+   "titulo": "Tudo sobre ultrassonografia em obstetrícia (Dr. Gelson Arcos)",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2024-08-28",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Ultrassom em Obstetrícia"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "HWlEdzi7Yzg",
+   "titulo": "Bronquiolite: aula do Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 44,
+   "publicada": "2024-03-07",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Bronquiolite"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "0dKCLiQY6yE",
+   "titulo": "HDA varicosa | Super Revisão de Gastroenterologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2022-03-23",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › HDA Varicosa"
+   ],
+   "ordem": 1,
+   "obs": "De 2022; a conduta segue o Baveno VII."
+  },
+  {
+   "id": "SfvJJh-flgY",
+   "titulo": "Aula Resumo ENAMED: Síndrome coronária aguda com supra (Prof. Paulo Dalto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2026-04-30",
+   "cursinho": true,
+   "temas": [
+    "Cardiologia › IAMCSST"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "NfW2Dn7IeTg",
+   "titulo": "Aula Resumo ENAMED: Distúrbios ácido-base (Prof. Ricardo Leal)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 36,
+   "publicada": "2026-04-25",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Distúrbios Acidobásicos e Gasometria Arterial"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "PiajxdwY_Eg",
+   "titulo": "R+ Prime Class Pediatria: Maus-tratos e assistência à vítima de violência sexual",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 65,
+   "publicada": "2025-05-20",
+   "cursinho": true,
+   "temas": [
+    "Ortopedia › Maus Tratos"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "eEqRKpnGxdc",
+   "titulo": "Convulsão febril: podcast de Pediatria para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 17,
+   "publicada": "2025-12-30",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Convulsão Febril"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "P-UG8JtQDHg",
+   "titulo": "Reta Final Revalida: Miomatose uterina (Prof. Alexandre Melitto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 77,
+   "publicada": "2026-05-15",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Miomatose Uterina"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "5vGt1txreik",
+   "titulo": "Aula Resumo ENAMED: Lesão renal aguda (Profª Fernanda Badiani)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2026-04-24",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Lesão Renal Aguda"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "Mr5DGkCZXYE",
+   "titulo": "Tuberculose na infância: aula do Extensivo Residência Médica",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 49,
+   "publicada": "2025-01-09",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Tuberculose na Infância"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "AZRnS7qlt9I",
+   "titulo": "Aula Resumo ENAMED: Hanseníase (Dr. Bruno Souza)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 49,
+   "publicada": "2026-04-07",
+   "cursinho": true,
+   "temas": [
+    "Dermatologia › Hanseníase"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ZcCGKVT_R4A",
+   "titulo": "R+ Prime Class Clínica Médica: Leucemias agudas",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 64,
+   "publicada": "2025-04-03",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Leucemias Agudas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "YnZUxSFxfYc",
+   "titulo": "Coma e morte encefálica",
+   "canal": "Neurocirurgia Unicamp",
+   "idioma": "pt",
+   "duracaoMin": 25,
+   "publicada": "2025-04-14",
+   "cursinho": false,
+   "temas": [
+    "Neurologia › Coma e alterações"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "xK3XsA3xFwU",
+   "titulo": "Intensivo Residência Médica: Neoplasia de pulmão (Prof. Juan Demolinari)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 52,
+   "publicada": "2025-06-21",
+   "cursinho": true,
+   "temas": [
+    "Pneumologia › Neoplasias Pulmonares"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "MrJw83QrNnI",
+   "titulo": "Aula Resumo ENAMED: Doenças hemostáticas (Prof. Thiago Peixoto)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 52,
+   "publicada": "2026-04-25",
+   "cursinho": true,
+   "temas": [
+    "Hematologia › Hemostasia II Doenças Hemostáticas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "dUt6EBqkBFI",
+   "titulo": "Aula Resumo ENAMED: Urologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 60,
+   "publicada": "2026-01-14",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Nefrolitíase"
+   ],
+   "ordem": 1,
+   "obs": "Cobre urologia em geral, com litíase."
+  },
+  {
+   "id": "NUX3rLpvCoY",
+   "titulo": "Nefrolitíase | Super Revisão de Nefrologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2022-04-25",
+   "cursinho": true,
+   "temas": [
+    "Nefrologia › Nefrolitíase"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "xmCgz_cHEiQ",
+   "titulo": "Aula Resumo ENAMED: Hemorragia digestiva baixa (Elio Castro)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 51,
+   "publicada": "2026-02-10",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › Hemorragia Digestiva Baixa"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "MmBg-GS3cIs",
+   "titulo": "Aula Resumo ENAMED: Doenças da coluna vertebral (Prof. David Nordon)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2026-04-02",
+   "cursinho": true,
+   "temas": [
+    "Ortopedia › Doenças da Coluna Vertebral"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "cSTtTRyjhfU",
+   "titulo": "Reta Final Revalida: Cirurgia pediátrica (Prof. Antonio Rivas)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 88,
+   "publicada": "2026-05-13",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cirurgia Infantil Parte 1"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "gvDjV6UhOz8",
+   "titulo": "Aula Resumo ENAMED: Dermatoses infecciosas (Dr. Bruno Souza)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 35,
+   "publicada": "2026-04-08",
+   "cursinho": true,
+   "temas": [
+    "Dermatologia › Dermatoses infecciosas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "8i0soMJADoU",
+   "titulo": "Aula Resumo ENAMED: Doenças inflamatórias do tecido conjuntivo (LES e SAF)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2026-01-22",
+   "cursinho": true,
+   "temas": [
+    "Reumatologia › Doenças inflamatórias do tecido conjutivo parte II"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "Bm_1tNj3eCo",
+   "titulo": "Aula Resumo ENAMED: Dermatoses eczematosas (Dr. Bruno Souza)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 23,
+   "publicada": "2026-04-09",
+   "cursinho": true,
+   "temas": [
+    "Dermatologia › Eczematosas"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "9CLKhadLGqQ",
+   "titulo": "Aula Resumo ENAMED: Cirurgia bariátrica (Prof. Antonio Rivas)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2026-02-18",
+   "cursinho": true,
+   "temas": [
+    "Endocrinologia › Cirurgia Bariátrica e Metabólica"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "NK7DASR461U",
+   "titulo": "Resumo de câncer de colo de útero: aula de Ginecologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 28,
+   "publicada": "2022-08-02",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Câncer de Colo Uterino"
+   ],
+   "ordem": 1,
+   "obs": "De 2022; o rastreamento mudou em 2025 (veja o tema Rastreamento)."
+  },
+  {
+   "id": "JinQt3S13sg",
+   "titulo": "Aula Resumo de Psiquiatria: Transtornos psicóticos",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 34,
+   "publicada": "2025-12-11",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › Transtornos Psicóticos"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "AUw8ZQsPGGU",
+   "titulo": "Demências: podcast de Neurologia para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 52,
+   "publicada": "2024-09-19",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Demências"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "1xOsPX6Ow2c",
+   "titulo": "Doenças neuromusculares: podcast de Neurologia para residência",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 47,
+   "publicada": "2024-10-24",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Doenças Neuromusculares 1"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "94ZjYcnHNtM",
+   "titulo": "História e legislação do SUS",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 14,
+   "publicada": "2021-10-26",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › História do SUS"
    ],
    "ordem": 1,
    "obs": null
