@@ -97,7 +97,7 @@ describe("monitor de desempenho", () => {
     expect(g.criados).toBe(1);
     const [card] = await db.select<fc.Card>("SELECT * FROM cards");
     expect(card.topico_id).toBe(901);
-    expect(card.verso).toContain("Você marcou C)");
+    expect(card.verso).not.toContain("Você marcou");   // padrão Osler: só a resposta certa no verso
     // De novo: não duplica, mas devolve o card que já existe.
     expect(await d.gerarCardsDosErros(db, banco, [sinc], new Map())).toEqual({ criados: 0, guids: [card.guid] });
     expect((await d.cardsDosTemas(db, ["cardiologia › sincope"])).map((c) => c.id)).toEqual([card.id]);

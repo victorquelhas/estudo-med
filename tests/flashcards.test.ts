@@ -70,8 +70,9 @@ describe("cards dos erros", () => {
     const card = f.cardDoErro(erro);
     expect(card.frente).toContain("Pré-eclâmpsia");
     expect(card.frente).toContain("USP RP 2022");
-    expect(card.frente).toContain("{{c1::Sulfato de magnésio}}");   // resposta curta: lacuna
-    expect(card.verso).toContain("Você marcou A) Hidralazina");
+    expect(card.frente).not.toContain("{{c1::");                    // padrão Osler: card básico
+    expect(card.verso).toContain("Sulfato de magnésio");
+    expect(card.verso).not.toContain("Hidralazina");
     const db = bancoDeTeste();
     expect(await f.criarCardDoErro(db, erro)).not.toBeNull();
     expect(await f.criarCardDoErro(db, erro)).toBeNull();

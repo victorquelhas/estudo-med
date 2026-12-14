@@ -3,7 +3,8 @@ import type { Db } from "./tipos";
 import { numerosDasLacunas } from "../flashcards/lacuna";
 import type { NotaAnki } from "../anki/importar";
 import { ajusteDaProva, provaDoCard, retencaoDaIntensidade } from "./provas-cards";
-import { obterAjustes } from "./repo";
+import { obterAjustes, obterSemestreAtual } from "./repo";
+import { enunciadoGrifado, limparEnunciado, perguntaNegativa, precisaDasAlternativas } from "../flashcards/grifos";
 import type { Comentario } from "./questoes";
 
 export interface Baralho { id: number; nome: string; origem: string; total: number; novos: number; vencidos: number }
@@ -332,7 +333,7 @@ export interface ErroDeQuestao {
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const emHtml = (t: string) => esc(t.trim()).replace(/\n+/g, "<br>");
 /** Corta o comentário na frase mais próxima do limite, para o card não virar um texto de apostila. */
-function resumoDoComentario(comentarios: (string | Comentario)[] | undefined, limite = 700): string {
+function resumoDoComentario(comentarios: (string | Comentario)[] | undefined, limite = 1200): string {
   const texto = (comentarios ?? []).map((c) => (typeof c === "string" ? c : c.texto).trim()).filter(Boolean).join("\n");
   if (texto.length <= limite) return texto;
   const corte = texto.slice(0, limite);
@@ -340,48 +341,99 @@ function resumoDoComentario(comentarios: (string | Comentario)[] | undefined, li
   return `${fim > limite * 0.5 ? corte.slice(0, fim + 1) : corte.trimEnd()}…`;
 }
 
-/** Resposta curta o bastante para virar lacuna (conduta, diagnóstico, droga), e não "Certo/Errado" nem um parágrafo. */
-const serveParaLacuna = (certa: { texto: string } | undefined, alternativas: { texto: string }[]) =>
-  !!certa && certa.texto.trim().length >= 3 && certa.texto.trim().length <= 140
-  && !(alternativas.length === 2 && alternativas.every((a) => /^(certo|errado|verdadeiro|falso)\b/i.test(a.texto.trim())));
+const ehCertoErrado = (alternativas: { texto: string }[]) =>
+  alternativas.length === 2 && alternativas.every((a) => /^(certo|errado|verdadeiro|falso)\b/i.test(a.texto.trim()));
+
+/** "drenagem cirúrgica imediata." → "Drenagem cirúrgica imediata." (sem ; ou , no fim). */
+const respostaLimpa = (t: string) => { const x = t.trim().replace(/[;,]+$/, ""); return x.charAt(0).toUpperCase() + x.slice(1); };
 
 /**
- * Card a partir de uma questão errada, para lembrar de memória (e não só reconhecer):
- * - resposta curta (conduta, diagnóstico, droga): card de lacuna, com o enunciado e a resposta escondida;
- * - resposta longa ou certo/errado: card básico, com o enunciado na frente e a resposta no verso.
- * O porquê do gabarito (comentário do banco) e a alternativa que você marcou vêm depois de virar.
+ * Card no padrão Osler a partir de uma questão errada:
+ * - frente: o enunciado limpo, com os dados que decidem a questão grifados e a pergunta em negrito.
+ *   As alternativas só aparecem quando a pergunta depende delas ("assinale a incorreta", "é correto o que se afirma");
+ * - verso: só a resposta certa, seguida do comentário da questão (com a fonte), quando houver.
+ * A alternativa que você marcou não entra: o card é para fixar o certo, não o erro.
  */
 export function cardDoErro(e: ErroDeQuestao): CardNovo {
   const certa = e.alternativas.find((a) => a.letra === e.gabarito);
-  const marcada = e.alternativas.find((a) => a.letra === e.resposta);
   const origem = [e.banca, e.ano].filter(Boolean).join(" ");
   const tema = e.caminho.split(" › ").pop();
-  const cabecalho = `<b>${esc(tema ?? "")}</b>${origem ? ` <span>(${esc(origem)})</span>` : ""}<br>${emHtml(e.enunciado)}`;
+  const certoErrado = ehCertoErrado(e.alternativas);
+  const comAlternativas = !certoErrado && precisaDasAlternativas(e.enunciado, e.alternativas);
+  const partes = [`<b>${esc(tema ?? "")}</b>${origem ? ` <span>(${esc(origem)})</span>` : ""}`, enunciadoGrifado(e.enunciado)];
+  if (comAlternativas) partes.push(e.alternativas.map((a) => `${esc(a.letra)}) ${esc(limparEnunciado(a.texto))}`).join("<br>"));
+  else if (certoErrado) partes.push("<i>Certo ou errado?</i>");
+
+  const rotulo = comAlternativas && perguntaNegativa(e.enunciado) ? "Resposta (a alternativa que a questão pede)" : "Resposta";
+  const resposta = !certa ? `Gabarito: ${esc(e.gabarito ?? "—")}`
+    : comAlternativas ? `${esc(certa.letra)}) ${esc(limparEnunciado(certa.texto))}` : esc(respostaLimpa(limparEnunciado(certa.texto)));
   const porque = resumoDoComentario(e.comentarios);
   const fontes = [...new Set((e.comentarios ?? []).flatMap((c) => (typeof c !== "string" && c.fonte ? [c.fonte.titulo] : [])))];
-  const extra = [
-    porque ? `<b>Por quê:</b> ${emHtml(porque)}${fontes.length ? `<br><span>Fonte: ${esc(fontes.join("; "))}</span>` : ""}` : "",
-    marcada && marcada !== certa ? `Você marcou ${esc(marcada.letra)}) ${esc(marcada.texto)}` : "",
+  const verso = [
+    `<b>${rotulo}:</b> ${resposta}`,
+    porque ? `<b>Comentário:</b> ${emHtml(porque)}${fontes.length ? `<br><span>Fonte: ${esc(fontes.join("; "))}</span>` : ""}` : "",
   ].filter(Boolean).join("<br><br>");
-  if (serveParaLacuna(certa, e.alternativas)) {
-    const resposta = certa!.texto.trim().replace(/::/g, ":").replace(/\}\}/g, "} }");
-    return { frente: `${cabecalho}<br><br><b>Resposta:</b> {{c1::${resposta}}}`, verso: extra, origem: "erro", questaoRef: e.ref };
-  }
-  return {
-    frente: `${cabecalho}<br><br><i>Responda de memória antes de virar.</i>`,
-    verso: [certa ? `<b>${esc(certa.letra)}) ${esc(certa.texto)}</b>` : `Gabarito: ${esc(e.gabarito ?? "—")}`, extra].filter(Boolean).join("<br><br>"),
-    origem: "erro",
-    questaoRef: e.ref,
-  };
+  return { frente: partes.join("<br><br>"), verso, origem: "erro", questaoRef: e.ref };
 }
 
-/** Cria (uma vez só) o card do erro no baralho "Erros de questões". */
-export async function criarCardDoErro(db: Db, e: ErroDeQuestao, topicoId: number | null = null): Promise<number | null> {
-  const [ja] = await db.select<{ id: number }>("SELECT id FROM cards WHERE questao_ref = ? AND origem = 'erro'", [e.ref]);
-  if (ja) return null;
-  const baralho = await criarBaralho(db, "Erros de questões", "erros");
+export const NOME_BARALHO_ERROS = "Erros de questões";
+
+/**
+ * Baralho onde vão os cards de erro: no modo semestre, o "Erros de questões" de dentro do semestre atual
+ * (cada semestre tem o seu); no treino para a residência, o "Erros de questões" geral.
+ */
+export async function baralhoDosErros(db: Db): Promise<number> {
+  const a = await obterAjustes(db);
+  const s = a.modo === "semestre" ? await obterSemestreAtual(db) : null;
+  return criarBaralho(db, s ? `${s.nome.replace(/::/g, " ")}::${NOME_BARALHO_ERROS}` : NOME_BARALHO_ERROS, "erros");
+}
+
+/** O card de erro desta questão que já está nesse baralho (guid), se houver. */
+export async function cardDoErroNoBaralho(db: Db, ref: string, baralhoId: number): Promise<string | null> {
+  const [ja] = await db.select<{ guid: string }>("SELECT guid FROM cards WHERE questao_ref = ? AND origem = 'erro' AND baralho_id = ?", [ref, baralhoId]);
+  return ja?.guid ?? null;
+}
+
+/** Cria (uma vez só por baralho) o card do erro no baralho de erros do modo atual. */
+export async function criarCardDoErro(db: Db, e: ErroDeQuestao, topicoId: number | null = null, baralhoId?: number): Promise<number | null> {
+  const baralho = baralhoId ?? await baralhoDosErros(db);
+  if (await cardDoErroNoBaralho(db, e.ref, baralho)) return null;
   const [id] = await criarCards(db, baralho, { ...cardDoErro(e), topicoId });
   return id ?? null;
+}
+
+/** Card de erro ainda no formato antigo (lacuna com a resposta, ou "Responda de memória"). */
+export const cardDeErroAntigo = (c: Pick<Card, "origem" | "frente">) =>
+  c.origem === "erro" && (/<b>Resposta:<\/b> \{\{c1::/.test(c.frente) || c.frente.includes("Responda de memória antes de virar"));
+
+/** Quantos cards de erro (notas) ainda estão no formato antigo. */
+export async function contarErrosAntigos(db: Db): Promise<number> {
+  const cards = await db.select<Pick<Card, "guid" | "origem" | "frente">>("SELECT guid, origem, frente FROM cards WHERE origem = 'erro'");
+  return new Set(cards.filter(cardDeErroAntigo).map((c) => c.guid)).size;
+}
+
+/**
+ * Refaz os cards de erro antigos no padrão Osler, buscando a questão no banco de novo.
+ * A agenda (FSRS) e o histórico do card são mantidos. Cards que você já editou à mão
+ * (sem as marcas do formato antigo) ficam como estão.
+ */
+export async function migrarCardsDeErro(db: Db, buscar: (ref: string) => Promise<Omit<ErroDeQuestao, "resposta" | "caminho"> & { caminho?: string } | null>): Promise<{ atualizados: number; semQuestao: number }> {
+  const cards = (await db.select<Card>("SELECT * FROM cards WHERE origem = 'erro' ORDER BY id")).filter(cardDeErroAntigo);
+  const porNota = new Map<string, Card[]>();
+  for (const c of cards) porNota.set(c.guid, [...(porNota.get(c.guid) ?? []), c]);
+  const r = { atualizados: 0, semQuestao: 0 };
+  for (const [guid, doGuid] of porNota) {
+    const base = doGuid[0];
+    const q = base.questao_ref ? await buscar(base.questao_ref) : null;
+    if (!q || !q.gabarito) { r.semQuestao++; continue; }
+    const temaAntigo = /^<b>([^<]*)<\/b>/.exec(base.frente)?.[1]?.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    const novo = cardDoErro({ ...q, resposta: null, caminho: temaAntigo || q.caminho || "" });
+    // Fica o card mais antigo da nota (com a agenda dele); outros cards da mesma nota, se houver, saem.
+    await db.execute("DELETE FROM cards WHERE guid = ? AND id <> ?", [guid, base.id]);
+    await db.execute("UPDATE cards SET tipo = 'basico', ord = 0, frente = ?, verso = ? WHERE id = ?", [novo.frente, novo.verso ?? "", base.id]);
+    r.atualizados++;
+  }
+  return r;
 }
 
 // ---------- Anki ----------
