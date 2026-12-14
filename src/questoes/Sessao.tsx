@@ -14,6 +14,7 @@ import { useBanco } from "../contexto";
 import { Botao } from "../components/ui";
 import { BaseadaEm, Comentarios, ReportarErro, SeloInedita } from "./Ineditas";
 import { AvisoGabarito, SeloAviso } from "./AvisoGabarito";
+import { CorpoDoComentario, Resolucao } from "./Resolucao";
 import { MarcadorFrequencia, useFrequencia } from "./Frequencia";
 import type { Cand } from "../db/materias";
 
@@ -159,30 +160,25 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
               })}
             </ol>
           )}
+          {revelar && (
+            <Resolucao questao={mostrada} escolha={escolhaMostrada ?? ""}
+              figuras={<Figuras figuras={figuras} local="comentario" />}
+              acoes={<>
+                {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && (criados.has(mostrada.id)
+                  ? <span className="text-xs text-tinta-2">Card criado em "Erros de questões"</span>
+                  : <Botao variante="secundario" onClick={async () => { await cardDoErro(db, erroDe(mostrada, escolhaMostrada || null, caminho)); marcarCriado(mostrada.id); }}>Criar flashcard</Botao>)}
+                {revendo
+                  ? <Botao onClick={() => irPara(i)}>Ir para a questão atual ({i + 1})</Botao>
+                  : <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>}
+              </>} />
+          )}
           {mostrada.aviso && <AvisoGabarito key={mostrada.id} aviso={mostrada.aviso} questaoRef={mostrada.ref} detalhes={revelar} />}
-          {revelar && <Figuras figuras={figuras} local="comentario" />}
-          {revelar && <Comentarios textos={mostrada.comentarios} />}
           {revelar && bq.ehInedita(mostrada) && <BaseadaEm banco={banco} questaoId={mostrada.id} />}
           {bq.ehInedita(mostrada) && <div className="mt-3"><ReportarErro key={mostrada.id} questaoRef={mostrada.ref} /></div>}
           {revendo && simulado && (
             <div className="mt-5 flex items-center justify-between">
               <p className="text-sm text-apagado">Sua resposta: <span className="font-semibold text-tinta">{revendo.resposta ?? "—"}</span>. O gabarito aparece no fim do simulado.</p>
               <Botao onClick={() => irPara(i)}>Ir para a questão atual ({i + 1})</Botao>
-            </div>
-          )}
-          {revelar && (
-            <div className="mt-5 flex items-center justify-between">
-              <p className={`text-sm font-semibold ${mostrada.gabarito && escolhaMostrada === mostrada.gabarito ? "text-acerto" : "text-acento-texto"}`}>
-                {mostrada.gabarito ? (escolhaMostrada === mostrada.gabarito ? "Acertou." : `Gabarito: ${mostrada.gabarito}.`) : "Sem gabarito no banco (anulada ou discursiva)."}
-              </p>
-              <div className="flex items-center gap-2">
-                {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && (criados.has(mostrada.id)
-                  ? <span className="text-xs text-apagado">Card criado em "Erros de questões"</span>
-                  : <Botao variante="secundario" onClick={async () => { await cardDoErro(db, erroDe(mostrada, escolhaMostrada || null, caminho)); marcarCriado(mostrada.id); }}>Criar flashcard</Botao>)}
-                {revendo
-                  ? <Botao onClick={() => irPara(i)}>Ir para a questão atual ({i + 1})</Botao>
-                  : <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>}
-              </div>
             </div>
           )}
         </article>
@@ -282,11 +278,18 @@ function Resultado({ banco, questoes, simulado, cardsAuto, respostas, total, esg
             {r.questao.aviso && <> <SeloAviso aviso={r.questao.aviso} pequeno /></>}
             <p className="mt-1 line-clamp-2 text-apagado">{r.questao.enunciado}</p>
             {r.questao.aviso && <AvisoGabarito aviso={r.questao.aviso} questaoRef={r.questao.ref} detalhes />}
-            {bq.ehInedita(r.questao) && <>
+            {bq.ehInedita(r.questao) ? <>
               <Comentarios textos={r.questao.comentarios} />
               <BaseadaEm banco={banco} questaoId={r.questao.id} />
               <div className="mt-2"><ReportarErro questaoRef={r.questao.ref} /></div>
-            </>}
+            </> : !!r.questao.comentarios?.length && (
+              <details className="group mt-2">
+                <summary className="cursor-pointer select-none text-xs font-medium text-tinta-2 hover:text-tinta">
+                  <span className="group-open:hidden">Ver comentário</span><span className="hidden group-open:inline">Esconder comentário</span>
+                </summary>
+                <div className="mt-2 rounded-lg border border-linha-suave px-4 py-3"><CorpoDoComentario comentarios={r.questao.comentarios} compacto /></div>
+              </details>
+            )}
           </li>
         ))}
       </ol>
