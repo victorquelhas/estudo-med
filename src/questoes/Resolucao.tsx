@@ -8,11 +8,14 @@ import { lerComentario, linkDeBusca, trechosComAlternativas } from "./comentario
  * e o comentário da questão (com a fonte) em tipografia de leitura. Sem comentário no banco,
  * diz isso e oferece buscar a questão na web.
  */
-export function Resolucao({ questao, escolha, acoes, figuras }: {
+export function Resolucao({ questao, escolha, acoes, nota, figuras }: {
   questao: bq.Questao;
   /** Letra marcada; "" = pediu só o gabarito (discursiva) ou não respondeu. */
   escolha: string;
+  /** Botões à direita, empilhados (o primeiro é a ação principal, ex.: "Próxima"). */
   acoes?: ReactNode;
+  /** Linha discreta abaixo da resposta (ex.: "Card criado em …"). */
+  nota?: ReactNode;
   /** Figuras do comentário (local "comentario"), quando houver. */
   figuras?: ReactNode;
 }) {
@@ -41,17 +44,18 @@ export function Resolucao({ questao, escolha, acoes, figuras }: {
 
   return (
     <section ref={ref} className="mt-6 overflow-hidden rounded-xl border border-linha" aria-label="Resolução da questão">
-      <div className={`flex flex-wrap items-center gap-3 border-b px-5 py-3.5 ${faixa}`}>
+      <div className={`flex items-center gap-4 border-b px-5 py-4 ${faixa}`}>
         {icone}
         <div className="min-w-0 flex-1">
           <p className={`font-semibold ${estado === "acerto" ? "text-acerto" : estado === "erro" ? "text-acento-texto" : "text-tinta"}`}>{titulo}</p>
-          <p className="text-[13px] text-tinta-2">
+          <p className="mt-0.5 text-sm text-tinta-2">
             {g
-              ? <>{escolha ? <>Sua resposta: <b className="font-semibold">{escolha}</b> · </> : null}Gabarito: <b className="font-semibold">{g}</b></>
+              ? <>{escolha ? <span className="whitespace-nowrap">Sua resposta: <b className="font-semibold text-tinta">{escolha}</b></span> : null}{escolha ? <span className="mx-2 text-apagado" aria-hidden>·</span> : null}<span className="whitespace-nowrap">Gabarito: <b className="font-semibold text-tinta">{g}</b></span></>
               : "Questão anulada ou discursiva."}
           </p>
+          {nota && <div className="mt-1.5 text-xs text-apagado">{nota}</div>}
         </div>
-        {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
+        {acoes && <div className="flex w-40 shrink-0 flex-col items-stretch gap-2">{acoes}</div>}
       </div>
       <div className="bg-superficie px-5 py-5">
         {figuras}
