@@ -164,14 +164,17 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
           {revelar && (
             <Resolucao questao={mostrada} escolha={escolhaMostrada ?? ""}
               figuras={<Figuras figuras={figuras} local="comentario" />}
+              nota={mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && (criados.has(mostrada.id)
+                ? <span>✓ Card criado em "Erros de questões"</span>
+                : <button className="font-medium text-tinta-2 underline decoration-dotted underline-offset-2 hover:text-tinta"
+                    onClick={async () => { await cardDoErro(db, erroDe(mostrada, escolhaMostrada || null, caminho)); marcarCriado(mostrada.id); }}>
+                    + Criar flashcard deste erro
+                  </button>)}
               acoes={<>
-                {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && <BotaoVerAula caminhos={[...mostrada.topicos, caminho]} />}
-                {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && (criados.has(mostrada.id)
-                  ? <span className="text-xs text-tinta-2">Card criado em "Erros de questões"</span>
-                  : <Botao variante="secundario" onClick={async () => { await cardDoErro(db, erroDe(mostrada, escolhaMostrada || null, caminho)); marcarCriado(mostrada.id); }}>Criar flashcard</Botao>)}
                 {revendo
-                  ? <Botao onClick={() => irPara(i)}>Ir para a questão atual ({i + 1})</Botao>
+                  ? <Botao onClick={() => irPara(i)}>Ir para a atual ({i + 1})</Botao>
                   : <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>}
+                {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && <BotaoVerAula caminhos={[...mostrada.topicos, caminho]} />}
               </>} />
           )}
           {mostrada.aviso && <AvisoGabarito key={mostrada.id} aviso={mostrada.aviso} questaoRef={mostrada.ref} detalhes={revelar} />}
