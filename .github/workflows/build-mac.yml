@@ -45,9 +45,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v${{ steps.v.outputs.versao }}" --draft --target "${{ github.sha }}" --title "Estudo Med ${{ steps.v.outputs.versao }}" --generate-notes
 
+  # O GitHub às vezes passa horas sem máquina Mac livre (de um tipo ou de outro).
+  # Por isso o .dmg universal é pedido em três tipos de máquina ao mesmo tempo:
+  # a primeira que terminar envia os arquivos, e as outras veem que já foi e não enviam nada.
   mac:
     needs: versao
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [macos-15, macos-15-intel, macos-14]
+    runs-on: ${{ matrix.maquina }}
     env:
       VERSAO: ${{ needs.versao.outputs.versao }}
       GH_TOKEN: ${{ github.token }}
@@ -71,6 +78,10 @@ jobs:
       - name: Enviar para a versão
         run: |
           b=src-tauri/target/universal-apple-darwin/release/bundle
+          if gh release view "v$VERSAO" --json assets --jq '.assets[].name' | grep -q '_universal.dmg$'; then
+            echo "Outra máquina já enviou o Mac desta versão; nada a fazer."
+            exit 0
+          fi
           mkdir saida
           cp "$b"/dmg/*.dmg "saida/Estudo-Med_${VERSAO}_universal.dmg"
           if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
@@ -80,8 +91,9 @@ jobs:
           gh release upload "v$VERSAO" saida/* --clobber
       - uses: actions/upload-artifact@v4
         with:
-          name: Estudo-Med-mac
+          name: Estudo-Med-mac-${{ matrix.maquina }}
           path: saida/*.dmg
+          if-no-files-found: ignore
 
   windows:
     needs: versao
@@ -124,6 +136,8 @@ jobs:
 
   publicar:
     needs: [versao, mac, windows]
+    # Roda mesmo se alguma das máquinas Mac não aparecer, desde que uma delas tenha enviado o .dmg.
+    if: ${{ always() && needs.versao.result == 'success' && needs.windows.result == 'success' }}
     runs-on: ubuntu-latest
     env:
       VERSAO: ${{ needs.versao.outputs.versao }}
@@ -131,6 +145,8 @@ jobs:
       TEM_CHAVE: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Conferir que o Mac foi enviado
+        run: gh release view "v$VERSAO" --json assets --jq '.assets[].name' | grep -q '_universal.dmg$'
       - name: Montar o latest.json (atualização automática)
         if: env.TEM_CHAVE == 'true'
         run: |
