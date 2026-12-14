@@ -24,18 +24,22 @@ type Resposta = { questao: Questao; especialidade: string; resposta: string | nu
 /** Card do erro já ligado ao tema da questão (assim ele entra nas matérias que têm esse tema). */
 const cardDoErro = async (db: Db, e: fc.ErroDeQuestao) => fc.criarCardDoErro(db, e, await mt.topicoPorCaminho(db, e.caminho));
 
-/** Sessão de questões: uma por vez, trilha de acertos, cronômetro no simulado e o resultado no fim. */
+/** Sessão de questões: uma por vez, trilha de acertos, cronômetro no simulado e o resultado no fim.
+ *  Dá para voltar às questões já respondidas (só para rever, sem responder de novo) e avançar até a atual. */
 export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: { banco: Db; modo: Modo; questoes: Cand[]; porOrigem: Origem; segundos: number | null; aoSair: () => void }) {
   const db = useBanco();
   const [i, setI] = useState(0);
   const [q, setQ] = useState<Questao | null>(null);
   const [escolha, setEscolha] = useState<string | null>(null);
   const [respostas, setRespostas] = useState<Resposta[]>([]);
+  // Índice de uma questão já respondida que está sendo revista; null = a questão atual.
+  const [vendo, setVendo] = useState<number | null>(null);
   const simulado = modo === "simulado";
   const fim = i >= questoes.length;
   const atual = questoes[i];
+  const revendo = vendo !== null && vendo < i && vendo < respostas.length ? respostas[vendo] : null;
   const [restante, setRestante] = useState(segundos);
-  const figuras = useFiguras(banco, fim ? null : atual.id);
+  const figuras = useFiguras(banco, fim ? null : revendo ? revendo.questao.id : atual.id);
   const freq = useFrequencia(banco);
   const [esgotou, setEsgotou] = useState(false);
 
@@ -53,72 +57,101 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
 
   useEffect(() => {
     if (fim) return;
-    setQ(null); setEscolha(null);
+    setQ(null); setEscolha(null); setVendo(null);
     void bq.obterQuestao(banco, atual.id).then(setQ);
   }, [banco, atual, fim]);
 
   const [cardsAuto, setCardsAuto] = useState(false);
-  const [cardCriado, setCardCriado] = useState<boolean | null>(null);
+  const [criados, setCriados] = useState<Set<number>>(() => new Set());
+  const marcarCriado = (id: number) => setCriados((s) => new Set(s).add(id));
   useEffect(() => { void repo.obterAjustes(db).then((a) => setCardsAuto(a.cardsDosErros)); }, [db]);
   const erroDe = (x: Questao, resp: string | null, caminho: string): fc.ErroDeQuestao =>
     ({ ref: x.ref, enunciado: x.enunciado, banca: x.banca, ano: x.ano, alternativas: x.alternativas, gabarito: x.gabarito, resposta: resp, caminho: x.topicos[0] ?? caminho, comentarios: x.comentarios });
 
   const responder = async (letra: string | null) => {
-    if (!q || escolha !== null) return;
+    if (!q || escolha !== null || revendo) return;
     const acertou = !!letra && letra === q.gabarito;
-    setCardCriado(null);
     await bq.registrarTentativa(db, { ref: q.ref, banca: q.banca, especialidade: atual.especialidade, resposta: letra, acertou, modo, comGabarito: !!q.gabarito });
-    if (!acertou && q.gabarito && cardsAuto && !simulado) { await cardDoErro(db, erroDe(q, letra, atual.caminho)); setCardCriado(true); }
+    if (!acertou && q.gabarito && cardsAuto && !simulado) { await cardDoErro(db, erroDe(q, letra, atual.caminho)); marcarCriado(q.id); }
     setRespostas((r) => [...r, { questao: q, especialidade: atual.especialidade, resposta: letra, acertou }]);
     setEscolha(letra ?? "");
     if (simulado) setI(i + 1);
   };
 
+  // Navegação: k é a questão mostrada. Todas antes da atual já foram respondidas.
+  const k = revendo ? vendo! : i;
+  const podeVoltar = !fim && k > 0;
+  const podeAvancar = !!revendo;
+  const irPara = useCallback((n: number) => setVendo(n >= i ? null : Math.max(0, n)), [i]);
+  useEffect(() => {
+    if (fim) return;
+    const tecla = (e: KeyboardEvent) => {
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || (t instanceof HTMLElement && t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowLeft" && podeVoltar) { e.preventDefault(); irPara(k - 1); }
+      else if (e.key === "ArrowRight" && podeAvancar) { e.preventDefault(); irPara(k + 1); }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [fim, k, podeVoltar, podeAvancar, irPara]);
+
   const acertos = respostas.filter((r) => r.acertou).length;
   if (fim) return <Resultado banco={banco} questoes={questoes} simulado={simulado} cardsAuto={cardsAuto && simulado} respostas={respostas} total={questoes.length} esgotou={esgotou} porOrigem={porOrigem} aoSair={aoSair} />;
-  const revelar = !simulado && escolha !== null;
+
+  // O que está na tela: a questão atual ou uma já respondida.
+  const mostrada = revendo ? revendo.questao : q;
+  const caminho = (revendo ? questoes[k] : atual).caminho;
+  const escolhaMostrada = revendo ? (revendo.resposta ?? "") : escolha;
+  const revelar = !simulado && escolhaMostrada !== null;
 
   return (
     <div className="mx-auto max-w-6xl p-8">
       <header className="mb-3 flex flex-wrap items-center gap-3">
         <Botao variante="fantasma" onClick={aoSair}>← Sair</Botao>
         <div className="flex-1">
-          <p className="lbl">{simulado ? "Simulado" : "Sessão de questões"}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Questão <span className="num">{i + 1}</span> <span className="font-normal text-apagado">de {questoes.length}</span></h1>
+          <p className="lbl">{simulado ? "Simulado" : "Sessão de questões"}{revendo ? " · revendo questão respondida" : ""}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Questão <span className="num">{k + 1}</span> <span className="font-normal text-apagado">de {questoes.length}</span></h1>
+        </div>
+        <div className="flex items-center gap-1" role="group" aria-label="Navegar entre questões">
+          <Botao variante="secundario" disabled={!podeVoltar} onClick={() => irPara(k - 1)} title="Voltar à questão anterior (tecla ←)" aria-label="Questão anterior">‹ Anterior</Botao>
+          <Botao variante="secundario" disabled={!podeAvancar} onClick={() => irPara(k + 1)} title="Avançar uma questão, até a atual (tecla →)" aria-label="Questão seguinte">Seguinte ›</Botao>
         </div>
         {restante !== null && <span className={`num rounded-full px-3 py-1 text-sm font-semibold ${restante < 300 ? "bg-acento/15 text-acento-texto" : "bg-linha-suave"}`}>{relogio(restante)}</span>}
         {simulado && <Botao variante="secundario" onClick={() => setI(questoes.length)}>Encerrar</Botao>}
       </header>
-      <Trilha total={questoes.length} respostas={respostas} atual={i} simulado={simulado} />
+      <Trilha total={questoes.length} respostas={respostas} atual={i} vendo={k} simulado={simulado} aoEscolher={irPara} />
       <div className="mt-6 grid grid-cols-[1fr_260px] items-start gap-6">
-      {!q ? <p className="text-apagado">Carregando…</p> : (
-        <article className="rounded-xl border border-linha bg-superficie p-6">
+      {!mostrada ? <p className="text-apagado">Carregando…</p> : (
+        <article key={mostrada.id} className="rounded-xl border border-linha bg-superficie p-6">
           <header className="mb-4 flex flex-wrap items-center gap-2">
-            {bq.ehInedita(q) ? <SeloInedita /> : (
-            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${q.banca ? "bg-tinta text-superficie" : "bg-linha-suave text-apagado"}`}>
-              {q.banca ?? (q.bancaProvavel ? `${q.bancaProvavel.banca} (provável)` : "Banca não informada")}{q.ano ? ` · ${q.ano}` : q.bancaProvavel ? ` · ${q.bancaProvavel.ano}` : ""}
+            {bq.ehInedita(mostrada) ? <SeloInedita /> : (
+            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${mostrada.banca ? "bg-tinta text-superficie" : "bg-linha-suave text-apagado"}`}>
+              {mostrada.banca ?? (mostrada.bancaProvavel ? `${mostrada.bancaProvavel.banca} (provável)` : "Banca não informada")}{mostrada.ano ? ` · ${mostrada.ano}` : mostrada.bancaProvavel ? ` · ${mostrada.bancaProvavel.ano}` : ""}
             </span>)}
-            {(q.topicos.length ? q.topicos : [atual.caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
-            {q.temaSugerido && <span className="text-[11px] text-apagado" title="Tema escolhido pelo classificador automático (acerta cerca de 94%)">(tema sugerido)</span>}
-            {q.aviso && <SeloAviso aviso={q.aviso} pequeno />}
-            <MarcadorFrequencia f={(q.topicos.length ? q.topicos : [atual.caminho]).map(freq).filter((f) => f !== null).sort((a, b) => b.peso - a.peso)[0] ?? null} />
+            {(mostrada.topicos.length ? mostrada.topicos : [caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
+            {mostrada.temaSugerido && <span className="text-[11px] text-apagado" title="Tema escolhido pelo classificador automático (acerta cerca de 94%)">(tema sugerido)</span>}
+            {mostrada.aviso && <SeloAviso aviso={mostrada.aviso} pequeno />}
+            <MarcadorFrequencia f={(mostrada.topicos.length ? mostrada.topicos : [caminho]).map(freq).filter((f) => f !== null).sort((a, b) => b.peso - a.peso)[0] ?? null} />
           </header>
-          <p className="whitespace-pre-line leading-relaxed">{q.enunciado}</p>
+          <p className="whitespace-pre-line leading-relaxed">{mostrada.enunciado}</p>
           <Figuras figuras={figuras} />
-          {q.tem_imagem === 1 && figuras !== null && figuras.length === 0 && <p className="mt-3 rounded-lg bg-linha-suave px-3 py-2 text-xs text-apagado">Esta questão tem imagem, que ainda não está no seu banco de questões.</p>}
-          {q.tipo === "discursiva" || q.alternativas.length === 0 ? (
-            <div className="mt-5 flex gap-2">
-              <Botao variante="secundario" onClick={() => responder(null)}>Ver gabarito</Botao>
+          {mostrada.tem_imagem === 1 && figuras !== null && figuras.length === 0 && <p className="mt-3 rounded-lg bg-linha-suave px-3 py-2 text-xs text-apagado">Esta questão tem imagem, que ainda não está no seu banco de questões.</p>}
+          {mostrada.tipo === "discursiva" || mostrada.alternativas.length === 0 ? (
+            !revendo && <div className="mt-5 flex gap-2">
+              <Botao variante="secundario" disabled={escolha !== null} onClick={() => responder(null)}>Ver gabarito</Botao>
             </div>
           ) : (
             <ol className="mt-5 space-y-2">
-              {q.alternativas.map((a) => {
-                const certa = revelar && a.letra === q.gabarito;
-                const errada = revelar && a.letra === escolha && a.letra !== q.gabarito;
+              {mostrada.alternativas.map((a) => {
+                const certa = revelar && a.letra === mostrada.gabarito;
+                const errada = revelar && a.letra === escolhaMostrada && a.letra !== mostrada.gabarito;
+                // No simulado o gabarito fica escondido: ao rever, só marca a alternativa que você escolheu.
+                const marcada = !revelar && revendo && a.letra === escolhaMostrada;
                 return (
                   <li key={a.letra}>
-                    <button disabled={escolha !== null} onClick={() => responder(a.letra)}
-                      className={`flex w-full gap-3 rounded-lg border px-4 py-3 text-left ${certa ? "border-acerto bg-acerto/10" : errada ? "border-acento-texto bg-acento/10" : "border-linha hover:bg-realce disabled:hover:bg-transparent"}`}>
+                    <button disabled={escolhaMostrada !== null} onClick={() => responder(a.letra)}
+                      className={`flex w-full gap-3 rounded-lg border px-4 py-3 text-left ${certa ? "border-acerto bg-acerto/10" : errada ? "border-acento-texto bg-acento/10" : marcada ? "border-tinta bg-realce" : "border-linha hover:bg-realce disabled:hover:bg-transparent"}`}>
                       <span className="font-semibold">{a.letra}</span><span>{a.texto}<Figuras figuras={figuras} local={a.letra} compacto /></span>
                     </button>
                   </li>
@@ -126,21 +159,29 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
               })}
             </ol>
           )}
-          {q.aviso && <AvisoGabarito key={q.id} aviso={q.aviso} questaoRef={q.ref} detalhes={revelar} />}
+          {mostrada.aviso && <AvisoGabarito key={mostrada.id} aviso={mostrada.aviso} questaoRef={mostrada.ref} detalhes={revelar} />}
           {revelar && <Figuras figuras={figuras} local="comentario" />}
-          {revelar && <Comentarios textos={q.comentarios} />}
-          {revelar && bq.ehInedita(q) && <BaseadaEm banco={banco} questaoId={q.id} />}
-          {bq.ehInedita(q) && <div className="mt-3"><ReportarErro key={q.id} questaoRef={q.ref} /></div>}
+          {revelar && <Comentarios textos={mostrada.comentarios} />}
+          {revelar && bq.ehInedita(mostrada) && <BaseadaEm banco={banco} questaoId={mostrada.id} />}
+          {bq.ehInedita(mostrada) && <div className="mt-3"><ReportarErro key={mostrada.id} questaoRef={mostrada.ref} /></div>}
+          {revendo && simulado && (
+            <div className="mt-5 flex items-center justify-between">
+              <p className="text-sm text-apagado">Sua resposta: <span className="font-semibold text-tinta">{revendo.resposta ?? "—"}</span>. O gabarito aparece no fim do simulado.</p>
+              <Botao onClick={() => irPara(i)}>Ir para a questão atual ({i + 1})</Botao>
+            </div>
+          )}
           {revelar && (
             <div className="mt-5 flex items-center justify-between">
-              <p className={`text-sm font-semibold ${q.gabarito && escolha === q.gabarito ? "text-acerto" : "text-acento-texto"}`}>
-                {q.gabarito ? (escolha === q.gabarito ? "Acertou." : `Gabarito: ${q.gabarito}.`) : "Sem gabarito no banco (anulada ou discursiva)."}
+              <p className={`text-sm font-semibold ${mostrada.gabarito && escolhaMostrada === mostrada.gabarito ? "text-acerto" : "text-acento-texto"}`}>
+                {mostrada.gabarito ? (escolhaMostrada === mostrada.gabarito ? "Acertou." : `Gabarito: ${mostrada.gabarito}.`) : "Sem gabarito no banco (anulada ou discursiva)."}
               </p>
               <div className="flex items-center gap-2">
-                {q.gabarito && escolha !== q.gabarito && (cardCriado
+                {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && (criados.has(mostrada.id)
                   ? <span className="text-xs text-apagado">Card criado em "Erros de questões"</span>
-                  : <Botao variante="secundario" onClick={async () => { await cardDoErro(db, erroDe(q, escolha, atual.caminho)); setCardCriado(true); }}>Criar flashcard</Botao>)}
-                <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>
+                  : <Botao variante="secundario" onClick={async () => { await cardDoErro(db, erroDe(mostrada, escolhaMostrada || null, caminho)); marcarCriado(mostrada.id); }}>Criar flashcard</Botao>)}
+                {revendo
+                  ? <Botao onClick={() => irPara(i)}>Ir para a questão atual ({i + 1})</Botao>
+                  : <Botao onClick={() => setI(i + 1)}>{i + 1 < questoes.length ? "Próxima" : "Ver resultado"}</Botao>}
               </div>
             </div>
           )}
@@ -169,6 +210,7 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
             <input type="checkbox" className="h-4 w-4 accent-[var(--color-tinta)]" checked={cardsAuto}
               onChange={(e) => { setCardsAuto(e.target.checked); void repo.salvarAjustes(db, { cardsDosErros: e.target.checked }); }} />
           </label>
+          <p className="mt-3 border-t border-linha-suave pt-3 text-[12px] text-apagado">Use ← e → (ou clique na trilha) para rever as questões já respondidas.</p>
         </div>
       </aside>
       </div>
@@ -176,8 +218,9 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
   );
 }
 
-/** Uma barrinha por questão: preta = acerto, laranja-escuro = erro, laranja = atual, cinza = por vir. No simulado não revela acertos. */
-function Trilha({ total, respostas, atual, simulado }: { total: number; respostas: Resposta[]; atual: number; simulado: boolean }) {
+/** Uma barrinha por questão: preta = acerto, laranja-escuro = erro, laranja = atual, cinza = por vir. No simulado não revela acertos.
+ *  As já respondidas (e a atual) são clicáveis; a que está na tela fica sublinhada. */
+function Trilha({ total, respostas, atual, vendo, simulado, aoEscolher }: { total: number; respostas: Resposta[]; atual: number; vendo: number; simulado: boolean; aoEscolher: (k: number) => void }) {
   const cor = (k: number) => {
     if (k < respostas.length) return simulado ? "bg-tinta-2" : respostas[k].acertou ? "bg-tinta" : "bg-acento-texto";
     if (k === atual) return "bg-acento";
@@ -185,8 +228,16 @@ function Trilha({ total, respostas, atual, simulado }: { total: number; resposta
   };
   const acertos = respostas.filter((r) => r.acertou).length;
   return (
-    <div className="flex gap-[3px]" role="img" aria-label={simulado ? `${respostas.length} de ${total} respondidas` : `${acertos} acertos e ${respostas.length - acertos} erros em ${respostas.length} respondidas, de ${total}`}>
-      {Array.from({ length: total }, (_, k) => <div key={k} className={`h-1 min-w-[2px] flex-1 rounded-sm ${cor(k)}`} />)}
+    <div className="flex gap-[3px]" role="group" aria-label={simulado ? `${respostas.length} de ${total} respondidas` : `${acertos} acertos e ${respostas.length - acertos} erros em ${respostas.length} respondidas, de ${total}`}>
+      {Array.from({ length: total }, (_, k) => {
+        const clicavel = k <= atual;
+        return (
+          <button key={k} type="button" disabled={!clicavel} onClick={() => aoEscolher(k)} aria-label={`Questão ${k + 1}`} aria-current={k === vendo ? "step" : undefined}
+            className={`group min-w-[2px] flex-1 py-1.5 ${clicavel ? "cursor-pointer" : "cursor-default"}`} title={clicavel ? `Questão ${k + 1}` : undefined}>
+            <div className={`rounded-sm ${cor(k)} ${k === vendo ? "h-2" : "h-1 group-enabled:group-hover:h-2"} transition-[height]`} />
+          </button>
+        );
+      })}
     </div>
   );
 }
