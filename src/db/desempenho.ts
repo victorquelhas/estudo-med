@@ -1,6 +1,6 @@
 import type { Db } from "./tipos";
 import type { Card } from "./flashcards";
-import { criarCardDoErro } from "./flashcards";
+import { baralhoDosErros, cardDoErroNoBaralho, criarCardDoErro } from "./flashcards";
 import { caminhoNoApp, obterQuestao } from "./questoes";
 import { dataLocal, normalizar } from "./repo";
 import { topicoPorCaminho, type Cand } from "./materias";
@@ -334,17 +334,18 @@ export async function gerarCardsDosErros(db: Db, banco: Db, temas: Pick<TemaDese
   let criados = 0;
   const guids: string[] = [];
   const feitas = new Set<string>();
+  const baralho = await baralhoDosErros(db);
   for (const t of temas) {
     const topicoId = await topicoPorCaminho(db, t.caminho);
     for (const ref of t.erradas) {
       if (criados >= limite || feitas.has(ref)) continue;
       feitas.add(ref);
-      const [ja] = await db.select<{ guid: string }>("SELECT guid FROM cards WHERE questao_ref = ? AND origem = 'erro'", [ref]);
-      if (ja) { guids.push(ja.guid); continue; }
+      const ja = await cardDoErroNoBaralho(db, ref, baralho);
+      if (ja) { guids.push(ja); continue; }
       const [linha] = await banco.select<{ id: number }>(ref.startsWith("id:") ? "SELECT id FROM questoes WHERE id = ?" : "SELECT id FROM questoes WHERE codigo_ext = ?", [ref.startsWith("id:") ? Number(ref.slice(3)) : ref]);
       const q = linha && (await obterQuestao(banco, linha.id));
       if (!q || !q.gabarito || !q.alternativas.length) continue;
-      const id = await criarCardDoErro(db, { ref, enunciado: q.enunciado, banca: q.banca, ano: q.ano, alternativas: q.alternativas, gabarito: q.gabarito, resposta: resposta.get(ref) ?? null, caminho: t.caminho, comentarios: q.comentarios }, topicoId);
+      const id = await criarCardDoErro(db, { ref, enunciado: q.enunciado, banca: q.banca, ano: q.ano, alternativas: q.alternativas, gabarito: q.gabarito, resposta: resposta.get(ref) ?? null, caminho: t.caminho, comentarios: q.comentarios }, topicoId, baralho);
       if (id) {
         criados++;
         const [c] = await db.select<{ guid: string }>("SELECT guid FROM cards WHERE id = ?", [id]);
