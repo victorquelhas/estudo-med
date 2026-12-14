@@ -105,6 +105,16 @@ CREATE TABLE comentarios (
   fonte_consultada INTEGER  -- 1 = a IA abriu o documento; 0 = citou sem conferir
 );
 
+-- Questões mantidas no banco com aviso: o gabarito oficial não bate mais com as fontes atuais.
+-- O app mostra o aviso (motivo e fonte depois de responder) e deixa o usuário ocultá-las.
+CREATE TABLE questao_avisos (
+  questao_id INTEGER PRIMARY KEY REFERENCES questoes(id),
+  tipo       TEXT NOT NULL CHECK (tipo IN ('gabarito_desatualizado','gabarito_discutivel')),
+  motivo     TEXT NOT NULL,
+  fonte      TEXT,
+  criado_em  TEXT DEFAULT (datetime('now'))
+);
+
 -- Busca de texto completo
 CREATE VIRTUAL TABLE questoes_fts USING fts5(enunciado, alternativas, tags, content='');
 

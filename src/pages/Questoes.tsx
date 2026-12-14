@@ -90,7 +90,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
   const [paraRever, setParaRever] = useState<number | null>(null);
   const iniciarRevisao = () => rodar(async () => {
     const lista = await rq.questoesParaRever(db);
-    const cands = (await mt.candidatasPorRefs(banco, lista.map((x) => x.ref))).map((c) => ({ ...c, jaFeita: true }));
+    const cands = (await bq.semOcultas(db, banco, await mt.candidatasPorRefs(banco, lista.map((x) => x.ref)))).map((c) => ({ ...c, jaFeita: true }));
     if (!cands.length) { setErro("Nenhuma questão para rever agora."); return; }
     setSessao({ modo: "tema", questoes: cands, porOrigem: { propria: 0, irmas: 0, outras: cands.length }, segundos: null });
   });
@@ -146,7 +146,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
     const feitas = await bq.questoesFeitas(db);
     if (usandoMateria) {
       // Questões da matéria: os temas dela, menos as que o usuário tirou, mais as que adicionou.
-      const todas = (await mt.soAsDoEstudo(db, await mt.questoesDasMaterias(db, banco, materia!.materiaIds ?? [materia!.materiaId]), escopo)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
+      const todas = (await bq.semOcultas(db, banco, await mt.soAsDoEstudo(db, await mt.questoesDasMaterias(db, banco, materia!.materiaIds ?? [materia!.materiaId]), escopo))).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
       if (todas.length === 0) { setErro("Essa matéria ainda não tem questões. Escolha os temas dela em Matérias."); return; }
       const u = aplicarUsoDasBancas(uso, perfis, todas);
       const r = escolherQuestoes(u.perfis, u.cands, n);
@@ -157,7 +157,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
       : modo === "simulado" && tipoSim === "tema" ? { topicos: temasSim } : {};
     // Valem só as questões que o usuário deixou marcadas em cada tema (na aba Temas da matéria).
     // No treino, os simulados usam todas; no modo semestre, as listas e os simulados seguem a escolha do semestre.
-    const todas = await bq.listarCandidatas(banco, filtro);
+    const todas = await bq.semOcultas(db, banco, await bq.listarCandidatas(banco, filtro));
     const cands = (modo === "simulado" && modoApp === "treino" ? todas : await mt.soAsDoEstudo(db, todas, escopo)).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
     if (cands.length === 0) { setErro("Nenhuma questão com esse filtro."); return; }
     const segundos = modo === "simulado" && cronometro ? Math.max(1, Number(minutos) || 0) * 60 : null;
@@ -174,7 +174,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
       let questoes = r.questoes as Cand[];
       let ineditas = { trocadas: 0, pedidas: 0 };
       if (ineditasPct > 0) {
-        const pool = (await bq.listarCandidatas(banco, { ...filtro, ineditas: "so" })).filter((c) => !reportadas.has(c.ref));
+        const pool = (await bq.semOcultas(db, banco, await bq.listarCandidatas(banco, { ...filtro, ineditas: "so" }))).filter((c) => !reportadas.has(c.ref));
         const m = misturarIneditas(questoes, pool, ineditasPct / 100, { livre: tipoSim === "tema" });
         questoes = m.questoes; ineditas = { trocadas: m.trocadas, pedidas: m.pedidas };
       }

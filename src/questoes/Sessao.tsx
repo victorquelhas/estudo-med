@@ -13,6 +13,7 @@ import { Figuras, useFiguras } from "./Figuras";
 import { useBanco } from "../contexto";
 import { Botao } from "../components/ui";
 import { BaseadaEm, Comentarios, ReportarErro, SeloInedita } from "./Ineditas";
+import { AvisoGabarito, SeloAviso } from "./AvisoGabarito";
 import { MarcadorFrequencia, useFrequencia } from "./Frequencia";
 import type { Cand } from "../db/materias";
 
@@ -99,6 +100,7 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
             </span>)}
             {(q.topicos.length ? q.topicos : [atual.caminho]).map((t) => <span key={t} className="text-xs text-apagado">{t}</span>)}
             {q.temaSugerido && <span className="text-[11px] text-apagado" title="Tema escolhido pelo classificador automático (acerta cerca de 94%)">(tema sugerido)</span>}
+            {q.aviso && <SeloAviso aviso={q.aviso} pequeno />}
             <MarcadorFrequencia f={(q.topicos.length ? q.topicos : [atual.caminho]).map(freq).filter((f) => f !== null).sort((a, b) => b.peso - a.peso)[0] ?? null} />
           </header>
           <p className="whitespace-pre-line leading-relaxed">{q.enunciado}</p>
@@ -124,6 +126,7 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
               })}
             </ol>
           )}
+          {q.aviso && <AvisoGabarito key={q.id} aviso={q.aviso} questaoRef={q.ref} detalhes={revelar} />}
           {revelar && <Figuras figuras={figuras} local="comentario" />}
           {revelar && <Comentarios textos={q.comentarios} />}
           {revelar && bq.ehInedita(q) && <BaseadaEm banco={banco} questaoId={q.id} />}
@@ -225,7 +228,9 @@ function Resultado({ banco, questoes, simulado, cardsAuto, respostas, total, esg
             <span className={`mr-2 font-semibold ${r.acertou ? "text-acerto" : "text-acento-texto"}`}>{r.acertou ? "✓" : "✗"}</span>
             {bq.ehInedita(r.questao) ? <SeloInedita pequeno /> : <span className="font-medium">{r.questao.banca ?? "Banca não informada"}{r.questao.ano ? ` · ${r.questao.ano}` : ""}</span>}
             <span className="text-apagado"> · sua resposta {r.resposta ?? "—"}, gabarito {r.questao.gabarito ?? "—"}</span>
+            {r.questao.aviso && <> <SeloAviso aviso={r.questao.aviso} pequeno /></>}
             <p className="mt-1 line-clamp-2 text-apagado">{r.questao.enunciado}</p>
+            {r.questao.aviso && <AvisoGabarito aviso={r.questao.aviso} questaoRef={r.questao.ref} detalhes />}
             {bq.ehInedita(r.questao) && <>
               <Comentarios textos={r.questao.comentarios} />
               <BaseadaEm banco={banco} questaoId={r.questao.id} />

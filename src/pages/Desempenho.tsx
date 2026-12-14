@@ -124,7 +124,7 @@ export function PaginaDesempenho() {
     if (!escolhidos.length) throw new Error("Marque pelo menos um tema.");
     const n = Math.max(1, Math.min(200, Number(totalTexto) || 20));
     const topicos = escolhidos.map((t) => ({ especialidade: t.especialidade, topico: t.topico }));
-    const cands = await mt.soAsDoEstudo(db, await bq.listarCandidatas(banco, { topicos }), escopo);
+    const cands = await bq.semOcultas(db, banco, await mt.soAsDoEstudo(db, await bq.listarCandidatas(banco, { topicos }), escopo));
     const ultimaVez = new Map(dados.historico.tentativas.map((t) => [t.ref, t.quando]));
     const serie = dp.montarSerie(cands, new Map(escolhidos.map((t) => [t.caminho, dp.pesoDoTema(t)])), n, {
       erradas: new Set(escolhidos.flatMap((t) => t.erradas)), ultimaVez,
