@@ -8,6 +8,7 @@ import * as mt from "../db/materias";
 import { Botao, Campo, Erro } from "./ui";
 import { BuscaTema } from "../pages/Importar";
 import { Figuras, useFiguras } from "../questoes/Figuras";
+import { CorpoDoComentario } from "../questoes/Resolucao";
 import * as repo from "../db/repo";
 import { ehBancaAlvo } from "../simulado/planejar";
 
@@ -174,6 +175,7 @@ export function EditorQuestao({ banco, id, especialidade, topico, aoFechar }: { 
           <p className="flex-1 rounded-lg bg-fundo/60 px-3 py-1.5 text-tinta-2">{a.texto}</p>
         </div>
       ))}
+      <ComentarioDaQuestao questao={q} figuras={figuras} />
       <Erro mensagem={erro} />
       <div className="flex flex-wrap items-center gap-2">
         <Botao onClick={() => rodar(async () => {
@@ -192,5 +194,22 @@ export function EditorQuestao({ banco, id, especialidade, topico, aoFechar }: { 
         }} />
       </div>
     </div>
+  );
+}
+
+/** Comentário da questão no editor (aberto; dá para recolher), com a fonte. */
+function ComentarioDaQuestao({ questao, figuras }: { questao: Questao; figuras: ReturnType<typeof useFiguras> }) {
+  const n = questao.comentarios?.length ?? 0;
+  if (!n) return <p className="border-t border-linha-suave pt-2 text-xs text-apagado">Esta questão ainda não tem comentário no banco.</p>;
+  return (
+    <details className="group border-t border-linha-suave pt-2" open>
+      <summary className="cursor-pointer select-none text-xs font-medium text-tinta-2 hover:text-tinta">
+        <span className="group-open:hidden">Mostrar comentário e fonte</span><span className="hidden group-open:inline">Esconder comentário</span>
+      </summary>
+      <div className="mt-2 rounded-lg border border-linha-suave bg-fundo/40 px-4 py-3">
+        <Figuras figuras={figuras} local="comentario" compacto />
+        <CorpoDoComentario comentarios={questao.comentarios!} compacto />
+      </div>
+    </details>
   );
 }
