@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { BotaoVerAula } from "../videoaulas/BotaoVerAula";
 import { save } from "@tauri-apps/plugin-dialog";
 import * as repo from "../db/repo";
 import * as bq from "../db/questoes";
@@ -164,6 +165,7 @@ export function Sessao({ banco, modo, questoes, porOrigem, segundos, aoSair }: {
             <Resolucao questao={mostrada} escolha={escolhaMostrada ?? ""}
               figuras={<Figuras figuras={figuras} local="comentario" />}
               acoes={<>
+                {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && <BotaoVerAula caminhos={[...mostrada.topicos, caminho]} />}
                 {mostrada.gabarito && escolhaMostrada !== mostrada.gabarito && (criados.has(mostrada.id)
                   ? <span className="text-xs text-tinta-2">Card criado em "Erros de questões"</span>
                   : <Botao variante="secundario" onClick={async () => { await cardDoErro(db, erroDe(mostrada, escolhaMostrada || null, caminho)); marcarCriado(mostrada.id); }}>Criar flashcard</Botao>)}
@@ -277,6 +279,7 @@ function Resultado({ banco, questoes, simulado, cardsAuto, respostas, total, esg
             <span className="text-apagado"> · sua resposta {r.resposta ?? "—"}, gabarito {r.questao.gabarito ?? "—"}</span>
             {r.questao.aviso && <> <SeloAviso aviso={r.questao.aviso} pequeno /></>}
             <p className="mt-1 line-clamp-2 text-apagado">{r.questao.enunciado}</p>
+            {!r.acertou && <BotaoVerAula caminhos={r.questao.topicos} pequeno />}
             {r.questao.aviso && <AvisoGabarito aviso={r.questao.aviso} questaoRef={r.questao.ref} detalhes />}
             {bq.ehInedita(r.questao) ? <>
               <Comentarios textos={r.questao.comentarios} />

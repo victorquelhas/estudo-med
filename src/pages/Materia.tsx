@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { AbaAulas } from "../videoaulas/AbaAulas";
 import * as repo from "../db/repo";
 import * as mt from "../db/materias";
 import * as ini from "../db/inicio";
@@ -32,7 +33,7 @@ function Bolinha({ s }: { s: Status }) {
 
 interface LinhaTema { tema: TopicoDaMateria; especialidade: string; topico: string; noBanco: number | null; feitas: number; acertos: number; cards: number; status: Status }
 
-const ABAS: [AbaMateria, string][] = [["geral", "Visão geral"], ["temas", "Temas"], ["cards", "Cards"], ["materiais", "Materiais"]];
+const ABAS: [AbaMateria, string][] = [["geral", "Visão geral"], ["temas", "Temas"], ["cards", "Cards"], ["materiais", "Materiais"], ["aulas", "Aulas"]];
 
 /**
  * A casa da matéria: tudo dela fica aqui, em abas. Visão geral (números, tabela dos temas,
@@ -119,6 +120,7 @@ export function PaginaMateria({ materiaId, abaInicial = "geral" }: { materiaId: 
       {aba === "temas" && <AbaTemas materia={materia} aoMudar={() => void carregar()} />}
       {aba === "cards" && <AbaCards materiaId={materiaId} />}
       {aba === "materiais" && <AbaMateriais materiaId={materiaId} />}
+      {aba === "aulas" && <AbaAulas materiaId={materiaId} />}
       {aba === "geral" && <>
       <section className="mb-6 grid grid-cols-4 gap-px overflow-hidden rounded-xl border border-linha bg-linha">
         {[

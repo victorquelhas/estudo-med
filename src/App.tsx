@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { BancoContexto, ModoContexto } from "./contexto";
-import { abrirBanco } from "./db/tauri";
+import { abrirBanco, lerTextoUrl } from "./db/tauri";
+import { JanelaAula } from "./videoaulas/JanelaAula";
+import { carregarCatalogo } from "./videoaulas/catalogo";
 import { listarMaterias, obterProvasAlvo, obterSemestreAtual, salvarAjustes, semearProvas, semearTopicosSeVazio, type Modo } from "./db/repo";
 import type { Db } from "./db/tipos";
 import { navegar, ouvirNavegacao, type Pagina, type Rota } from "./navegacao";
@@ -138,6 +140,8 @@ export default function App() {
         await semearTopicosSeVazio(d);
         await semearProvas(d);
         setDb(d);
+        // Catálogo de videoaulas: o guardado agora; o da internet, no máximo uma vez por dia, sem atrasar a abertura.
+        setTimeout(() => void carregarCatalogo(d, lerTextoUrl).catch(() => {}), 3000);
       })
       .catch((e) => setFalha(String(e)));
   }, []);
@@ -198,6 +202,7 @@ export default function App() {
       <AvisoBancoNovo />
       <AvisoAppNovo />
       <ReaplicarApendices />
+      <JanelaAula />
       <TutorialPrimeiroUso key={modo} tipo={modo} />
       </ModoContexto.Provider>
     </BancoContexto.Provider>

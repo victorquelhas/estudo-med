@@ -1,0 +1,828 @@
+{
+ "formato": "estudo-med/videoaulas",
+ "versao": "2026-12-14",
+ "atualizadoEm": "2026-12-14",
+ "temas": [
+  {
+   "nome": "Pesquisa epidemiológica e medidas de associação",
+   "caminhos": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Não há diretriz: é conteúdo de livro-texto de epidemiologia."
+  },
+  {
+   "nome": "Distúrbios hipertensivos da gestação",
+   "caminhos": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "diretriz": {
+    "titulo": "Protocolo FEBRASGO nº 8: Pré-eclâmpsia/eclâmpsia (2018)",
+    "url": "https://www.febrasgo.org.br/images/pec/Protocolos-assistenciais/2020-Pr-Eclmpsia.pdf",
+    "aviso": "Conferir versão mais nova"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Imunizações",
+   "caminhos": [
+    "Pediatria › Imunizações"
+   ],
+   "diretriz": {
+    "titulo": "Instrução Normativa do Calendário Nacional de Vacinação 2026",
+    "url": "https://www.gov.br/saude/pt-br/composicao/svsa/pni/calendario-tecnico/instrucao-normativa-que-instrui-o-calendario-nacional-de-vacinacao-2026",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "HIV",
+   "caminhos": [
+    "Infectologia › HIV"
+   ],
+   "diretriz": {
+    "titulo": "PCDT para manejo da infecção pelo HIV em adultos, módulo 1: tratamento",
+    "url": "https://www.gov.br/conitec/pt-br/midias/protocolos/PCDTManejodaInfecopeloHIVemAdultosMdulo1Tratamento.pdf",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "DRGE",
+   "caminhos": [
+    "Gastroenterologia › DRGE"
+   ],
+   "diretriz": {
+    "titulo": "ACG Clinical Guideline: GERD (2022), texto completo grátis",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/8754510",
+    "aviso": "Em inglês"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Tuberculose",
+   "caminhos": [
+    "Infectologia › Tuberculose"
+   ],
+   "diretriz": {
+    "titulo": "Manual de recomendações para o controle da tuberculose no Brasil, 2ª ed. (2019)",
+    "url": "https://portaldeboaspraticas.iff.fiocruz.br/wp-content/uploads/2021/04/manual_recomendacoes_controle_tuberculose_brasil_2_ed.pdf",
+    "aviso": "Conferir notas técnicas recentes"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Meningites",
+   "caminhos": [
+    "Infectologia › Meningites"
+   ],
+   "diretriz": {
+    "titulo": "Diretrizes para enfrentamento das meningites até 2030 (Ministério da Saúde, 2024)",
+    "url": "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/guias-e-manuais/2024/diretrizes-para-enfrentamento-das-meningites-ate-2030.pdf",
+    "aviso": "Foco em vigilância"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Sífilis na gestação e congênita",
+   "caminhos": [
+    "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas"
+   ],
+   "diretriz": {
+    "titulo": "PCDT Prevenção da transmissão vertical do HIV, sífilis e hepatites virais (atualizado em jan/2025)",
+    "url": "https://www.gov.br/saude/pt-br/assuntos/pcdt/p/prevencao-da-transmissao-vertical-do-hiv-sifilis-e-hepatites-virais/view",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Transtornos de humor",
+   "caminhos": [
+    "Psiquiatria › Transtornos de humor"
+   ],
+   "diretriz": {
+    "titulo": "CANMAT/ISBD 2018: tratamento do transtorno bipolar, texto completo grátis",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5947163/",
+    "aviso": "Em inglês"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Choque",
+   "caminhos": [
+    "Cirurgia › Choque"
+   ],
+   "diretriz": {
+    "titulo": "Surviving Sepsis Campaign 2026 (choque séptico)",
+    "url": "https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026",
+    "aviso": "Choque no trauma: o ATLS não é gratuito"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Cirurgia vascular",
+   "caminhos": [
+    "Cirurgia › Cirurgia Vascular"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "As diretrizes da SBACV são gratuitas no site da sociedade; entram na checagem."
+  },
+  {
+   "nome": "Atenção Primária à Saúde no Brasil",
+   "caminhos": [
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil"
+   ],
+   "diretriz": {
+    "titulo": "Política Nacional de Atenção Básica (Portaria nº 2.436/2017)",
+    "url": "https://bvsms.saude.gov.br/bvs/saudelegis/gm/2017/prt2436_22_09_2017.html",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Princípios e diretrizes do SUS",
+   "caminhos": [
+    "Medicina Preventiva › Princípios e Diretrizes do SUS"
+   ],
+   "diretriz": {
+    "titulo": "Lei nº 8.080/1990 (Lei Orgânica da Saúde), texto atualizado",
+    "url": "https://www.planalto.gov.br/ccivil_03/leis/l8080.htm",
+    "aviso": null
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Parasitoses",
+   "caminhos": [
+    "Infectologia › Parasitoses"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Sem diretriz própria; o tratamento segue o que está nas aulas e nos livros de infectologia."
+  },
+  {
+   "nome": "Pré-natal",
+   "caminhos": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "diretriz": {
+    "titulo": "Caderno de Atenção Básica nº 32: Atenção ao pré-natal de baixo risco",
+    "url": "https://portaldeboaspraticas.iff.fiocruz.br/biblioteca/atencao-ao-pre-natal-de-baixo-risco/",
+    "aviso": "De 2012; exames mudaram desde então"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Planejamento familiar",
+   "caminhos": [
+    "Ginecologia › Planejamento Familiar"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Critérios de elegibilidade da OMS (em inglês) entram na checagem."
+  },
+  {
+   "nome": "Climatério",
+   "caminhos": [
+    "Ginecologia › Climatério"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "Posicionamento da FEBRASGO/Sobrac sobre terapia hormonal entra na checagem."
+  },
+  {
+   "nome": "Rastreamento do câncer de colo uterino",
+   "caminhos": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "diretriz": {
+    "titulo": "Diretrizes para o rastreamento do câncer do colo do útero 2025 (INCA)",
+    "url": "https://ninho.inca.gov.br/jspui/bitstream/123456789/17858/3/Diretrizes%20para%20o%20Rastreamento%20do%20c%c3%a2ncer%20do%20colo%20do%20%c3%batero_2025_completo.pdf",
+    "aviso": "Parte II em consulta pública em 2026"
+   },
+   "notaDiretriz": null
+  },
+  {
+   "nome": "Traumatismo cranioencefálico",
+   "caminhos": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "diretriz": null,
+   "notaDiretriz": "O ATLS não é gratuito; as aulas cobrem a 11ª edição."
+  },
+  {
+   "nome": "Câncer de mama",
+   "caminhos": [
+    "Ginecologia › Câncer de mama"
+   ],
+   "diretriz": {
+    "titulo": "Ministério da Saúde: mamografia recomendada a partir dos 40 anos (set/2025)",
+    "url": "https://agenciagov.ebc.com.br/noticias/202509/ministerio-da-saude-padroniza-informacoes-para-acesso-ao-exame-de-mamografia-no-sus",
+    "aviso": "Notícia oficial; nota técnica no INCA"
+   },
+   "notaDiretriz": null
+  }
+ ],
+ "aulas": [
+  {
+   "id": "fbFQ0KkvKbI",
+   "titulo": "Questões comentadas de estudos epidemiológicos e medidas de associação",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 86,
+   "publicada": "2024-02-27",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "6P-yeuSAoQk",
+   "titulo": "Revisando com questões: testes diagnósticos",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 110,
+   "publicada": "2023-09-23",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+   ],
+   "ordem": 1,
+   "obs": "Tema vizinho (testes diagnósticos), também muito cobrado."
+  },
+  {
+   "id": "eDy4trxx-3o",
+   "titulo": "Medidas de associação em estudos epidemiológicos",
+   "canal": "Dra. Camila Lucena",
+   "idioma": "pt",
+   "duracaoMin": 19,
+   "publicada": "2020-05-04",
+   "cursinho": false,
+   "temas": [
+    "Medicina Preventiva › Pesquisa Epidemiológica e Medidas de Associação"
+   ],
+   "ordem": 2,
+   "obs": "Aula teórica, para quem quer a base antes das questões."
+  },
+  {
+   "id": "ClR5O4pYWRo",
+   "titulo": "Trilha da Aprovação TEGO 2024: síndromes hipertensivas na gestação",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 55,
+   "publicada": "2023-11-04",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "AEZZPRke9_o",
+   "titulo": "Síndromes hipertensivas na gestação | Aprendendo com questões",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 42,
+   "publicada": "2025-03-12",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "EMDIQHw601Y",
+   "titulo": "Encontro com Especialistas 21/03/2025: síndromes hipertensivas na gestação",
+   "canal": "Portal de Boas Práticas IFF/Fiocruz",
+   "idioma": "pt",
+   "duracaoMin": 76,
+   "publicada": "2025-03-21",
+   "cursinho": false,
+   "temas": [
+    "Obstetrícia › Distúrbios Hipertensivos da Gestação"
+   ],
+   "ordem": 2,
+   "obs": "Fonte pública, com a conduta atualizada."
+  },
+  {
+   "id": "GB36R5Nl2Ts",
+   "titulo": "Aula Resumo ENAMED: Imunizações",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 65,
+   "publicada": "2026-01-16",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Imunizações"
+   ],
+   "ordem": 0,
+   "obs": "Pode não ter as mudanças de setembro de 2026."
+  },
+  {
+   "id": "PsMj6whsQM4",
+   "titulo": "Calendário vacinal 2026: atualizações de setembro de 2026",
+   "canal": "Fernanda Barboza, Concursos e Residências",
+   "idioma": "pt",
+   "duracaoMin": 49,
+   "publicada": "2026-09-08",
+   "cursinho": true,
+   "temas": [
+    "Pediatria › Imunizações"
+   ],
+   "ordem": 1,
+   "obs": "Só as mudanças do calendário de 2026."
+  },
+  {
+   "id": "s2_fmGRvgEQ",
+   "titulo": "HIV/AIDS (parte 1): definição, etiologia e transmissão (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2018-03-19",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › HIV"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "iDdGDfOmiFI",
+   "titulo": "R+ Prime Class Clínica Médica: HIV",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 55,
+   "publicada": "2025-04-22",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › HIV"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "ne1BDhdvIdo",
+   "titulo": "HIV e suas manifestações | Aprendendo com questões: Clínica Médica",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 31,
+   "publicada": "2023-07-06",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › HIV"
+   ],
+   "ordem": 2,
+   "obs": "No formato de questões."
+  },
+  {
+   "id": "gt-YQcfBqRQ",
+   "titulo": "Doença do refluxo gastroesofágico | Revisando Gastroenterologia",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 34,
+   "publicada": "2021-05-05",
+   "cursinho": true,
+   "temas": [
+    "Gastroenterologia › DRGE"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "IkMs1V4BnDA",
+   "titulo": "Tuberculose (parte 1): etiologia, fisiopatologia e manifestações clínicas (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 27,
+   "publicada": "2018-03-22",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Tuberculose"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "laTgf7NhoZ4",
+   "titulo": "Webpalestra: tuberculose, diagnóstico, tratamento e seguimento",
+   "canal": "Saúde Digital UFSC",
+   "idioma": "pt",
+   "duracaoMin": 62,
+   "publicada": "2023-03-28",
+   "cursinho": false,
+   "temas": [
+    "Infectologia › Tuberculose"
+   ],
+   "ordem": 1,
+   "obs": "Fonte pública, com o esquema do Ministério."
+  },
+  {
+   "id": "xuU38h6m3BE",
+   "titulo": "Meningite bacteriana: aula completa (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 22,
+   "publicada": "2018-02-19",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Meningites"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "LQOpSbaA3LQ",
+   "titulo": "Infecções congênitas: resumo de Pediatria, aula ao vivo",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 79,
+   "publicada": "2022-03-31",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "XvokXWA-734",
+   "titulo": "Webpalestra: diagnóstico e manejo da sífilis na gestação",
+   "canal": "Saúde Digital UFSC",
+   "idioma": "pt",
+   "duracaoMin": 71,
+   "publicada": "2025-09-26",
+   "cursinho": false,
+   "temas": [
+    "Obstetrícia › Sífilis na Gestação e Sífilis Congênitas"
+   ],
+   "ordem": 1,
+   "obs": "Fonte pública, com a conduta do Ministério."
+  },
+  {
+   "id": "hk3oRx_Yzaw",
+   "titulo": "Transtornos do humor | Revisando Psiquiatria",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 66,
+   "publicada": "2021-05-18",
+   "cursinho": true,
+   "temas": [
+    "Psiquiatria › Transtornos de humor"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "e9Os-_ZfIxU",
+   "titulo": "Aula Resumo ENAMED: trauma, choque (Prof. Antonio Rivas)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 51,
+   "publicada": "2026-02-25",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Choque"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "2z5iVsX8k18",
+   "titulo": "Choque (hipovolêmico, obstrutivo, cardiogênico...): o que você precisa saber (SanarFlix)",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 26,
+   "publicada": "2017-10-13",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Choque"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "f_mdaILppz0",
+   "titulo": "Aula Resumo ENAMED: Cirurgia Vascular",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 54,
+   "publicada": "2026-02-04",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cirurgia Vascular"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Bi9119eNSzs",
+   "titulo": "Doença arterial periférica | Revisando com Estratégia MED",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2021-10-04",
+   "cursinho": true,
+   "temas": [
+    "Cirurgia › Cirurgia Vascular"
+   ],
+   "ordem": 1,
+   "obs": "Aprofunda a doença arterial periférica; tema estável."
+  },
+  {
+   "id": "SNt-yLJOfEM",
+   "titulo": "Aula Resumo ENAMED: Atenção Primária à Saúde",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 61,
+   "publicada": "2026-01-30",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "0eDZKC6UB9M",
+   "titulo": "Atenção primária | Cortes de aula: Medicina Preventiva",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 29,
+   "publicada": "2024-05-29",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Atenção Primária à Saúde no Brasil"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "-7BIwp-bZ-k",
+   "titulo": "SUS parte II: princípios e diretrizes do SUS (Profª Bárbara D’Alegria)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 77,
+   "publicada": "2026-02-17",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Princípios e Diretrizes do SUS"
+   ],
+   "ordem": 0,
+   "obs": "Parte II de uma série, mas inteira sobre princípios e diretrizes."
+  },
+  {
+   "id": "eVV-55i8Hag",
+   "titulo": "O SUS no ENARE: princípios e diretrizes, aula atualizada 2026",
+   "canal": "Gran Cursos Saúde",
+   "idioma": "pt",
+   "duracaoMin": 68,
+   "publicada": "2026-06-17",
+   "cursinho": true,
+   "temas": [
+    "Medicina Preventiva › Princípios e Diretrizes do SUS"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "7dFLhLG9nSI",
+   "titulo": "Parasitoses intestinais | Aprendendo com questões: Clínica Médica",
+   "canal": "Eu Médico Residente",
+   "idioma": "pt",
+   "duracaoMin": 33,
+   "publicada": "2022-08-25",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Parasitoses"
+   ],
+   "ordem": 0,
+   "obs": "No formato de questões."
+  },
+  {
+   "id": "2XcuP-8p8qU",
+   "titulo": "Parasitoses intestinais: aula SanarFlix",
+   "canal": "Medicina Resumida",
+   "idioma": "pt",
+   "duracaoMin": 15,
+   "publicada": "2020-08-10",
+   "cursinho": true,
+   "temas": [
+    "Infectologia › Parasitoses"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "5ero2GV-v14",
+   "titulo": "Aula Resumo ENAMED: Pré-natal",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 71,
+   "publicada": "2026-02-05",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "-XJQGS14tVk",
+   "titulo": "Assistência ao pré-natal: o que mais cai em prova",
+   "canal": "Profª Natália Carvalho",
+   "idioma": "pt",
+   "duracaoMin": 12,
+   "publicada": "2026-01-07",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "4WqKSsva9z0",
+   "titulo": "Pré-natal completo: residência e Revalida INEP 2026",
+   "canal": "Sangue nos Olhos - Residência e Revalida",
+   "idioma": "pt",
+   "duracaoMin": 39,
+   "publicada": "2026-08-03",
+   "cursinho": true,
+   "temas": [
+    "Obstetrícia › Pré Natal"
+   ],
+   "ordem": 2,
+   "obs": null
+  },
+  {
+   "id": "B6MvTOJujog",
+   "titulo": "Aula Resumo ENAMED: Planejamento familiar",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 65,
+   "publicada": "2026-01-28",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Planejamento Familiar"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "UBBQ0P4HPG8",
+   "titulo": "Anticoncepção: métodos disponíveis",
+   "canal": "Grupo MedCof",
+   "idioma": "pt",
+   "duracaoMin": 57,
+   "publicada": "2024-08-15",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Planejamento Familiar"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "vdYRWPQiFO8",
+   "titulo": "Aula Resumo ENAMED: Climatério e terapia hormonal",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 43,
+   "publicada": "2026-01-27",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Climatério"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "GBnP5LDirb0",
+   "titulo": "Intensivo Residência Médica: Climatério e terapia hormonal (Prof. Carlos Martins)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 35,
+   "publicada": "2026-04-17",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Climatério"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "N0mPTKpXhdg",
+   "titulo": "Rastreamento do câncer de colo do útero: atualização 2025, nova diretriz do MS",
+   "canal": "Professor Matheus - Medicina",
+   "idioma": "pt",
+   "duracaoMin": 19,
+   "publicada": "2026-03-04",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "dRGrvVZRgu8",
+   "titulo": "Nova diretriz do rastreamento do câncer de colo uterino (MS), primeira aula da série",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 82,
+   "publicada": "2026-07-22",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "ordem": 1,
+   "obs": "Primeira aula da série; assista antes da parte 2."
+  },
+  {
+   "id": "cBsH6V06QpE",
+   "titulo": "Atualização: nova diretriz do rastreamento do câncer de colo uterino, parte 2",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 70,
+   "publicada": "2026-11-05",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Rastreamento do Câncer de Colo Uterino"
+   ],
+   "ordem": 2,
+   "depoisDe": "dRGrvVZRgu8",
+   "obs": "Continuação da primeira aula da série."
+  },
+  {
+   "id": "8toJieYmUzA",
+   "titulo": "Traumatismo cranioencefálico: o que mais cai na residência",
+   "canal": "Medway",
+   "idioma": "pt",
+   "duracaoMin": 62,
+   "publicada": "2026-12-04",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "ordem": 0,
+   "obs": null
+  },
+  {
+   "id": "Bs4qZqtI6NY",
+   "titulo": "Aula Resumo ENAMED: Traumatismo cranioencefálico (Prof. Rodrigo Frezatti)",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 32,
+   "publicada": "2026-05-19",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "ordem": 1,
+   "obs": null
+  },
+  {
+   "id": "RzhYK70NYbw",
+   "titulo": "Atualização: TCE no ATLS 11ª edição",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 24,
+   "publicada": "2025-05-29",
+   "cursinho": true,
+   "temas": [
+    "Neurologia › Traumatismo Cranioencefálico"
+   ],
+   "ordem": 2,
+   "obs": "Só o que mudou no ATLS 11ª edição."
+  },
+  {
+   "id": "TKcpGPFdypQ",
+   "titulo": "Aula Resumo ENAMED: Câncer de mama",
+   "canal": "Estratégia MED",
+   "idioma": "pt",
+   "duracaoMin": 66,
+   "publicada": "2026-02-04",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Câncer de mama"
+   ],
+   "ordem": 0,
+   "obs": "Confira o rastreamento: a mamografia passou a ser recomendada aos 40 anos em set/2025."
+  },
+  {
+   "id": "KDv3LCL4RfQ",
+   "titulo": "Câncer de mama + rastreamento atualizado: tudo que cai no ENAMED e Revalida 2026",
+   "canal": "Sangue nos Olhos - Residência e Revalida",
+   "idioma": "pt",
+   "duracaoMin": 38,
+   "publicada": "2026-08-28",
+   "cursinho": true,
+   "temas": [
+    "Ginecologia › Câncer de mama"
+   ],
+   "ordem": 1,
+   "obs": null
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { SecaoVideoaulas } from "../videoaulas/SecaoVideoaulas";
 import * as repo from "../db/repo";
 import * as bq from "../db/questoes";
 import type { Ajustes } from "../db/repo";
@@ -58,6 +59,7 @@ export function PaginaAjustes({ importar = false }: { importar?: boolean }) {
       </section>
       <SecaoRevisao a={a} setA={setA} />
       <SecaoOcultas a={a} setA={setA} />
+      <SecaoVideoaulas />
       <SecaoBanco aoImportar={banco ? () => setImportando(true) : undefined} />
       <SecaoApendices />
       <SecaoAtualizacaoApp />
