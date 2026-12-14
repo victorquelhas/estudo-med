@@ -55,7 +55,13 @@ export function Resolucao({ questao, escolha, acoes, figuras }: {
       </div>
       <div className="bg-superficie px-5 py-5">
         {figuras}
-        {temComentario ? <CorpoDoComentario comentarios={questao.comentarios!} /> : <SemComentario questao={questao} />}
+        {temComentario ? <>
+          <CorpoDoComentario comentarios={questao.comentarios!} />
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 border-t border-linha-suave pt-4">
+            <span className="text-xs text-apagado">Quer ver outra explicação?</span>
+            <BotaoBuscarNaWeb questao={questao} />
+          </div>
+        </> : <SemComentario questao={questao} />}
       </div>
     </section>
   );
@@ -116,10 +122,17 @@ function SemComentario({ questao }: { questao: bq.Questao }) {
         <p className="text-sm text-tinta-2">Esta questão ainda não tem comentário no banco.</p>
         <p className="mt-0.5 text-xs text-apagado">Os comentários entram aos poucos, com as atualizações do banco de questões.</p>
       </div>
-      <button className="rounded-full border border-contorno px-3.5 py-1.5 text-[13px] font-medium text-tinta hover:bg-realce"
-        onClick={() => void abrirLink(linkDeBusca(questao))}>
-        Buscar comentário na web ↗
-      </button>
+      <BotaoBuscarNaWeb questao={questao} />
     </div>
+  );
+}
+
+/** Abre no navegador uma busca pela questão (banca, ano e começo do enunciado). */
+function BotaoBuscarNaWeb({ questao }: { questao: bq.Questao }) {
+  return (
+    <button className="rounded-full border border-contorno px-3.5 py-1.5 text-[13px] font-medium text-tinta hover:bg-realce"
+      onClick={() => void abrirLink(linkDeBusca(questao))}>
+      Buscar comentário na web ↗
+    </button>
   );
 }
