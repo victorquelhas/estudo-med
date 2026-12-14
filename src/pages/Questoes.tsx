@@ -9,13 +9,15 @@ import type { Cand } from "../db/materias";
 import { abrirBancoQuestoes, bancoInstalado, instalarBanco } from "../db/tauri";
 import type { Db } from "../db/tipos";
 import { useAcao, useBanco, useEscopo, useModo } from "../contexto";
-import { Botao, Campo, Erro, Selecao } from "../components/ui";
+import { Botao, Campo, Erro } from "../components/ui";
 import { aplicarUsoDasBancas, escolherQuestoes, misturarIneditas, montarSimulado, perfilCombinado } from "../simulado/planejar";
 import { BuscaTema } from "./Importar";
 import presets from "../db/presets-provas.json";
 import type { PerfilProva } from "../simulado/perfil";
 import { Sessao, type Modo, type Origem } from "../questoes/Sessao";
 import type { MateriaPratica, SeriePronta, Tema } from "../navegacao";
+import type { Materia, TopicoDaMateria } from "../db/tipos";
+import { EscolhaDeTemas, escolhaParaLista, type Escolha, type MateriaEscolhivel } from "../questoes/EscolhaDeTemas";
 
 const NACIONAL = (presets.presets as unknown as PerfilProva[]).find((p) => p.id === "enamed")!;
 
@@ -47,17 +49,31 @@ export function PaginaQuestoes({ temasIniciais = [], materia = null, questao = n
   return <Treino banco={estado} temasIniciais={temasIniciais} materiaInicial={materia} questaoInicial={questao} serie={serie} reverInicial={rever} />;
 }
 
-/** De onde vêm as questões do treino rápido. */
+/**
+ * De onde vêm as questões do treino rápido. Com matérias (modo semestre), "Matérias" escolhe matérias
+ * inteiras ou temas soltos delas, e "Área" sai: estudar uma especialidade inteira não serve para a prova da faculdade.
+ */
 type Fonte = "materia" | "tema" | "area" | "tudo";
 const FONTES: { id: Fonte; rotulo: string }[] = [
-  { id: "materia", rotulo: "Matéria" },
+  { id: "materia", rotulo: "Matérias" },
   { id: "tema", rotulo: "Tema" },
   { id: "area", rotulo: "Área" },
   { id: "tudo", rotulo: "Tudo" },
 ];
 const chipCls = (ativo: boolean) => `h-8 rounded-full px-3.5 text-sm ${ativo ? "bg-tinta text-superficie" : "border border-borda-campo text-tinta-2 hover:bg-realce"}`;
-const SEMESTRE_TODO = "semestre";
-const PREFIXO_DISCIPLINA = "disciplina:";
+
+/** Matéria com os temas dela que existem no banco, e quantas questões cada tema tem. */
+function paraEscolha(m: Pick<Materia, "id" | "nome" | "especialidade_nome">, temas: TopicoDaMateria[], noBanco: Map<string, number>): MateriaEscolhivel {
+  return {
+    id: m.id, nome: m.nome, especialidade: m.especialidade_nome,
+    temas: temas.filter((t) => t.caminho.includes(" › ")).map((t) => {
+      const [especialidade, nome] = t.caminho.split(" › ");
+      return { id: t.topico_id, nome, especialidade, noBanco: noBanco.get(t.caminho.normalize("NFC")) ?? 0 };
+    }),
+  };
+}
+const escolhaInicial = (m: MateriaPratica | null): Escolha =>
+  m ? Object.fromEntries((m.materiaIds ?? [m.materiaId]).map((id) => [id, "toda" as const])) : {};
 
 /**
  * Montar uma lista de questões em dois caminhos: Treino rápido (de uma matéria, tema, área ou tudo)
@@ -69,13 +85,11 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
   const escopo = useEscopo();
   const { modo: modoApp, semestreId, semestreNome } = useModo();
   const { erro, setErro, rodar } = useAcao();
-  // Matérias do semestre atual (modo semestre): opções da fonte "Matéria" e áreas sugeridas.
-  const [materiasSem, setMateriasSem] = useState<{ id: number; nome: string; grupo?: string | null }[]>([]);
-  const [areasDoSemestre, setAreasDoSemestre] = useState<string[]>([]);
-  const [verOutras, setVerOutras] = useState(false);
+  // Matérias do semestre atual (modo semestre), com os temas: opções da fonte "Matérias".
+  const [materiasSem, setMateriasSem] = useState<MateriaEscolhivel[] | null>(null);
   const [simulado, setSimulado] = useState(false);
   const [fonte, setFonte] = useState<Fonte>(materiaInicial ? "materia" : temasIniciais.length || modoApp === "treino" ? "tema" : "materia");
-  const [materia, setMateria] = useState<MateriaPratica | null>(materiaInicial);
+  const [escolha, setEscolha] = useState<Escolha>(() => escolhaInicial(materiaInicial));
   const [naMateria, setNaMateria] = useState<number | null>(null);
   const [total, setTotal] = useState(20);
   const [alvos, setAlvos] = useState<ProvaAlvo[]>([]);
@@ -115,27 +129,34 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
     void bq.resumoIneditas(banco).then(setInfoIneditas);
   }, [db, banco, modoApp]);
 
-  // Matérias do semestre e as áreas delas (a especialidade de cada matéria e as dos temas escolhidos).
+  // Matérias do semestre com os temas de cada uma. A matéria vinda de outro semestre (página da matéria) também entra.
   useEffect(() => {
-    if (modoApp !== "semestre" || !semestreId) { setMateriasSem([]); setAreasDoSemestre([]); return; }
-    void repo.temasDoSemestre(db, semestreId).then((lista) => {
-      setMateriasSem(lista.map(({ materia: m }) => ({ id: m.id, nome: m.nome, grupo: m.grupo })));
-      const nomes = new Set<string>();
-      for (const { materia: m, temas } of lista) {
-        if (m.especialidade_nome) nomes.add(m.especialidade_nome);
-        for (const c of repo.caminhosDeTemas(temas)) nomes.add(c.split(" › ")[0]);
+    void (async () => {
+      const noBanco = await mt.questoesPorTema(banco);
+      const lista = modoApp === "semestre" && semestreId ? await repo.temasDoSemestre(db, semestreId) : [];
+      const materias = lista.map(({ materia: m, temas }) => paraEscolha(m, temas, noBanco));
+      for (const id of materiaInicial ? materiaInicial.materiaIds ?? [materiaInicial.materiaId] : []) {
+        if (materias.some((m) => m.id === id)) continue;
+        const m = await repo.obterMateria(db, id);
+        if (m) materias.unshift(paraEscolha(m, await repo.listarTopicosDaMateria(db, id), noBanco));
       }
-      setAreasDoSemestre([...nomes]);
-      // Sem matéria escolhida ainda: começa pelo semestre inteiro.
-      setMateria((atual) => atual ?? (lista.length ? { materiaId: lista[0].materia.id, nome: semestreNome ?? "Semestre", materiaIds: lista.map((x) => x.materia.id) } : null));
-    });
-  }, [db, modoApp, semestreId, semestreNome]);
+      setMateriasSem(materias);
+      // Nada escolhido ainda: começa pelo semestre inteiro.
+      setEscolha((atual) => (Object.keys(atual).length ? atual : Object.fromEntries(materias.map((m) => [m.id, "toda" as const]))));
+    })();
+  }, [db, banco, modoApp, semestreId, materiaInicial]);
 
-  const usandoMateria = !simulado && fonte === "materia" && !!materia;
+  // Semestre sem matérias: a fonte "Matérias" some, então começa por um tema.
+  useEffect(() => { if (materiasSem && !materiasSem.length) setFonte((f) => (f === "materia" ? "tema" : f)); }, [materiasSem]);
+
+  const escolhidas = escolhaParaLista(escolha);
+  const comMaterias = !!materiasSem?.length;
+  const usandoMateria = !simulado && fonte === "materia" && comMaterias;
+  const chaveEscolha = JSON.stringify(escolhidas);
   useEffect(() => {
     setNaMateria(null);
-    if (usandoMateria) void mt.questoesDasMaterias(db, banco, materia!.materiaIds ?? [materia!.materiaId]).then((l) => setNaMateria(l.length));
-  }, [db, banco, materia, usandoMateria]);
+    if (usandoMateria) void mt.questoesDaEscolha(db, banco, JSON.parse(chaveEscolha)).then((l) => setNaMateria(l.length));
+  }, [db, banco, chaveEscolha, usandoMateria]);
 
   const perfis = alvos.map((a) => a.perfil);
   const totalBanco = Object.values(contagem).reduce((s, n) => s + n, 0);
@@ -145,9 +166,9 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
     const n = Math.max(1, Math.min(500, Number(totalTexto) || total));
     const feitas = await bq.questoesFeitas(db);
     if (usandoMateria) {
-      // Questões da matéria: os temas dela, menos as que o usuário tirou, mais as que adicionou.
-      const todas = (await bq.semOcultas(db, banco, await mt.soAsDoEstudo(db, await mt.questoesDasMaterias(db, banco, materia!.materiaIds ?? [materia!.materiaId]), escopo))).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
-      if (todas.length === 0) { setErro("Essa matéria ainda não tem questões. Escolha os temas dela em Matérias."); return; }
+      // Questões das matérias e temas escolhidos: os temas, menos as que o usuário tirou, mais as que adicionou.
+      const todas = (await bq.semOcultas(db, banco, await mt.soAsDoEstudo(db, await mt.questoesDaEscolha(db, banco, escolhidas), escopo))).map((c) => ({ ...c, jaFeita: feitas.has(c.ref) }));
+      if (todas.length === 0) { setErro("Nenhuma questão nos temas escolhidos. Escolha os temas das matérias em Matérias."); return; }
       const u = aplicarUsoDasBancas(uso, perfis, todas);
       const r = escolherQuestoes(u.perfis, u.cands, n);
       setSessao({ modo: "tema", questoes: r.questoes as Cand[], porOrigem: r.porOrigem, segundos: null });
@@ -200,23 +221,11 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
 
   if (sessao) return <Sessao banco={banco} {...sessao} aoSair={() => setSessao(null)} />;
 
-  const pronto = usandoMateria ? (naMateria ?? 0) > 0 : modo === "tema" ? topicos.length > 0 : modo === "area" ? especialidades.length > 0
+  const pronto = usandoMateria ? escolhidas.length > 0 && (naMateria ?? 0) > 0 : modo === "tema" ? topicos.length > 0 : modo === "area" ? especialidades.length > 0
     : modo === "simulado" ? (tipoSim === "prova" ? provaSim !== null : tipoSim === "tema" ? temasSim.length > 0 : true) : true;
   const provasOrdenadas = [...todasProvas].sort((a, b) => Number(alvos.some((x) => x.id === b.id)) - Number(alvos.some((x) => x.id === a.id)));
-  // A matéria vinda de outro semestre (página da matéria) também aparece na lista.
-  const opcoesMateria = materia && !materia.materiaIds && !materiasSem.some((m) => m.id === materia.materiaId) ? [{ id: materia.materiaId, nome: materia.nome }, ...materiasSem] : materiasSem;
-  const fontes = FONTES.filter((f) => f.id !== "materia" || opcoesMateria.length > 0);
-  // Disciplinas do currículo divididas por rodízio: uma opção que junta todos os rodízios.
-  const disciplinas = [...new Set(materiasSem.filter((m) => m.grupo).map((m) => m.grupo!))].filter((g) => materiasSem.filter((m) => m.grupo === g).length > 1);
-  const valorMateria = materia?.materiaIds ? (disciplinas.includes(materia.nome) ? PREFIXO_DISCIPLINA + materia.nome : SEMESTRE_TODO) : String(materia?.materiaId ?? "");
-  const escolherMateria = (v: string) => {
-    if (v.startsWith(PREFIXO_DISCIPLINA)) {
-      const g = v.slice(PREFIXO_DISCIPLINA.length);
-      const ids = materiasSem.filter((m) => m.grupo === g).map((m) => m.id);
-      setMateria({ materiaId: ids[0] ?? 0, nome: g, materiaIds: ids });
-    } else if (v === SEMESTRE_TODO) setMateria({ materiaId: materiasSem[0]?.id ?? 0, nome: semestreNome ?? "Semestre", materiaIds: materiasSem.map((m) => m.id) });
-    else { const m = opcoesMateria.find((x) => String(x.id) === v); if (m) setMateria({ materiaId: m.id, nome: m.nome }); }
-  };
+  // Com matérias, "Matérias" substitui "Área"; sem matérias (modo treino), fica "Área".
+  const fontes = FONTES.filter((f) => (f.id === "materia" ? comMaterias : f.id === "area" ? !comMaterias : true));
   const textoBancas = simulado ? (alvos.length ? <>Simulados seguem <span className="font-medium text-tinta">{alvos.map((a) => a.nome).join(", ")}</span>.</> : "Sem prova-alvo: distribuição nacional.")
     : uso === "ignorar" || !alvos.length ? "Sem preferência de banca."
     : <>{uso === "so" ? "Só" : "Puxando primeiro"} <span className="font-medium text-tinta">{alvos.map((a) => a.nome).join(", ")}</span> e bancas irmãs.</>;
@@ -236,7 +245,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
         </div>
       )}
       <div className="mb-5 grid grid-cols-2 gap-2">
-        {([[false, "Treino rápido", "Uma matéria, um tema, uma área ou tudo. Gabarito a cada questão."], [true, "Simulado", "Distribuição da prova-alvo, cronômetro opcional; gabarito só no fim."]] as const).map(([sim, rotulo, dica]) => (
+        {([[false, "Treino rápido", comMaterias ? "Matérias ou temas do semestre, um tema do banco ou tudo. Gabarito a cada questão." : "Um tema, uma área ou tudo. Gabarito a cada questão."], [true, "Simulado", "Distribuição da prova-alvo, cronômetro opcional; gabarito só no fim."]] as const).map(([sim, rotulo, dica]) => (
           <button key={rotulo} onClick={() => setSimulado(sim)} aria-pressed={simulado === sim}
             className={`rounded-xl border p-4 text-left ${simulado === sim ? "border-tinta bg-superficie shadow-sm ring-1 ring-tinta" : "border-linha hover:bg-realce"}`}>
             <span className="block text-[15px] font-semibold">{rotulo}</span>
@@ -252,47 +261,20 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
             {fontes.map((f) => <button key={f.id} aria-pressed={fonte === f.id} onClick={() => setFonte(f.id)} className={chipCls(fonte === f.id)}>{f.rotulo}</button>)}
           </div>
         )}
-        {usandoMateria && (
-          <div className="flex items-center gap-3">
-            <Selecao className="min-w-64" value={valorMateria} onChange={(e) => escolherMateria(e.target.value)} aria-label="Matéria">
-              {materiasSem.length > 1 && <option value={SEMESTRE_TODO}>Todas as matérias de {semestreNome ?? "seu semestre"}</option>}
-              {disciplinas.map((g) => <option key={g} value={PREFIXO_DISCIPLINA + g}>{g} (todos os rodízios)</option>)}
-              {opcoesMateria.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
-            </Selecao>
-            <span className="num text-sm text-apagado">{naMateria ?? "…"} questões</span>
+        {usandoMateria && <EscolhaDeTemas materias={materiasSem!} escolha={escolha} setEscolha={setEscolha} semestreNome={semestreNome} />}
+        {!simulado && fonte === "tema" && <BuscaTema temas={topicos} setTemas={setTopicos} />}
+        {!simulado && fonte === "area" && (
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(contagem).sort((a, b) => a[0].localeCompare(b[0])).map(([e, n]) => {
+              const ativo = especialidades.includes(e);
+              return (
+                <button key={e} aria-pressed={ativo} onClick={() => setEspecialidades(ativo ? especialidades.filter((x) => x !== e) : [...especialidades, e])} className={chipCls(ativo)}>
+                  {e} <span className="num opacity-60">{n}</span>
+                </button>
+              );
+            })}
           </div>
         )}
-        {!simulado && fonte === "tema" && <BuscaTema temas={topicos} setTemas={setTopicos} />}
-        {!simulado && fonte === "area" && (() => {
-          const doSemestre = new Set(areasDoSemestre.map(repo.normalizar));
-          const todas = Object.entries(contagem).sort((a, b) => a[0].localeCompare(b[0]));
-          const sem = todas.filter(([e]) => doSemestre.has(repo.normalizar(e)));
-          const outras = todas.filter(([e]) => !doSemestre.has(repo.normalizar(e)));
-          const chip = ([e, n]: [string, number]) => {
-            const ativo = especialidades.includes(e);
-            return (
-              <button key={e} aria-pressed={ativo} onClick={() => setEspecialidades(ativo ? especialidades.filter((x) => x !== e) : [...especialidades, e])} className={chipCls(ativo)}>
-                {e} <span className="num opacity-60">{n}</span>
-              </button>
-            );
-          };
-          if (!sem.length) return <div className="flex flex-wrap gap-2">{todas.map(chip)}</div>;
-          const todasSem = sem.every(([e]) => especialidades.includes(e));
-          return (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="lbl">Áreas das matérias de {semestreNome ?? "seu semestre"}</span>
-                <Botao variante="fantasma" className="h-7 text-xs" onClick={() => setEspecialidades(todasSem ? especialidades.filter((e) => !doSemestre.has(repo.normalizar(e))) : [...new Set([...especialidades, ...sem.map(([e]) => e)])])}>
-                  {todasSem ? "Desmarcar todas" : "Marcar todas do semestre"}
-                </Botao>
-              </div>
-              <div className="flex flex-wrap gap-2">{sem.map(chip)}</div>
-              {(verOutras || outras.some(([e]) => especialidades.includes(e)))
-                ? <><span className="lbl block pt-1">Outras áreas</span><div className="flex flex-wrap gap-2">{outras.map(chip)}</div></>
-                : <button className="text-xs font-medium text-tinta-2 hover:underline" onClick={() => setVerOutras(true)}>Mostrar as outras {outras.length} áreas</button>}
-            </div>
-          );
-        })()}
         {!simulado && fonte === "tudo" && <p className="text-sm text-apagado">Questões de todas as especialidades.</p>}
         {simulado && (
           <div className="space-y-3">
@@ -353,6 +335,7 @@ function Treino({ banco, temasIniciais, materiaInicial, questaoInicial = null, s
           ))}
           <Campo className="num w-20" inputMode="numeric" aria-label="Outro número" value={totalTexto} onChange={(e) => setTotalTexto(e.target.value.replace(/\D/g, ""))} />
           <div className="flex-1" />
+          {usandoMateria && <span className="num text-sm text-apagado">{escolhidas.length ? `${naMateria ?? "…"} questões` : "Nada escolhido"}</span>}
           <Botao variante="acento" disabled={!pronto} onClick={comecar}>Começar</Botao>
         </div>
         <Erro mensagem={erro} />
