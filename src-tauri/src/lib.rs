@@ -103,6 +103,51 @@ fn comando(prog: &str) -> std::process::Command {
     c
 }
 
+/// Roda o curl. No Windows, o curl do sistema (Schannel) recusa a conexão quando não consegue
+/// checar se o certificado foi revogado, o que acontece com antivírus que inspecionam HTTPS e em
+/// algumas redes de faculdade/hospital. Nesse caso tenta de novo sem essa checagem.
+fn rodar_curl(args: &[&std::ffi::OsStr]) -> std::io::Result<std::process::Output> {
+    let saida = comando("curl").args(args).output()?;
+    #[cfg(target_os = "windows")]
+    {
+        let erro = String::from_utf8_lossy(&saida.stderr).to_lowercase();
+        if !saida.status.success() && (erro.contains("revocation") || erro.contains("0x80092012") || erro.contains("0x80092013")) {
+            return comando("curl").arg("--ssl-no-revoke").args(args).output();
+        }
+    }
+    Ok(saida)
+}
+
+/// Abre um link ou arquivo com o programa padrão do sistema (navegador, leitor de PDF, etc.).
+/// No Windows chama o ShellExecuteW direto, como um duplo clique. O explorer.exe não serve:
+/// com links que têm "?", "&" ou "%", ou arquivos com vírgula no nome, ele abre a pasta Documentos.
+fn abrir_no_sistema(alvo: &std::ffi::OsStr) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::UI::Shell::ShellExecuteW;
+        use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+        let largo = |s: &std::ffi::OsStr| s.encode_wide().chain(std::iter::once(0)).collect::<Vec<u16>>();
+        let verbo = largo(std::ffi::OsStr::new("open"));
+        let arquivo = largo(alvo);
+        let r = unsafe {
+            ShellExecuteW(std::ptr::null_mut(), verbo.as_ptr(), arquivo.as_ptr(), std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL)
+        };
+        // Valores até 32 são códigos de erro.
+        if (r as isize) <= 32 { return Err(format!("Não consegui abrir (erro {} do Windows).", r as isize)); }
+        Ok(())
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        #[cfg(target_os = "macos")]
+        let prog = "open";
+        #[cfg(not(target_os = "macos"))]
+        let prog = "xdg-open";
+        comando(prog).arg(alvo).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
+        Ok(())
+    }
+}
+
 fn caminho_banco(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
     let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -251,9 +296,8 @@ fn ler_midia(app: tauri::AppHandle, nome: String) -> Result<tauri::ipc::Response
 #[tauri::command]
 fn baixar_imagem(url: String) -> Result<tauri::ipc::Response, String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) { return Err("Endereço inválido.".into()); }
-    let saida = comando("curl")
-        .args(["-sSfL", "--max-time", "20", "--max-filesize", "20000000", "-A", "Mozilla/5.0", "--", &url])
-        .output()
+    let args = ["-sSfL", "--max-time", "20", "--max-filesize", "20000000", "-A", "Mozilla/5.0", "--", &url];
+    let saida = rodar_curl(&args.map(std::ffi::OsStr::new))
         .map_err(|e| format!("Não consegui baixar: {e}"))?;
     if !saida.status.success() || saida.stdout.is_empty() { return Err("Não consegui baixar a imagem.".into()); }
     Ok(tauri::ipc::Response::new(saida.stdout))
@@ -302,14 +346,7 @@ fn ler_material(app: tauri::AppHandle, nome: String) -> Result<tauri::ipc::Respo
 fn abrir_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
     let caminho = pasta_biblioteca(&app)?.join(nome_seguro(&nome)?);
     if !caminho.exists() { return Err("O arquivo não está mais na biblioteca.".into()); }
-    #[cfg(target_os = "macos")]
-    let prog = "open";
-    #[cfg(target_os = "windows")]
-    let prog = "explorer";
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let prog = "xdg-open";
-    comando(prog).arg(&caminho).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
-    Ok(())
+    abrir_no_sistema(caminho.as_os_str())
 }
 
 // ---------- Player das videoaulas ----------
@@ -356,21 +393,7 @@ fn porta_player() -> Option<u16> {
 #[tauri::command]
 fn abrir_link(url: String) -> Result<(), String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) { return Err("Link inválido.".into()); }
-    // No Windows, o explorer.exe não é um abridor de links confiável: com links longos ou com
-    // "?", "&" e "%" (como a busca no Google), ele abre a pasta Documentos em vez do navegador.
-    // O FileProtocolHandler do url.dll entrega o link ao navegador padrão, como um clique num link.
-    #[cfg(target_os = "windows")]
-    let mut cmd = {
-        let mut c = comando("rundll32.exe");
-        c.arg("url.dll,FileProtocolHandler");
-        c
-    };
-    #[cfg(target_os = "macos")]
-    let mut cmd = comando("open");
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let mut cmd = comando("xdg-open");
-    cmd.arg(&url).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
-    Ok(())
+    abrir_no_sistema(std::ffi::OsStr::new(&url))
 }
 
 /// Abre um PDF que o app acabou de salvar (simulado exportado).
@@ -378,14 +401,7 @@ fn abrir_link(url: String) -> Result<(), String> {
 fn abrir_pdf(caminho: String) -> Result<(), String> {
     let p = std::path::Path::new(&caminho);
     if !p.is_file() || !caminho.to_lowercase().ends_with(".pdf") { return Err("Arquivo inválido.".into()); }
-    #[cfg(target_os = "macos")]
-    let prog = "open";
-    #[cfg(target_os = "windows")]
-    let prog = "explorer";
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let prog = "xdg-open";
-    comando(prog).arg(p).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
-    Ok(())
+    abrir_no_sistema(p.as_os_str())
 }
 
 /// Apaga o arquivo da biblioteca.
@@ -405,9 +421,8 @@ fn apagar_material(app: tauri::AppHandle, nome: String) -> Result<(), String> {
 async fn ler_texto_url(url: String) -> Result<String, String> {
     if !url.starts_with("https://") { return Err("O link precisa começar com https://".into()); }
     tauri::async_runtime::spawn_blocking(move || {
-        let saida = comando("curl")
-            .args(["-sSfL", "--max-time", "20", "--max-filesize", "2000000", "--", &url])
-            .output()
+        let args = ["-sSfL", "--max-time", "20", "--max-filesize", "2000000", "--", &url];
+        let saida = rodar_curl(&args.map(std::ffi::OsStr::new))
             .map_err(|e| format!("Não consegui acessar o link: {e}"))?;
         if !saida.status.success() { return Err("Não consegui ler a versão. Confira o link e a internet.".to_string()); }
         Ok(String::from_utf8_lossy(&saida.stdout).into_owned())
@@ -423,11 +438,8 @@ async fn baixar_banco(app: tauri::AppHandle, url: String) -> Result<u64, String>
     let pendente = destino.with_extension("db.pendente");
     tauri::async_runtime::spawn_blocking(move || {
         let _ = fs::remove_file(&baixando);
-        let saida = comando("curl")
-            .args(["-sSfL", "--retry", "2", "--max-time", "3600", "-o"])
-            .arg(&baixando)
-            .args(["--", &url])
-            .output()
+        let args = ["-sSfL".as_ref(), "--retry".as_ref(), "2".as_ref(), "--max-time".as_ref(), "3600".as_ref(), "-o".as_ref(), baixando.as_os_str(), "--".as_ref(), url.as_ref()];
+        let saida = rodar_curl(&args)
             .map_err(|e| format!("Não consegui baixar: {e}"))?;
         if !saida.status.success() {
             let _ = fs::remove_file(&baixando);
