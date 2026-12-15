@@ -356,13 +356,20 @@ fn porta_player() -> Option<u16> {
 #[tauri::command]
 fn abrir_link(url: String) -> Result<(), String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) { return Err("Link inválido.".into()); }
-    #[cfg(target_os = "macos")]
-    let prog = "open";
+    // No Windows, o explorer.exe não é um abridor de links confiável: com links longos ou com
+    // "?", "&" e "%" (como a busca no Google), ele abre a pasta Documentos em vez do navegador.
+    // O FileProtocolHandler do url.dll entrega o link ao navegador padrão, como um clique num link.
     #[cfg(target_os = "windows")]
-    let prog = "explorer";
+    let mut cmd = {
+        let mut c = comando("rundll32.exe");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    };
+    #[cfg(target_os = "macos")]
+    let mut cmd = comando("open");
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let prog = "xdg-open";
-    comando(prog).arg(&url).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
+    let mut cmd = comando("xdg-open");
+    cmd.arg(&url).spawn().map_err(|e| format!("Não consegui abrir: {e}"))?;
     Ok(())
 }
 
